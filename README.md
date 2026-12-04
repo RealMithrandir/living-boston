@@ -77,6 +77,22 @@ limit. The work zone and road speed adapters are written but have not yet run ag
 Privacy by design: no 311 text or photos, crime and fire records only as day-old aggregates, and no military, police, medical or
 privacy-flagged aircraft.
 
+## Other cities
+
+People are building this for other places. The list is at [Living World](https://github.com/RealMithrandir/living-world): add yours
+there, or ask for one. Questions and progress go in [Discussions](https://github.com/RealMithrandir/living-boston/discussions).
+
+To start your own, fork this repository. Boston is still written into the code in three places:
+
+- **The place.** `CENTER` and `BOUNDS` in `shared/model.ts`, the same numbers in `tools/bake/geo.py`, and the downloads in
+  `tools/bake.sh`. The bake expects Boston's official 3D model and USGS LiDAR, so those steps need swapping for what your region publishes.
+- **The feeds.** Each source is one file under `server/src/adapters/` with a record in `registry/`. The worldwide ones (aircraft, ships,
+  weather, satellites, earthquakes) mostly need new coordinates. The local ones need replacing, starting with transit.
+- **The words.** Names, neighborhoods, venues and landmark materials.
+
+Each city keeps its own data terms: carry the OpenStreetMap attribution with the tiles and read the terms of your local feeds. The
+default aircraft feed is for personal, non-commercial use.
+
 ## Using it
 
 Drag to pan, right-drag to turn and tilt, scroll to zoom. On touch, pinch and twist. Click anything; double-click a vehicle to ride along.

@@ -4,6 +4,13 @@ import type { Db } from './db.ts';
 import { Http } from './http.ts';
 import type { Store } from './store.ts';
 
+/**
+ * A copy that owns its strings. A title cut out of a downloaded feed can share the whole download's memory, so what a
+ * slow source hands over (and what is kept of it for the next start) would hold every byte of its last answer: 11 MB
+ * for one library calendar. The copy goes through JSON, the form these values are stored and sent in anyway.
+ */
+const own = <T>(v: T): T => JSON.parse(JSON.stringify(v));
+
 /** Owns the life of one adapter: schedule, backoff, health. Nothing here may throw outward. */
 export class Runner {
   private abort = new AbortController();
@@ -23,11 +30,11 @@ export class Runner {
     const note = (t?: number) => { if (t && t <= Date.now() + 60e3 && t > (this.health.newestObservation ?? 0)) this.health.newestObservation = t; };
     this.ctx = {
       json: (u, o) => this.http.json(u, o), text: (u, o) => this.http.text(u, o), buffer: (u, o) => this.http.buffer(u, o),
-      setEntities: (l, s = '') => { l.forEach((e) => note(e.t)); store.setEntities(id, s, l); if (this.slow) this.keep.ent[s] = l; },
+      setEntities: (l, s = '') => { l.forEach((e) => note(e.t)); if (this.slow) this.keep.ent[s] = l = own(l); store.setEntities(id, s, l); },
       upsertEntities: (l) => { for (const e of l) { note(e.t); store.putEntity(e); } },
-      setEvents: (l, s = '') => { l.forEach((e) => note(e.t)); store.setEvents(id, s, l); if (this.slow) this.keep.ev[s] = l; },
+      setEvents: (l, s = '') => { l.forEach((e) => note(e.t)); if (this.slow) this.keep.ev[s] = l = own(l); store.setEvents(id, s, l); },
       upsertEvents: (l) => { for (const e of l) { note(e.t); store.putEvent(e); } },
-      env: (key, value, t = Date.now(), basis = 'observed') => { note(t); const r = { key, value, t, source: id, basis }; store.setEnv(r); if (this.slow) this.keep.env[key] = r; },
+      env: (key, value, t = Date.now(), basis = 'observed') => { note(t); let r = { key, value, t, source: id, basis }; if (this.slow) this.keep.env[key] = r = own(r); store.setEnv(r); },
       getEnv: (k) => store.envs.get(k),
       cacheGet: (k) => db?.kvGet(id + ':' + k), cacheSet: (k, v, ttl) => db?.kvSet(id + ':' + k, v, ttl),
       secret: (n) => (allowed.has(n) ? env[n] || undefined : undefined),

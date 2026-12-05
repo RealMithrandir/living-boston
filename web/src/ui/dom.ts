@@ -1,3 +1,4 @@
+import { CITY } from '../../../shared/city.ts';
 /** Tiny hyperscript. All text goes through textContent, so feed data can never become markup. */
 type Kid = Node | string | number | null | undefined | false;
 export function h<K extends keyof HTMLElementTagNameMap>(tag: K, props: Record<string, any> = {}, ...kids: (Kid | Kid[])[]): HTMLElementTagNameMap[K] {
@@ -5,7 +6,7 @@ export function h<K extends keyof HTMLElementTagNameMap>(tag: K, props: Record<s
   for (const c of kids.flat()) if (c != null && c !== false) e.append(c instanceof Node ? c : String(c)); return e;
 }
 export function svg(path: string, size = 18, extra = ''): SVGSVGElement { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('width', String(size)); s.setAttribute('height', String(size)); s.setAttribute('aria-hidden', 'true'); if (extra) s.setAttribute('class', extra); const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', path); s.append(p); return s; }
-const TZ = 'America/New_York';
+const TZ = CITY.tz;
 export const fTime = (t: number) => new Date(t).toLocaleTimeString('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit' });
 export const fDay = (t: number) => new Date(t).toLocaleDateString('en-US', { timeZone: TZ, weekday: 'short', month: 'short', day: 'numeric' });
 export const dayKey = (t: number) => new Date(t).toLocaleDateString('en-CA', { timeZone: TZ });

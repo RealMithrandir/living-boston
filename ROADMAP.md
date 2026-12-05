@@ -31,7 +31,7 @@
 ## Breadth
 
 - BU, Berklee, MFA, ICA, BSO and Museum of Science calendars have no usable feed today; re-check periodically.
-- The "verified, not integrated" table in DATA_SOURCES.md is the queue.
+- The "verified, not integrated" table in cities/boston/DATA_SOURCES.md is the queue.
 - GTFS-realtime for more regional operators if they publish it.
 
 ## Engineering

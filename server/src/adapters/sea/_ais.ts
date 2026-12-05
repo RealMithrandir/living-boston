@@ -1,9 +1,10 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { MPS_PER_KNOT, type AdapterContext } from '../../core/adapter.ts';
 import type { Entity } from '../../../../shared/model.ts';
+import { CITY } from '../../../../shared/city.ts';
 
-/** Harbor plus Massachusetts Bay out to the approaches: [south, west, north, east] */
-export const SEA = [42.0, -71.15, 42.68, -70.2] as const;
+/** The water ships are followed on: [south, west, north, east]. A city names it in city.json (the harbor and its approaches); without that, its bounds. */
+export const SEA: readonly [number, number, number, number] = CITY.sea ?? [CITY.bounds.south, CITY.bounds.west, CITY.bounds.north, CITY.bounds.east];
 
 export interface Static { name?: string; type?: number; length?: number; beam?: number; dest?: string; call?: string; imo?: number; draught?: number; t?: number }
 export interface Fix { mmsi: string; lat: number; lon: number; sog?: number; cog?: number; hdg?: number; nav?: number; t: number }
@@ -80,7 +81,7 @@ export class Fleet {
 export const clean = (s: unknown) => String(s ?? '').replace(/@+.*$/, '').replace(/[^\x20-\x7e]/g, '').replace(/\s+/g, ' ').trim() || undefined;
 const nice = (s: string) => s.toLowerCase().replace(/(^|[\s.(/>-])([a-z])/g, (_, a, b) => a + b.toUpperCase()).replace(/\b(Msc|Cma|Cgm|Usns|Uscgc|Rv|Ii|Iii|Iv|Us)\b/g, (x) => x.toUpperCase());
 
-/** Boats the transit feed already draws (MBTA ferries report their own position, route and destination), by name.
+/** Boats a transit feed already draws (ferries that report their own position, route and destination), by name.
  *  An AIS feed skips them, so a ferry is one boat on the water and not two. */
 export const transitBoats = new Map<string, number>();
 export const boatKey = (s: unknown) => String(s ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');

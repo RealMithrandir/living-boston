@@ -1,7 +1,7 @@
 # Data licenses and attribution
 
 The MIT license covers the code in this repository. It does not cover data. Every source keeps its own terms; the full record for each
-is in `registry/*.json` and summarized in [DATA_SOURCES.md](DATA_SOURCES.md).
+is in `cities/boston/registry/*.json` and summarized in [DATA_SOURCES.md](cities/boston/DATA_SOURCES.md).
 
 ## The baked city
 

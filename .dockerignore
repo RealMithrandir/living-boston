@@ -4,6 +4,7 @@
 !tsconfig.json
 !shared
 !registry
+!cities
 !server
 !tests
 !web

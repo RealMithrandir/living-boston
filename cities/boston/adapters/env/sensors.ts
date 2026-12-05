@@ -1,6 +1,6 @@
 import { defineAdapter, ts, csv, localTime, localDate, MPS_PER_KNOT, plain } from '../../../../server/src/core/adapter.ts';
 import { inBounds, type Entity } from '../../../../shared/model.ts';
-import { readings } from './_readings.ts';
+import { readings } from '../../../../server/src/adapters/env/_readings.ts';
 
 const f2c = (f: number | null | undefined) => (f == null ? undefined : (f - 32) / 1.8);
 

@@ -1,6 +1,6 @@
 import { defineAdapter, ts, distM, plain, xmlAll, xmlText, bearing } from '../../../../server/src/core/adapter.ts';
 import { CENTER, type CityEvent, type Entity } from '../../../../shared/model.ts';
-import { readings } from '../env/_readings.ts';
+import { readings } from '../../../../server/src/adapters/env/_readings.ts';
 
 const tsunami = defineAdapter({
   id: 'tsunami',

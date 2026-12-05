@@ -1,6 +1,6 @@
 import { localDate, localTime, csv, defineAdapter, bearing, distM } from '../../../../server/src/core/adapter.ts';
 import type { CityEvent, Entity } from '../../../../shared/model.ts';
-import { unzip } from '../transit/_gtfs.ts';
+import { unzip } from '../../../../server/src/adapters/transit/_gtfs.ts';
 
 /** IMF PortWatch: satellite-AIS port calls per day for the Port of Boston. Published weekly, about a week behind. */
 const PW = 'https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/Daily_Ports_Data/FeatureServer/0/query?f=json&where=';

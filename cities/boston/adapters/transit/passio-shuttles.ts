@@ -1,6 +1,6 @@
 import { defineAdapter } from '../../../../server/src/core/adapter.ts';
 import { inBounds, type Entity } from '../../../../shared/model.ts';
-import { gtfsRoutes, vehiclePositions, type GtfsRoute } from './_gtfs.ts';
+import { gtfsRoutes, vehiclePositions, type GtfsRoute } from '../../../../server/src/adapters/transit/_gtfs.ts';
 
 /** Agencies with a public GTFS-realtime feed on Passio's server, as listed by Transitland. */
 const FEEDS: { slug: string; name: string; kind: 'shuttle' | 'bus' }[] = [

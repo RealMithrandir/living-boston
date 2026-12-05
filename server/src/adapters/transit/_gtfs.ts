@@ -1,5 +1,5 @@
 import { inflateRawSync } from 'node:zlib';
-import { csv } from '../../../../server/src/core/adapter.ts';
+import { csv } from '../../core/adapter.ts';
 
 /** Just enough protobuf for GTFS-realtime: fields by number, each a list of varints, 32/64-bit values or byte slices. */
 type Field = number | Buffer;
@@ -57,9 +57,9 @@ export function unzip(buf: Buffer, names: string[]): Record<string, string> {
   return out;
 }
 
-export interface GtfsRoute { name: string; color?: string }
+export interface GtfsRoute { name: string; color?: string; /** route_short_name, the number or letter riders use */ short?: string; /** GTFS route_type */ type?: number }
 export function gtfsRoutes(zip: Buffer): Record<string, GtfsRoute> {
   const f = unzip(zip, ['routes.txt']), out: Record<string, GtfsRoute> = {};
-  for (const r of csv(f['routes.txt'] ?? '')) out[r.route_id] = { name: r.route_long_name || r.route_short_name, color: /^[0-9a-f]{6}$/i.test(r.route_color) ? '#' + r.route_color : undefined };
+  for (const r of csv(f['routes.txt'] ?? '')) out[r.route_id] = { name: r.route_long_name || r.route_short_name, color: /^[0-9a-f]{6}$/i.test(r.route_color) ? '#' + r.route_color : undefined, short: r.route_short_name || undefined, type: r.route_type === '' || r.route_type == null ? undefined : +r.route_type };
   return out;
 }

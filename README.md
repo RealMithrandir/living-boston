@@ -46,7 +46,7 @@ npm start                # http://localhost:8787
 
 No keys are needed. `npm run dev` gives hot reload on port 5173.
 
-**Rebuild the city yourself** instead of downloading it: `npm run bake`. It fetches OpenStreetMap, Overture, the City's 3D
+**Rebuild the city yourself** instead of downloading it: `npm run bake`. For Boston it fetches OpenStreetMap, Overture, the City's 3D
 scene layer and USGS LiDAR (about 3 GB), and takes about 15 minutes and 10 GB of memory. Needs [uv](https://docs.astral.sh/uv/).
 
 **Deploy it** on a small server with Docker and Cloudflare: [docs/DEPLOY.md](docs/DEPLOY.md). Measured: 400 live viewers use under 7% of one
@@ -62,12 +62,12 @@ core and 120 MB of memory.
 ```
 
 Three.js with hand-written shaders, one Node process, SQLite, server-sent events. No map library, no UI framework, no external
-services. Each source is one small file; adding one needs no core changes. Details: [ARCHITECTURE.md](ARCHITECTURE.md),
+services. Each source is one small file; adding one needs no core changes. Everything about Boston is in `cities/boston/`. Details: [ARCHITECTURE.md](ARCHITECTURE.md),
 [writing an adapter](docs/ADAPTERS.md).
 
 ## Data
 
-430 sources were investigated and recorded, including the ones that did not work out: [DATA_SOURCES.md](DATA_SOURCES.md). The main ones are the
+430 sources were investigated and recorded, including the ones that did not work out: [DATA_SOURCES.md](cities/boston/DATA_SOURCES.md). The main ones are the
 City of Boston, MBTA, OpenStreetMap, Overture, USGS, NOAA and the National Weather Service, adsb.fi and adsb.lol, Open-Meteo,
 Open Waters AIS, Bluebikes, Cambridge and Somerville, iNaturalist and WHOI. Licenses and attribution: [DATA_LICENSES.md](DATA_LICENSES.md).
 
@@ -82,13 +82,20 @@ privacy-flagged aircraft.
 People are building this for other places. The list is at [Living World](https://github.com/RealMithrandir/living-world): add yours
 there, or ask for one. Questions and progress go in [Discussions](https://github.com/RealMithrandir/living-boston/discussions).
 
-To start your own, fork this repository. Boston is still written into the code in three places:
+A city is one folder, `cities/<id>/`, and the engine around it names no place. To start yours:
 
-- **The place.** `CENTER` and `BOUNDS` in `shared/model.ts`, the same numbers in `tools/bake/geo.py`, and the downloads in
-  `tools/bake.sh`. The bake expects Boston's official 3D model and USGS LiDAR, so those steps need swapping for what your region publishes.
-- **The feeds.** Each source is one file under `server/src/adapters/` with a record in `registry/`. The worldwide ones (aircraft, ships,
-  weather, satellites, earthquakes) mostly need new coordinates. The local ones need replacing, starting with transit.
-- **The words.** Names, neighborhoods, venues and landmark materials.
+```sh
+npm run new-city -- seattle "Seattle" 47.6062 -122.3321
+CITY=seattle npm run bake      # buildings, terrain, water and streets from worldwide open data
+CITY=seattle npm run dev
+```
+
+That gives your streets with live aircraft, ships, weather, satellites, earthquakes and wildlife on the first day, with no code.
+Transit that publishes GTFS-realtime is one entry in a file. The rest is local feeds, one small file each:
+**[docs/NEW_CITY.md](docs/NEW_CITY.md)**. `cities/boston/` is the full example and `cities/seattle/` the small one.
+
+A fork that only adds its own folder pulls engine updates without conflicts. The worldwide bake was adapted from the one in
+[living-kerry](https://github.com/seanhorgan/living-kerry) and [living-dublin](https://github.com/seanhorgan/living-dublin).
 
 Each city keeps its own data terms: carry the OpenStreetMap attribution with the tiles and read the terms of your local feeds. The
 default aircraft feed is for personal, non-commercial use.

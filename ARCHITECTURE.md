@@ -7,6 +7,26 @@
  OSM · I3S · LiDAR ──► bake ──► 206 MB of compressed tiles ──► browser
 ```
 
+## Engine and cities
+
+The engine names no place. Everything about one city is in `cities/<id>/`, and `CITY` picks the folder (boston when unset).
+
+```
+ shared/ server/ web/ tools/     the engine
+ registry/                       source records of the engine's own feeds
+ cities/boston/
+   city.json                     centre, bounds, time zone, airport, opening view, labels, words
+   adapters/  registry/          the city's feeds and their source records
+   rules.ts                      what the city notices across its sources
+   bake.sh  bake/                its own bake recipe (a city without one is built from worldwide data)
+   tiles.env                     the published tiles: file name, checksum, address
+   boot.svg  static/  tests/     loading-screen skyline, pictures, and what must stay true of the city
+```
+
+`shared/city.ts` reads `city.json` once: the server from disk, the browser from a copy Vite inlines at build time. The loader
+reads the city's feeds first and then the engine's, so a city can replace a worldwide feed with a better local one of the same
+name. Starting a city: [docs/NEW_CITY.md](docs/NEW_CITY.md).
+
 ## Choices
 
 | Question | Choice | Why |
@@ -17,7 +37,10 @@
 | Server | Plain Node HTTP, `better-sqlite3`, `ws` | Three runtime dependencies besides Three.js and tsx. |
 | UI | No framework | About 400 lines of DOM. Every feed string goes through `textContent`. |
 
-## Bake (`tools/bake`, Python)
+## Bake (`tools/bake` and `cities/boston/bake`, Python)
+
+There are two recipes. Any place can be built from worldwide data (`tools/bake/world.sh`: OpenStreetMap, Overture, open elevation
+tiles). Boston has its own (`cities/boston/bake.sh`), described here, which adds the City's 3D model and LiDAR.
 
 1. `osm_extract` reads the OSM extract. `i3s_split` decodes Boston's official scene layer, welds, drops bottoms and duplicates.
 2. `rasters` and `fill_dtm` mosaic LiDAR height-above-ground (2 m) and ground (10 m), filling gaps with Terrarium.
@@ -28,7 +51,8 @@
 5. `codec` rewrites every section as per-component deltas, zigzag and byte planes before gzip. That cuts the city by more than half,
    losslessly, and decodes in a worker in about 0.2 ms a tile.
 
-Local frame: metres east and south of 42.3554 N, 71.0605 W, y up (`shared/geo.ts` mirrors `tools/bake/geo.py`).
+Local frame: metres east and south of the city's centre (42.3554 N, 71.0605 W for Boston), y up. `shared/geo.ts` and `tools/bake/geo.py`
+both take it from `cities/<id>/city.json`.
 Vertices are `SNORM16×4` + `UNORM8×4`, 12 bytes. Normalized formats matter: non-normalized ones are converted on the CPU by D3D and
 Metal drivers and cost a factor of ten. Normals come from screen-space derivatives.
 
@@ -74,7 +98,7 @@ Metal drivers and cost a factor of ten. Normals come from screen-space derivativ
   request timeouts. History is served in aligned five-minute blocks that a CDN can cache. A watchdog thread restarts a stalled process.
 - **Store** holds the normalized entity, event, env and observation maps, a grid spatial index, and coalesced per-field patches.
 - **History**: a gzipped frame of every moving thing each 15 s (about 100 MB a day), events, env, observations. Limits in `.env`.
-- **Intelligence** (`intel/rules.ts`): rules run every 20 s and emit short sentences marked *observed*, *correlation* or *inferred*, with
+- **Intelligence** (`intel/engine.ts`, with each city's own `rules.ts`): rules run every 20 s and emit short sentences marked *observed*, *correlation* or *inferred*, with
   evidence ids. Baselines are running means kept in SQLite. No LLM is involved.
 - **On demand**: departures for one station and camera or radar images are fetched through a shared cache. The image relay serves only
   URLs that live data currently references.

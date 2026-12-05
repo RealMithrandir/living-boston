@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { defineAdapter, distM, plain, ts } from '../../../../server/src/core/adapter.ts';
 import { BOUNDS, inBounds, type CityEvent, type Entity } from '../../../../shared/model.ts';
-import { pb } from '../transit/_gtfs.ts';
+import { pb } from '../../../../server/src/adapters/transit/_gtfs.ts';
 import { HOUR, type P } from './_util.ts';
 
 const thin = (p: P[], max = 60): P[] => { const k = Math.ceil(p.length / max); return p.filter((_, i) => i % k === 0 || i === p.length - 1).map(([a, b]): P => [+a.toFixed(5), +b.toFixed(5)]); };

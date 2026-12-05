@@ -1,6 +1,6 @@
 import { defineAdapter, ts, FT } from '../../../../server/src/core/adapter.ts';
 import { inBounds, type CityEvent, type Entity } from '../../../../shared/model.ts';
-import { readings } from './_readings.ts';
+import { readings } from '../../../../server/src/adapters/env/_readings.ts';
 
 const COOPS = 'https://api.tidesandcurrents.noaa.gov/api/prod/datagetter', META = 'https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations';
 const r = (v: number, n = 2) => Math.round(v * 10 ** n) / 10 ** n;

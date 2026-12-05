@@ -37,6 +37,12 @@ export interface City {
     /** threshold coordinates of each runway's two ends (OurAirports publishes them) */
     runways?: RunwayPair[];
   };
+  /**
+   * Transit agencies that publish GTFS-realtime vehicle positions. Each becomes a feed named transit-<id>, with no code:
+   * the engine reads `vehicles` every 15 seconds and `gtfs` (the agency's static GTFS zip) once a day for route names.
+   * Each needs a source record of that name in the city's registry.
+   */
+  transit?: { id: string; name: string; vehicles: string; gtfs?: string }[];
   view: { open: Pose; openPhone?: Pose };
   /** saved views offered under Places */
   places?: [string, Partial<Pose>][];

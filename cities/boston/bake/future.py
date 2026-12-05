@@ -3,8 +3,10 @@
 The layer is the sibling of the one the city itself is baked from (same format, same fields), and is updated about twice
 a year. Each model is joined to its Article 80 project, where <G>/records/a80_projects.json has it, for the card.
 
-mesh.bin: "LBF1", vertex count, index count (uint32 each), then positions (float32 x east, y up, z south, in metres from
-the city's centre), indices (uint32), and one byte per vertex: 0 approved, 1 under construction."""
+mesh.bin: "LBF2", vertex count, index count (uint32 each), then positions (float32 x east, y up, z south, in metres from
+the city's centre), indices (uint32), and one float32 per vertex: 0 approved, 1 under construction. It is a float, though a
+byte would hold it, because the page hands it to the GPU as it is, and a lone byte per vertex is a layout some graphics
+layers convert again on every frame."""
 import gzip, hashlib, json, os, re, struct, sys, time, requests, DracoPy
 import numpy as np
 from geo import fwd, M_LAT, M_LON
@@ -68,10 +70,10 @@ for n in leaves:
                        'b': [round(float(t), 1) for t in (lo[0], -hi[1], hi[0], -lo[1], lo[2], hi[2])], 'i': [sum(len(t) for t in I), int(f2.size)],
                        'p': [(p.get('project__project_name') or A['name'][k] or '').strip(), status or (p.get('project_status') or ''), link if link.startswith('https://') else None,
                              int(num(p.get('total_residential_units')) or 0) or None, int(num(p.get('gross_square_footage')) or 0) or None, int(ap) if ap.isdigit() else None]})
-        P.append(np.column_stack([v[:, 0], v[:, 2], -v[:, 1]]).astype('<f4')); I.append((f2.ravel() + nv).astype('<u4')); ST.append(np.full(len(v), 1 if rising else 0, 'u1')); nv += len(v)
+        P.append(np.column_stack([v[:, 0], v[:, 2], -v[:, 1]]).astype('<f4')); I.append((f2.ravel() + nv).astype('<u4')); ST.append(np.full(len(v), 1 if rising else 0, '<f4')); nv += len(v)
 
 P, I, ST = np.concatenate(P), np.concatenate(I), np.concatenate(ST)
-body = gzip.compress(struct.pack('<4sII', b'LBF1', len(P), len(I)) + P.tobytes() + I.tobytes() + ST.tobytes(), 9, mtime=0); open(f'{OUT}/future/mesh.bin.gz', 'wb').write(body)
+body = gzip.compress(struct.pack('<4sII', b'LBF2', len(P), len(I)) + P.tobytes() + I.tobytes() + ST.tobytes(), 9, mtime=0); open(f'{OUT}/future/mesh.bin.gz', 'wb').write(body)
 meta = {'v': hashlib.sha256(body).hexdigest()[:10], 'built': time.strftime('%Y-%m-%d'), 'credit': 'City of Boston Planning Department, 3D models of development projects', 'models': models}
 json.dump(meta, open(f'{OUT}/future/meta.json', 'w'), separators=(',', ':'), ensure_ascii=False)
 print(len(models), 'models,', sum(m['s'] for m in models), 'under construction,', sum(1 for m in models if m['p'][2]), 'with a project page |', len(P), 'vertices,', len(I) // 3, 'triangles |', len(body) >> 10, 'kB | version', meta['v'])

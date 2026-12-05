@@ -11,7 +11,7 @@ needs no certificates on the machine.
 | Memory | 120 to 230 MB (360 MB in the first minute) | 120 MB | 155 MB |
 | Outbound | ~0 | 9 Mbps | 22 MB each, once (cached by Cloudflare afterward) |
 
-Disk: 400 MB image, 206 MB city, up to 350 MB of history (48 h of frames, 30 days of events). A viewer streams about 10 MB an hour.
+Disk: 400 MB image, 200 MB city, up to 350 MB of history (48 h of frames, 30 days of events). A viewer streams about 10 MB an hour.
 **1 vCPU and 1 GB is enough. 2 vCPU and 4 GB is comfortable.**
 
 Rendering happens in the visitor's browser, so picture quality does not depend on the server. What a bigger server or a CDN buys is
@@ -39,7 +39,8 @@ DigitalOcean Basic, 1 vCPU, 1 GB, 1 TB transfer, $6, or 2 GB for $12. Any Ubuntu
    echo 'TUNNEL_TOKEN=paste-it-here' > .env.tunnel
    deploy/push.sh ubuntu@SERVER_IP
    ```
-   `push.sh` deploys the last commit, so run it again to update.
+   `push.sh` deploys the last commit, so run it again to update. It also removes files from the server that the repository
+   no longer holds, and leaves the server's own (`.env`, the tiles, anything you put there) alone.
 5. Cloudflare dashboard, for the domain:
    - **Caching → Cache Rules**: when URI path *starts with* `/city/` or `/assets/` or `/media/` or `/api/history/block`:
      Eligible for cache, Edge TTL *Use cache-control header*.

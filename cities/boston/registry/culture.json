@@ -21,7 +21,7 @@
    "result": "136 venues; coordinates located one at a time through OpenStreetMap Nominatim at under 1 request/s"
   },
   "limitations": "Disagreements over 120 m with prior estimates were reviewed individually; some entries resolve to a street address rather than the building itself. Capacities are approximate and were not verified. Matthews Arena (closed, being demolished) omitted; White Stadium is listed but under reconstruction.",
-  "adapter": "server/src/adapters/culture/venues.ts"
+  "adapter": "cities/boston/adapters/culture/venues.ts"
  },
  {
   "id": "sports-bu",
@@ -45,7 +45,7 @@
    "result": "HTTP 200 in 0.3-1.5 s; 5 home games in 10 days"
   },
   "limitations": "Schedules and final results, no live scores.",
-  "adapter": "server/src/adapters/culture/sports-local.ts"
+  "adapter": "cities/boston/adapters/culture/sports-local.ts"
  },
  {
   "id": "sports-bc",
@@ -69,7 +69,7 @@
    "result": "HTTP 200 in 0.3-1.5 s; 6 home games in 10 days"
   },
   "limitations": "Schedules and final results, no live scores.",
-  "adapter": "server/src/adapters/culture/sports-local.ts"
+  "adapter": "cities/boston/adapters/culture/sports-local.ts"
  },
  {
   "id": "sports-harvard",
@@ -93,7 +93,7 @@
    "result": "HTTP 200 in 0.3-1.5 s; 6 home games in 10 days"
   },
   "limitations": "Schedules and final results, no live scores. Intermittently returns a header-only file; the adapter retries.",
-  "adapter": "server/src/adapters/culture/sports-local.ts"
+  "adapter": "cities/boston/adapters/culture/sports-local.ts"
  },
  {
   "id": "sports-northeastern",
@@ -117,7 +117,7 @@
    "result": "HTTP 200 in 0.3-1.5 s; 3 home games in 10 days"
   },
   "limitations": "Schedules and final results, no live scores.",
-  "adapter": "server/src/adapters/culture/sports-local.ts"
+  "adapter": "cities/boston/adapters/culture/sports-local.ts"
  },
  {
   "id": "sports-mit",
@@ -141,7 +141,7 @@
    "result": "HTTP 200 in 0.3-1.5 s; 11 home games in 10 days"
   },
   "limitations": "Schedules and final results, no live scores.",
-  "adapter": "server/src/adapters/culture/sports-local.ts"
+  "adapter": "cities/boston/adapters/culture/sports-local.ts"
  },
  {
   "id": "sports-tufts",
@@ -165,7 +165,7 @@
    "result": "HTTP 200 in 0.3-1.5 s; 7 home games in 10 days"
   },
   "limitations": "Schedules and final results, no live scores.",
-  "adapter": "server/src/adapters/culture/sports-local.ts"
+  "adapter": "cities/boston/adapters/culture/sports-local.ts"
  },
  {
   "id": "sports-umb",
@@ -189,7 +189,7 @@
    "result": "HTTP 200 in 0.3-1.5 s; 8 home games in 10 days"
   },
   "limitations": "Schedules and final results, no live scores.",
-  "adapter": "server/src/adapters/culture/sports-local.ts"
+  "adapter": "cities/boston/adapters/culture/sports-local.ts"
  },
  {
   "id": "td-garden-events",
@@ -213,7 +213,7 @@
    "result": "HTTP 200 in 0.5-1.2 s; 83 items, 3 in the next 10 days"
   },
   "limitations": "True UTC start times; no scores. Supplies the NHL/NBA home schedule without league feeds.",
-  "adapter": "server/src/adapters/culture/sports-local.ts"
+  "adapter": "cities/boston/adapters/culture/sports-local.ts"
  },
  {
   "id": "boch-center-events",
@@ -237,7 +237,7 @@
    "result": "HTTP 200 in 0.4-1.1 s; 31 items, 3 soon"
   },
   "limitations": "Run start and end rather than each performance",
-  "adapter": "server/src/adapters/culture/sports-local.ts"
+  "adapter": "cities/boston/adapters/culture/sports-local.ts"
  },
  {
   "id": "sinclair-events",
@@ -261,7 +261,7 @@
    "result": "HTTP 200 in 0.4-1.7 s; 6 soon"
   },
   "limitations": "Date without hour",
-  "adapter": "server/src/adapters/culture/sports-local.ts"
+  "adapter": "cities/boston/adapters/culture/sports-local.ts"
  },
  {
   "id": "mlb-statsapi",
@@ -285,7 +285,7 @@
    "result": "HTTP 200 in 0.2 s (research, before terms were read); adapter verified offline against the saved response"
   },
   "limitations": "Terms restrict automated use, so it is off by default. Undecided start times are flagged startTimeTBD with a placeholder hour, handled.",
-  "adapter": "server/src/adapters/culture/sports-leagues.ts",
+  "adapter": "cities/boston/adapters/culture/sports-leagues.ts",
   "activation": "Set SPORTS_LEAGUE_FEEDS_OK=1 only after deciding your use is permitted"
  },
  {
@@ -310,7 +310,7 @@
    "result": "HTTP 200 in 0.3 s (research, before terms were read); adapter verified offline against the saved response"
   },
   "limitations": "Off by default. Schedule covered by td-garden-events.",
-  "adapter": "server/src/adapters/culture/sports-leagues.ts",
+  "adapter": "cities/boston/adapters/culture/sports-leagues.ts",
   "activation": "Set SPORTS_LEAGUE_FEEDS_OK=1 only after deciding your use is permitted"
  },
  {
@@ -519,7 +519,7 @@
    "result": "HTTP 200 in 0.4-4.7 s; 80 located events"
   },
   "limitations": "Feed coordinates used; private, virtual, thesis and support-group entries dropped",
-  "adapter": "server/src/adapters/culture/calendars.ts"
+  "adapter": "cities/boston/adapters/culture/calendars.ts"
  },
  {
   "id": "northeastern-events",
@@ -543,7 +543,7 @@
    "result": "HTTP 200 in 0.4-4.7 s; 16 located events"
   },
   "limitations": "Feed coordinates used; private, virtual, thesis and support-group entries dropped",
-  "adapter": "server/src/adapters/culture/calendars.ts"
+  "adapter": "cities/boston/adapters/culture/calendars.ts"
  },
  {
   "id": "bc-events",
@@ -567,7 +567,7 @@
    "result": "HTTP 200 in 0.4-4.7 s; 56 located events"
   },
   "limitations": "Feed coordinates used; private, virtual, thesis and support-group entries dropped",
-  "adapter": "server/src/adapters/culture/calendars.ts"
+  "adapter": "cities/boston/adapters/culture/calendars.ts"
  },
  {
   "id": "bentley-events",
@@ -591,7 +591,7 @@
    "result": "HTTP 200 in 0.4-4.7 s; 1 located events"
   },
   "limitations": "Feed coordinates used; private, virtual, thesis and support-group entries dropped",
-  "adapter": "server/src/adapters/culture/calendars.ts"
+  "adapter": "cities/boston/adapters/culture/calendars.ts"
  },
  {
   "id": "harvard-gazette-events",
@@ -615,7 +615,7 @@
    "result": "HTTP 200 in 1-2.6 s; 94 events mapped to known venues"
   },
   "limitations": "No coordinates in the feed, only venue-list matches are published; capped at 1000 rows",
-  "adapter": "server/src/adapters/culture/calendars.ts"
+  "adapter": "cities/boston/adapters/culture/calendars.ts"
  },
  {
   "id": "tufts-events",
@@ -639,7 +639,7 @@
    "result": "HTTP 200 in 1-2.6 s; 6 events mapped to known venues"
   },
   "limitations": "No coordinates in the feed, only venue-list matches are published; entries marked not open to the public dropped",
-  "adapter": "server/src/adapters/culture/calendars.ts"
+  "adapter": "cities/boston/adapters/culture/calendars.ts"
  },
  {
   "id": "harvard-square-events",
@@ -663,7 +663,7 @@
    "result": "HTTP 200 in 0.4-4.2 s; 40 events"
   },
   "limitations": "Unlocated unless the venue is in our list or the feed has coordinates",
-  "adapter": "server/src/adapters/culture/calendars.ts"
+  "adapter": "cities/boston/adapters/culture/calendars.ts"
  },
  {
   "id": "arboretum-events",
@@ -687,7 +687,7 @@
    "result": "HTTP 200 in 0.4-4.2 s; 6 events"
   },
   "limitations": "Unlocated unless the venue is in our list or the feed has coordinates",
-  "adapter": "server/src/adapters/culture/calendars.ts"
+  "adapter": "cities/boston/adapters/culture/calendars.ts"
  },
  {
   "id": "aquarium-events",
@@ -711,7 +711,7 @@
    "result": "HTTP 200 in 0.4-4.2 s; 1 events"
   },
   "limitations": "Unlocated unless the venue is in our list or the feed has coordinates",
-  "adapter": "server/src/adapters/culture/calendars.ts"
+  "adapter": "cities/boston/adapters/culture/calendars.ts"
  },
  {
   "id": "longy-events",
@@ -735,7 +735,7 @@
    "result": "HTTP 200 in 0.4-4.2 s; 10 events"
   },
   "limitations": "Unlocated unless the venue is in our list or the feed has coordinates",
-  "adapter": "server/src/adapters/culture/calendars.ts"
+  "adapter": "cities/boston/adapters/culture/calendars.ts"
  },
  {
   "id": "boston-lyric-opera",
@@ -759,7 +759,7 @@
    "result": "HTTP 200 in 0.4-4.2 s; 0 within a week (19 upcoming) events"
   },
   "limitations": "Unlocated unless the venue is in our list or the feed has coordinates",
-  "adapter": "server/src/adapters/culture/calendars.ts"
+  "adapter": "cities/boston/adapters/culture/calendars.ts"
  },
  {
   "id": "mount-auburn-events",
@@ -783,7 +783,7 @@
    "result": "HTTP 200 in 0.4-4.2 s; 2 events"
   },
   "limitations": "Unlocated unless the venue is in our list or the feed has coordinates",
-  "adapter": "server/src/adapters/culture/calendars.ts"
+  "adapter": "cities/boston/adapters/culture/calendars.ts"
  },
  {
   "id": "paul-revere-house-events",
@@ -807,7 +807,7 @@
    "result": "HTTP 200 in 0.4-4.2 s; 2 events"
   },
   "limitations": "Unlocated unless the venue is in our list or the feed has coordinates",
-  "adapter": "server/src/adapters/culture/calendars.ts"
+  "adapter": "cities/boston/adapters/culture/calendars.ts"
  },
  {
   "id": "downtown-boston-events",
@@ -831,7 +831,7 @@
    "result": "HTTP 200 in 0.4-4.2 s; 39 events"
   },
   "limitations": "Unlocated unless the venue is in our list or the feed has coordinates",
-  "adapter": "server/src/adapters/culture/calendars.ts"
+  "adapter": "cities/boston/adapters/culture/calendars.ts"
  },
  {
   "id": "kendall-square-events",
@@ -855,7 +855,7 @@
    "result": "HTTP 200 in 0.4-4.2 s; 14 events"
   },
   "limitations": "Unlocated unless the venue is in our list or the feed has coordinates",
-  "adapter": "server/src/adapters/culture/calendars.ts"
+  "adapter": "cities/boston/adapters/culture/calendars.ts"
  },
  {
   "id": "sowa-events",
@@ -879,7 +879,7 @@
    "result": "HTTP 200 in 0.4-4.2 s; 1 events"
   },
   "limitations": "Unlocated unless the venue is in our list or the feed has coordinates",
-  "adapter": "server/src/adapters/culture/calendars.ts"
+  "adapter": "cities/boston/adapters/culture/calendars.ts"
  },
  {
   "id": "everett-events",
@@ -903,7 +903,7 @@
    "result": "HTTP 200 in 0.4-4.2 s; 5 events"
   },
   "limitations": "Unlocated unless the venue is in our list or the feed has coordinates",
-  "adapter": "server/src/adapters/culture/calendars.ts"
+  "adapter": "cities/boston/adapters/culture/calendars.ts"
  },
  {
   "id": "bpl-events",
@@ -927,7 +927,7 @@
    "result": "HTTP 200 in 0.3-0.8 s; 2000 items, 150 published"
   },
   "limitations": "Recurring help desks, story times and classes filtered. gateway.bibliocommons.com JSON also answers 200.",
-  "adapter": "server/src/adapters/culture/calendars.ts"
+  "adapter": "cities/boston/adapters/culture/calendars.ts"
  },
  {
   "id": "boston-gov-events",
@@ -951,7 +951,7 @@
    "result": "HTTP 200 in 0.4-1 s; 25 items, 2 in the window"
   },
   "limitations": "Datetimes end in Z but are local time (handled). Address only.",
-  "adapter": "server/src/adapters/culture/calendars.ts"
+  "adapter": "cities/boston/adapters/culture/calendars.ts"
  },
  {
   "id": "greenway-events",
@@ -975,7 +975,7 @@
    "result": "HTTP 200 in 0.6-1.1 s; 8 events"
   },
   "limitations": "pubDate is the event start",
-  "adapter": "server/src/adapters/culture/calendars.ts"
+  "adapter": "cities/boston/adapters/culture/calendars.ts"
  },
  {
   "id": "malden-events",
@@ -999,7 +999,7 @@
    "result": "HTTP 200; 2 events"
   },
   "limitations": "Unlocated text addresses",
-  "adapter": "server/src/adapters/culture/calendars.ts"
+  "adapter": "cities/boston/adapters/culture/calendars.ts"
  },
  {
   "id": "brookline-events",
@@ -1023,7 +1023,7 @@
    "result": "HTTP 200; 0 (one year-long notice) events"
   },
   "limitations": "Unlocated text addresses; HTML calendar and iCal answer 403",
-  "adapter": "server/src/adapters/culture/calendars.ts"
+  "adapter": "cities/boston/adapters/culture/calendars.ts"
  },
  {
   "id": "nps-events",
@@ -1047,7 +1047,7 @@
    "result": "HTTP 200 with the documented DEMO_KEY, 9 events. The adapter itself has not run with a real key."
   },
   "limitations": "First and last daily times only",
-  "adapter": "server/src/adapters/culture/calendars.ts",
+  "adapter": "cities/boston/adapters/culture/calendars.ts",
   "activation": "NPS_API_KEY"
  },
  {
@@ -1072,7 +1072,7 @@
    "result": "401 without key. Adapter written from documentation and not yet run with a real key."
   },
   "limitations": "Field mapping unverified until a key is supplied",
-  "adapter": "server/src/adapters/culture/ticketing.ts",
+  "adapter": "cities/boston/adapters/culture/ticketing.ts",
   "activation": "TICKETMASTER_API_KEY"
  },
  {
@@ -1097,7 +1097,7 @@
    "result": "403 \"Client is required\". Adapter written from documentation and not yet run with a real key."
   },
   "limitations": "Field mapping unverified until a key is supplied",
-  "adapter": "server/src/adapters/culture/ticketing.ts",
+  "adapter": "cities/boston/adapters/culture/ticketing.ts",
   "activation": "SEATGEEK_CLIENT_ID"
  },
  {
@@ -1122,7 +1122,7 @@
    "result": "401 unauthorized. Adapter written from documentation and not yet run with a real key."
   },
   "limitations": "Field mapping unverified until a key is supplied",
-  "adapter": "server/src/adapters/culture/ticketing.ts",
+  "adapter": "cities/boston/adapters/culture/ticketing.ts",
   "activation": "PREDICTHQ_TOKEN"
  },
  {
@@ -2113,7 +2113,7 @@
    "result": "HTTP 200 in 0.2-0.3 s; 293 outdoor works of 423"
   },
   "limitations": "Outdoor works only",
-  "adapter": "server/src/adapters/culture/art.ts"
+  "adapter": "cities/boston/adapters/culture/art.ts"
  },
  {
   "id": "boston-public-art",
@@ -2160,7 +2160,7 @@
    "result": "HTTP 200; 9 items, newest 15 min old"
   },
   "limitations": "Headline and link only. Crime, death and personal tragedy headlines are filtered out. Publisher terms page not found for some feeds; remove on request.",
-  "adapter": "server/src/adapters/culture/news.ts"
+  "adapter": "cities/boston/adapters/culture/news.ts"
  },
  {
   "id": "wbur-news",
@@ -2184,7 +2184,7 @@
    "result": "HTTP 200; 3 items after filtering, newest 8 h old. The all-content feed at /wbur/rss was 3 days stale."
   },
   "limitations": "Headline and link only. Crime, death and personal tragedy headlines are filtered out. Publisher terms page not found for some feeds; remove on request.",
-  "adapter": "server/src/adapters/culture/news.ts"
+  "adapter": "cities/boston/adapters/culture/news.ts"
  },
  {
   "id": "cambridge-day",
@@ -2208,7 +2208,7 @@
    "result": "HTTP 200; 3 items"
   },
   "limitations": "Headline and link only. Crime, death and personal tragedy headlines are filtered out. Publisher terms page not found for some feeds; remove on request.",
-  "adapter": "server/src/adapters/culture/news.ts"
+  "adapter": "cities/boston/adapters/culture/news.ts"
  },
  {
   "id": "streetsblog-mass",
@@ -2232,7 +2232,7 @@
    "result": "HTTP 200; 1 item"
   },
   "limitations": "Headline and link only. Crime, death and personal tragedy headlines are filtered out. Publisher terms page not found for some feeds; remove on request.",
-  "adapter": "server/src/adapters/culture/news.ts"
+  "adapter": "cities/boston/adapters/culture/news.ts"
  },
  {
   "id": "boston-restaurant-talk",
@@ -2256,7 +2256,7 @@
    "result": "HTTP 200; 14 items"
   },
   "limitations": "Headline and link only. Crime, death and personal tragedy headlines are filtered out. Publisher terms page not found for some feeds; remove on request.",
-  "adapter": "server/src/adapters/culture/news.ts"
+  "adapter": "cities/boston/adapters/culture/news.ts"
  },
  {
   "id": "boston-com",

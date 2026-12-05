@@ -31,14 +31,14 @@ export function withhold(a: Ac): string | undefined {
   const own = a.ownOp ?? '', call = a.flight?.trim() ?? '';
   if (GOV.test(own)) return 'government';
   if (MEDICAL.test(own) || CALL.test(call)) return 'medical';
-  // Most rotorcraft over Boston are police, medical or news: without an owner on record we cannot tell, so we do not show them.
+  // Most rotorcraft over a city are police, medical or news: without an owner on record we cannot tell, so we do not show them.
   if (isHeli(a) && !own) return 'unknown rotorcraft';
   return undefined;
 }
 
 /** Airline or fractional-fleet style callsign (JBU68), as opposed to a registration. */
 export const AIRLINE = /^([A-Z]{3})(\d{1,4}[A-Z]{0,2})$/;
-/** Scheduled and cargo carriers seen at Boston: the only ones shown when a source lacks owner and privacy data. */
+/** Scheduled and cargo carriers (the list began with those seen at Boston; add yours): the only ones shown when a source lacks owner and privacy data. */
 export const CARRIERS = new Set(('JBU DAL AAL UAL SWA ASA NKS FFT HAL RPA EDV JIA ENY GJS SKW ASH PDT QXE KAP TCN MXY VXP SCX ACA JZA ROU WJA POE ' +
   'BAW VIR AFR KLM DLH SWR AUA BEL IBE TAP EIN ICE SAS FIN LOT ITY AZA DLA AEA THY UAE QTR ETD ELY JAL KAL HAL AMX CMP AVA LAN TAM GTI FDX UPS CLX GEC ' +
   'ISR ETH RAM TVF CFG NBT PGT SIA CPA CSN CES CHH HVN SVA EVA ANA').split(' '));

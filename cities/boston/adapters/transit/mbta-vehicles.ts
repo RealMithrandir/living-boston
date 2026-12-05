@@ -1,6 +1,6 @@
 import { defineAdapter, ts } from '../../../../server/src/core/adapter.ts';
 import type { Entity, EntityKind } from '../../../../shared/model.ts';
-import { boatKey, transitBoats } from '../sea/_ais.ts';
+import { boatKey, transitBoats } from '../../../../server/src/adapters/sea/_ais.ts';
 
 const BASE = 'https://api-v3.mbta.com';
 const KIND: Record<number, EntityKind> = { 0: 'lightrail', 1: 'subway', 2: 'commuter', 3: 'bus', 4: 'ferry' };

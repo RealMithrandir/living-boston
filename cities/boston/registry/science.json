@@ -161,7 +161,7 @@
    "result": "HTTP 200 on 6 products; Kp 1.33"
   },
   "limitations": "Products now use objects instead of arrays of arrays; both shapes are handled.",
-  "adapter": "server/src/adapters/science/sky.ts"
+  "adapter": "cities/boston/adapters/science/sky.ts"
  },
  {
   "id": "launch-library",
@@ -185,7 +185,7 @@
    "result": "HTTP 200; 1 Cape launch within 14 days"
   },
   "limitations": "Visibility from Boston depends on an azimuth the feed does not give; text says so.",
-  "adapter": "server/src/adapters/science/sky.ts"
+  "adapter": "cities/boston/adapters/science/sky.ts"
  },
  {
   "id": "jpl-close-approaches",
@@ -302,7 +302,7 @@
    "result": "HTTP 200; no strikes near Boston. Checked on live storms off Florida and Georgia: 51 painted cells, nearest values 0.28 to 0.87"
   },
   "limitations": "8 km, 15 min density derived from NLDN and GLD360; metadata states it is appropriate for public distribution. The renderer smooths color outward, so each candidate cell is confirmed by value.",
-  "adapter": "server/src/adapters/science/lightning.ts"
+  "adapter": "cities/boston/adapters/science/lightning.ts"
  },
  {
   "id": "goes-glm",
@@ -396,7 +396,7 @@
    "result": "HTTP 200; an information statement for elsewhere, so no event"
   },
   "limitations": "Event only when a warning, watch or advisory names this coast. That path has not been seen live.",
-  "adapter": "server/src/adapters/science/earth.ts"
+  "adapter": "cities/boston/adapters/science/earth.ts"
  },
  {
   "id": "radiosondes",
@@ -420,7 +420,7 @@
    "result": "HTTP 200; none aloft at test, mapping checked on 12 from the previous 24 h. One HTML reply to a request sent with no identifying User-Agent"
   },
   "limitations": "Airborne around 11 and 23 UTC. Chatham no longer appears as a launch site. Receiver callsigns and positions dropped.",
-  "adapter": "server/src/adapters/science/earth.ts"
+  "adapter": "cities/boston/adapters/science/earth.ts"
  },
  {
   "id": "seismographs",
@@ -444,7 +444,7 @@
    "result": "HTTP 200; 9 stations"
   },
   "limitations": "Locations only, no waveforms.",
-  "adapter": "server/src/adapters/science/earth.ts"
+  "adapter": "cities/boston/adapters/science/earth.ts"
  },
  {
   "id": "weston-observatory",
@@ -540,7 +540,7 @@
    "result": "HTTP 200; 3 listeners, 11 species-day events (humpback and fin) in 3 days"
   },
   "limitations": "Analyst-reviewed, so hours behind. The position is the hydrophone. Page markup may change.",
-  "adapter": "server/src/adapters/science/wildlife.ts"
+  "adapter": "cities/boston/adapters/science/wildlife.ts"
  },
  {
   "id": "whalemap",
@@ -702,7 +702,7 @@
    "result": "HTTP 200; 31 sites, 240 plants"
   },
   "limitations": "Sites may be gardens: rounded to 0.01 degree.",
-  "adapter": "server/src/adapters/science/wildlife.ts"
+  "adapter": "cities/boston/adapters/science/wildlife.ts"
  },
  {
   "id": "argo-floats",
@@ -726,7 +726,7 @@
    "result": "HTTP 200; 11 floats"
   },
   "limitations": "Surface about every 10 days; positions can be two weeks old.",
-  "adapter": "server/src/adapters/science/ocean.ts"
+  "adapter": "cities/boston/adapters/science/ocean.ts"
  },
  {
   "id": "ocean-gliders",
@@ -750,7 +750,7 @@
    "result": "HTTP 200; 1 glider (ru33 south of Martha's Vineyard). The separate status API was 503 down for maintenance"
   },
   "limitations": "Several hours behind.",
-  "adapter": "server/src/adapters/science/ocean.ts"
+  "adapter": "cities/boston/adapters/science/ocean.ts"
  },
  {
   "id": "mur-sst",
@@ -774,7 +774,7 @@
    "result": "HTTP 200; mean 10.68 C, 21 grid points, 35 h old"
   },
   "limitations": "Analysis, a day or more behind.",
-  "adapter": "server/src/adapters/science/ocean.ts"
+  "adapter": "cities/boston/adapters/science/ocean.ts"
  },
  {
   "id": "r2r",
@@ -844,7 +844,7 @@
    "result": "HTTP 200; 37 connected on 17 networks, 1 anchor"
   },
   "limitations": "Counts only: probe descriptions can identify volunteers, so they are not requested.",
-  "adapter": "server/src/adapters/science/network.ts"
+  "adapter": "cities/boston/adapters/science/network.ts"
  },
  {
   "id": "ioda",
@@ -868,7 +868,7 @@
    "result": "HTTP 200; no outages, 88367 routed /24s"
   },
   "limitations": "Responses carry \"All Rights Reserved\" and no data license was found. The related software is licensed for academic use. Get permission before public or commercial hosting. Outage events have not been seen for this region.",
-  "adapter": "server/src/adapters/science/network.ts"
+  "adapter": "cities/boston/adapters/science/network.ts"
  },
  {
   "id": "cloudflare-radar",
@@ -892,7 +892,7 @@
    "result": "HTTP 400 without a token; mapping untested"
   },
   "limitations": "CC BY-NC.",
-  "adapter": "server/src/adapters/science/network.ts",
+  "adapter": "cities/boston/adapters/science/network.ts",
   "activation": "CLOUDFLARE_RADAR_TOKEN"
  },
  {
@@ -917,7 +917,7 @@
    "result": "HTTP 200; all four fully visible"
   },
   "limitations": "Updated every 8 h, so it will not catch short outages.",
-  "adapter": "server/src/adapters/science/network.ts"
+  "adapter": "cities/boston/adapters/science/network.ts"
  },
  {
   "id": "peeringdb",
@@ -941,7 +941,7 @@
    "result": "HTTP 200; 19 facilities"
   },
   "limitations": "User-maintained.",
-  "adapter": "server/src/adapters/science/network.ts"
+  "adapter": "cities/boston/adapters/science/network.ts"
  },
  {
   "id": "downdetector",
@@ -1011,7 +1011,7 @@
    "result": "HTTP 200; 8652 spots in an hour, farthest 18662 km"
   },
   "limitations": "Totals only, no callsigns.",
-  "adapter": "server/src/adapters/science/network.ts"
+  "adapter": "cities/boston/adapters/science/network.ts"
  },
  {
   "id": "pskreporter",
@@ -1196,7 +1196,7 @@
    "result": "HTTP 200; 30 events"
   },
   "limitations": "Editor names dropped, comments redacted, large changesets skipped.",
-  "adapter": "server/src/adapters/science/network.ts"
+  "adapter": "cities/boston/adapters/science/network.ts"
  },
  {
   "id": "osm-minutely",
@@ -1243,7 +1243,7 @@
    "result": "First design drew HTTP 429 (about 40 requests in a burst). Rewritten to one request per minute and retested 38 min later: HTTP 200, 1910 articles indexed, 1 recent edit in the first 100 checked"
   },
   "limitations": "Wikimedia gives 200 requests/min only to clients whose User-Agent carries contact details. Ours deliberately has none, so the adapter stays in the 10/min class with one request per minute and a full circuit of the articles takes about 40 min.",
-  "adapter": "server/src/adapters/science/network.ts"
+  "adapter": "cities/boston/adapters/science/network.ts"
  },
  {
   "id": "wikimedia-pageviews",

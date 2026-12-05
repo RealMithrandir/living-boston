@@ -1,5 +1,5 @@
 import WebSocket from 'ws';
-import { defineAdapter, ts } from '../../../../server/src/core/adapter.ts';
+import { defineAdapter, ts } from '../../core/adapter.ts';
 import type { Entity } from '../../../../shared/model.ts';
 import { claim, clean, Fleet, isTransitBoat, SEA, type Fix } from './_ais.ts';
 

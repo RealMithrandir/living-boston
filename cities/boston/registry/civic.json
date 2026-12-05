@@ -21,7 +21,7 @@
    "result": "HTTP 200 in 0.4-2.4 s, 100 per page; 456-470 events in 24 h"
   },
   "limitations": "Free text, photos and status notes are never published. Sensitive categories dropped; private-property categories rounded to ~100 m without a street. Reports are unverified claims by residents. service list omits most service names.",
-  "adapter": "server/src/adapters/civic/boston-311.ts"
+  "adapter": "cities/boston/adapters/civic/boston-311.ts"
  },
  {
   "id": "boston-311-ckan",
@@ -68,7 +68,7 @@
    "result": "HTTP 200 in 3-5 s; 18-26 events in 48 h after filtering"
   },
   "limitations": "Same privacy filters as Boston; \"Other\" dropped",
-  "adapter": "server/src/adapters/civic/boston-311.ts"
+  "adapter": "cities/boston/adapters/civic/boston-311.ts"
  },
  {
   "id": "somerville-311",
@@ -92,7 +92,7 @@
    "result": "HTTP 200 in 4.6 s; 46 service requests in the latest day"
   },
   "limitations": "City strips locations, so one city-wide summary only",
-  "adapter": "server/src/adapters/civic/boston-311.ts"
+  "adapter": "cities/boston/adapters/civic/boston-311.ts"
  },
  {
   "id": "seeclickfix",
@@ -140,7 +140,7 @@
    "result": "HTTP 200 in 0.2 s; 12 district aggregates"
   },
   "limitations": "Only counts by police district over 7 days, over 24 h old. Property and traffic groups only: assault, sexual, domestic, juvenile, medical, death, drug, missing-person records excluded. Recent rows have null coordinates; district points are means of published ones. Timestamps are local but labelled +00.",
-  "adapter": "server/src/adapters/civic/public-safety.ts"
+  "adapter": "cities/boston/adapters/civic/public-safety.ts"
  },
  {
   "id": "boston-fire-incidents",
@@ -164,7 +164,7 @@
    "result": "HTTP 200 in 0.3 s; 23 ZIP aggregates"
   },
   "limitations": "Addresses discarded; fire, hazard and technical rescue counts by ZIP. ZIP points derived from the mean of geocoded city permits.",
-  "adapter": "server/src/adapters/civic/public-safety.ts"
+  "adapter": "cities/boston/adapters/civic/public-safety.ts"
  },
  {
   "id": "cambridge-police-log",
@@ -188,7 +188,7 @@
    "result": "HTTP 200 in 0.15-5 s; 88 entries summarised"
   },
   "limitations": "Narratives are never requested; single city-wide weekly summary",
-  "adapter": "server/src/adapters/civic/public-safety.ts"
+  "adapter": "cities/boston/adapters/civic/public-safety.ts"
  },
  {
   "id": "somerville-police-reports",
@@ -212,7 +212,7 @@
    "result": "HTTP 200 in 4.7-8 s; 26 reports summarised"
   },
   "limitations": "Deliberately delayed by the city; block code only; one city-wide summary",
-  "adapter": "server/src/adapters/civic/public-safety.ts"
+  "adapter": "cities/boston/adapters/civic/public-safety.ts"
  },
  {
   "id": "cambridge-cad",
@@ -351,7 +351,7 @@
    "result": "HTTP 200 in 0.3 s; 0 civil alerts active"
   },
   "limitations": "Event type, area and times only: descriptions may name people. Weather alerts belong to the env domain. Populated path not seen live.",
-  "adapter": "server/src/adapters/civic/public-safety.ts"
+  "adapter": "cities/boston/adapters/civic/public-safety.ts"
  },
  {
   "id": "fema-ipaws-archive",
@@ -375,7 +375,7 @@
    "result": "HTTP 200 in 0.2-1 s; 1-2 local alerts in 14 days"
   },
   "limitations": "Names and descriptions in alerts are discarded; cancellations, tests and weather skipped",
-  "adapter": "server/src/adapters/civic/public-safety.ts"
+  "adapter": "cities/boston/adapters/civic/public-safety.ts"
  },
  {
   "id": "openfema-declarations",
@@ -491,7 +491,7 @@
    "result": "HTTP 200 in 0.2-0.3 s but data frozen since 27 Nov, so the adapter reports an error instead of publishing"
   },
   "limitations": "County level. National Grid is the only utility reporting in eastern Massachusetts: no Eversource, so Boston proper is not covered. Happy path not yet observed with fresh data.",
-  "adapter": "server/src/adapters/civic/utilities.ts"
+  "adapter": "cities/boston/adapters/civic/utilities.ts"
  },
  {
   "id": "eversource-outages",
@@ -630,7 +630,7 @@
    "result": "HTTP 200 in 0.2-0.8 s; 2 recent items"
   },
   "limitations": "Ten items, titles only; breaks appear only when BWSC posts them",
-  "adapter": "server/src/adapters/civic/utilities.ts"
+  "adapter": "cities/boston/adapters/civic/utilities.ts"
  },
  {
   "id": "mwra-notices",
@@ -677,7 +677,7 @@
    "result": "HTTP 200 in 0.5 s; 123 permits"
   },
   "limitations": "At least $100k, or new building/demolition, 14 days, 1-4 family homes excluded. Applicants and comments never requested.",
-  "adapter": "server/src/adapters/civic/permits.ts"
+  "adapter": "cities/boston/adapters/civic/permits.ts"
  },
  {
   "id": "boston-article80",
@@ -701,7 +701,7 @@
    "result": "HTTP 200 in 0.3 s; 395 active projects"
   },
   "limitations": "Dates are last filing or approval",
-  "adapter": "server/src/adapters/civic/permits.ts"
+  "adapter": "cities/boston/adapters/civic/permits.ts"
  },
  {
   "id": "cambridge-development-log",
@@ -725,7 +725,7 @@
    "result": "HTTP 200 in 4 s, 76 projects; one later run failed with a connection error"
   },
   "limitations": "t is the dataset row update",
-  "adapter": "server/src/adapters/civic/permits.ts"
+  "adapter": "cities/boston/adapters/civic/permits.ts"
  },
  {
   "id": "cambridge-building-permits",
@@ -749,7 +749,7 @@
    "result": "HTTP 200 in 0.2 s; 31 permits in 30 days"
   },
   "limitations": "Alterations only if non-residential and at least $100k",
-  "adapter": "server/src/adapters/civic/permits.ts"
+  "adapter": "cities/boston/adapters/civic/permits.ts"
  },
  {
   "id": "somerville-permits",
@@ -773,7 +773,7 @@
    "result": "HTTP 200 in 4-6 s; 21 events"
   },
   "limitations": "Names, phones and descriptions never requested",
-  "adapter": "server/src/adapters/civic/permits.ts"
+  "adapter": "cities/boston/adapters/civic/permits.ts"
  },
  {
   "id": "cambridge-permit-family",
@@ -843,7 +843,7 @@
    "result": "HTTP 200 in 0.1 s; 3 hearing days"
   },
   "limitations": "Counts per hearing date only; contact names not requested",
-  "adapter": "server/src/adapters/civic/meetings.ts"
+  "adapter": "cities/boston/adapters/civic/meetings.ts"
  },
  {
   "id": "boston-special-events",
@@ -867,7 +867,7 @@
    "result": "HTTP 200 in 0.3 s; 33 events in 10 days"
   },
   "limitations": "Dates without hours. No coordinates in the source: mapped only when the address is a known venue. Block parties and personal celebrations dropped.",
-  "adapter": "server/src/adapters/civic/licences.ts"
+  "adapter": "cities/boston/adapters/civic/licences.ts"
  },
  {
   "id": "boston-one-time-entertainment",
@@ -891,7 +891,7 @@
    "result": "HTTP 200 in 0.3 s; 50 licences"
   },
   "limitations": "Licence period, not performance date. State-plane coordinates converted.",
-  "adapter": "server/src/adapters/civic/licences.ts"
+  "adapter": "cities/boston/adapters/civic/licences.ts"
  },
  {
   "id": "boston-new-businesses",
@@ -915,7 +915,7 @@
    "result": "HTTP 200; 52 licences in 45 days"
   },
   "limitations": "Can be a relicensing rather than an opening",
-  "adapter": "server/src/adapters/civic/licences.ts"
+  "adapter": "cities/boston/adapters/civic/licences.ts"
  },
  {
   "id": "boston-food-trucks",
@@ -939,7 +939,7 @@
    "result": "HTTP 200 in 0.3 s; 32 slots today and tomorrow"
   },
   "limitations": "Weekly plan expanded by weekday; trucks may not show",
-  "adapter": "server/src/adapters/civic/licences.ts"
+  "adapter": "cities/boston/adapters/civic/licences.ts"
  },
  {
   "id": "boston-entertainment-licences",
@@ -1124,7 +1124,7 @@
    "result": "HTTP 200 in 0.5-1 s; 15 meetings"
   },
   "limitations": "25 newest only. datetime is true UTC here, unlike the events feed. Virtual meetings are unlocated.",
-  "adapter": "server/src/adapters/civic/meetings.ts"
+  "adapter": "cities/boston/adapters/civic/meetings.ts"
  },
  {
   "id": "boston-legistar",
@@ -1148,7 +1148,7 @@
    "result": "HTTP 200 in 0.7 s; 10 meetings"
   },
   "limitations": "Hearing rooms are often missing from the feed",
-  "adapter": "server/src/adapters/civic/meetings.ts"
+  "adapter": "cities/boston/adapters/civic/meetings.ts"
  },
  {
   "id": "somerville-legistar",
@@ -1172,7 +1172,7 @@
    "result": "HTTP 200 in 0.7-0.9 s; 4 meetings"
   },
   "limitations": "Mostly virtual",
-  "adapter": "server/src/adapters/civic/meetings.ts"
+  "adapter": "cities/boston/adapters/civic/meetings.ts"
  },
  {
   "id": "arlington-meetings",
@@ -1196,7 +1196,7 @@
    "result": "HTTP 200 in 0.7-1 s; 16 meetings"
   },
   "limitations": "No locations",
-  "adapter": "server/src/adapters/civic/meetings.ts"
+  "adapter": "cities/boston/adapters/civic/meetings.ts"
  },
  {
   "id": "cambridge-meetings",
@@ -1404,7 +1404,7 @@
    "result": "HTTP 200 in 0.4 s; 10 items"
   },
   "limitations": "Headline and link. Snow and parking emergencies promoted to alerts.",
-  "adapter": "server/src/adapters/civic/meetings.ts"
+  "adapter": "cities/boston/adapters/civic/meetings.ts"
  },
  {
   "id": "somerville-news",
@@ -1428,7 +1428,7 @@
    "result": "HTTP 200; 10 items, newest 2026-10-22, so 0 currently shown"
   },
   "limitations": "Feed has gone quiet",
-  "adapter": "server/src/adapters/civic/meetings.ts"
+  "adapter": "cities/boston/adapters/civic/meetings.ts"
  },
  {
   "id": "massport-media",

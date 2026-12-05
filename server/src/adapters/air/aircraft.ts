@@ -1,14 +1,17 @@
-import { defineAdapter, distM, FT, HttpError, MPS_PER_KNOT, ts, type AdapterContext } from '../../../../server/src/core/adapter.ts';
+import { defineAdapter, distM, FT, HttpError, MPS_PER_KNOT, ts, type AdapterContext } from '../../core/adapter.ts';
 import { inBounds, type Entity } from '../../../../shared/model.ts';
 import { AIRLINE, CARRIERS, isHeli, privateId, withhold, type Ac } from './_privacy.ts';
 import { airlineName, route, warm } from './_routes.ts';
-import { BOS, classify, RunwayLog } from './_runways.ts';
+import { AIRPORT, classify, RunwayLog } from './_runways.ts';
+import { CITY } from '../../../../shared/city.ts';
 
-const FI = 'https://opendata.adsb.fi/api/v3/lat/42.36/lon/-71.0/dist/60', LOL = 'https://api.adsb.lol/v2/point/42.36/-71.0/60';
+/** Where to ask around: the city's own choice, or 40 nautical miles about its centre. */
+const AT = CITY.air ?? { lat: +CITY.center.lat.toFixed(2), lon: +CITY.center.lon.toFixed(2), nm: 40 }, HUB = AIRPORT ?? CITY.center;
+const FI = `https://opendata.adsb.fi/api/v3/lat/${AT.lat}/lon/${AT.lon}/dist/${AT.nm}`, LOL = `https://api.adsb.lol/v2/point/${AT.lat}/${AT.lon}/${AT.nm}`;
 /** adsb.lol allows 500 requests a day without a key (1,000 with a free one). */
 const LOL_EVERY = { keyless: 175e3, keyed: 90e3 };
-/** GPS height minus sea-level height around Boston (geoid undulation, metres). */
-const GEOID = -28;
+/** GPS height minus sea-level height here (geoid undulation, metres). Left out of city.json, heights can be a few tens of metres off. */
+const GEOID = AIRPORT?.geoidM ?? 0;
 
 const st = { fiAfter: 0, fiFails: 0, lolAfter: 0, lolAt: 0, fiError: undefined as unknown };
 const log = new RunwayLog();
@@ -41,7 +44,7 @@ async function snapshot(ctx: AdapterContext): Promise<{ list: Ac[]; now: number;
   throw st.fiError ?? new Error('no aircraft provider available');
 }
 
-/** Aircraft around Boston from community ADS-B receivers: adsb.fi, falling back to adsb.lol. */
+/** Aircraft around the city from community ADS-B receivers: adsb.fi, falling back to adsb.lol. */
 export default defineAdapter({
   id: 'aircraft',
   intervalMs: 5000,
@@ -62,14 +65,14 @@ export default defineAdapter({
       if (via === 'adsb.lol' ? withhold(a) || !(cleared.has(a.hex) || CARRIERS.has(a.flight?.slice(0, 3) ?? '') && AIRLINE.test(a.flight?.trim() ?? '')) : withhold(a)) { withheld++; cleared.delete(a.hex); continue; }
       if (via === 'adsb.fi') cleared.set(a.hex, t0);
       const t = now - age * 1000, call = a.flight?.trim() || undefined, airline = call && AIRLINE.test(call) ? call : undefined;
-      const alt = ground ? (distM(a.lat, a.lon, BOS.lat, BOS.lon) < 4000 ? 5 : undefined)
+      const alt = ground ? (AIRPORT && distM(a.lat, a.lon, AIRPORT.lat, AIRPORT.lon) < 4000 ? AIRPORT.groundM ?? 0 : undefined)
         : a.alt_geom != null ? Math.max(0, a.alt_geom * FT - GEOID)
         : typeof a.alt_baro === 'number' ? Math.max(0, a.alt_baro * FT + (qnh - 1013.25) * 8.23) : undefined;
       const vr = (a.geom_rate ?? a.baro_rate) != null ? (a.geom_rate ?? a.baro_rate)! * FT / 60 : undefined;
       const gs = a.gs != null ? a.gs * MPS_PER_KNOT : undefined, heading = a.track ?? a.true_heading;
       let rw: { op: 'arr' | 'dep'; rwy: string } | undefined;
       const heli = isHeli(a);
-      if (!ground && !heli && alt != null && gs != null && a.track != null && vr != null && distM(a.lat, a.lon, BOS.lat, BOS.lon) < 20e3) {
+      if (AIRPORT && !ground && !heli && alt != null && gs != null && a.track != null && vr != null && distM(a.lat, a.lon, AIRPORT.lat, AIRPORT.lon) < 20e3) {
         rw = classify({ lat: a.lat, lon: a.lon, alt, track: a.track, gs, vr });
         if (rw && airline) log.add(a.hex, rw.op, rw.rwy, t);
       }
@@ -90,9 +93,9 @@ export default defineAdapter({
       });
     }
     ctx.setEntities(out);
-    const low = out.filter((e) => inBounds(e.lat, e.lon, 0.2) && (e.alt ?? 0) < 3000).sort((x, y) => distM(x.lat, x.lon, BOS.lat, BOS.lon) - distM(y.lat, y.lon, BOS.lat, BOS.lon));
+    const low = out.filter((e) => inBounds(e.lat, e.lon, 0.2) && (e.alt ?? 0) < 3000).sort((x, y) => distM(x.lat, x.lon, HUB.lat, HUB.lon) - distM(y.lat, y.lon, HUB.lat, HUB.lon));
     warm(ctx, [...low.map((e) => e.props.callsign as string | undefined).filter((c): c is string => !!c), ...calls]);
     const s = log.summary();
-    if (s.last) ctx.env('runways', { airport: 'BOS', ...s, last: undefined }, s.last, 'estimated');
+    if (s.last) ctx.env('runways', { airport: AIRPORT?.iata, ...s, last: undefined }, s.last, 'estimated');
   },
 });

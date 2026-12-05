@@ -56,6 +56,8 @@
     "squares": "^(Kenmore|Copley|Harvard|Central|Inman|Kendall|Davis|Union|Porter|Nubian|Post Office|Maverick|Day|Andrew|Edward Everett|Teele|Ball|Magoun|Cleveland|Coolidge|Bowdoin|Scollay|Park Street|Powder House|Winter Hill|Bell)\\b"
   },
   "text": {
+    "bikeshare": "Bluebikes",
+    "layers": { "bikes": "Bluebikes docks" },
     "searchHint": "Try “Fenway Park”, “Green Line D”, “JBU”, “Route 39” or “tide”.",
     "buildingCore": "Form: City of Boston Planning Department 3D model (PDDL)",
     "buildingRest": "Footprint: OpenStreetMap and Overture. Height: USGS LiDAR 2013–14, OSM or City of Cambridge; may predate recent construction",

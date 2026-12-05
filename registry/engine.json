@@ -262,7 +262,7 @@
   "status": "integrated",
   "tested": {
    "at": "2026-12-05",
-   "result": "see docs/NEW_CITY.md: run for Seattle"
+   "result": "Run for Seattle: HTTP 200 in 0.2 s; 5.5 C, 37% cloud"
   },
   "limitations": "A weather model, not a station: readings are marked estimated. A city with its own weather service replaces this feed with one of the same name.",
   "adapter": "server/src/adapters/env/weather.ts"

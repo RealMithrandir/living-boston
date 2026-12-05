@@ -5,7 +5,8 @@ not name any city. This guide takes you from coordinates to your own streets wit
 afternoon, and then to the local feeds that make it yours.
 
 Boston is the reference: `cities/boston/` uses every part described here. Seattle (`cities/seattle/`) is the small example,
-built by following this page.
+built by following this page: 590,000 buildings, about 350 buses and trains, 50 aircraft and the ships on Puget Sound, from two
+JSON files and one 25-line feed. It is an example to read, not a finished city.
 
 ## 1. Make the folder
 
@@ -41,7 +42,9 @@ npm run bake
 
 This needs [uv](https://docs.astral.sh/uv/), 1 to 2 GB of disk and about 4 GB of memory, and takes 5 to 15 minutes. It builds
 buildings, terrain, water, streets, trees and street lamps from OpenStreetMap, Overture Maps and open elevation tiles, into
-`web/public/city/`. Where a building's height is not recorded it is estimated from the kind of building.
+`web/public/city/`. Where a building's height is not recorded it is estimated from the kind of building, so towers that
+OpenStreetMap and Overture have no height for come out too short. Seattle's 35 by 38 km took about ten minutes, most of it
+reading the state's OpenStreetMap file.
 
 If you already have another city's tiles there (Boston's, from `tools/get-city.sh`), the bake stops and tells you. Move them, or
 set `TILES_DIR` to another folder.
@@ -159,3 +162,4 @@ a gap in the engine: open an issue, so the next city does not have to.
 - **Northern temperate seasons.** Leaves and snow follow a calendar tuned on Boston. A southern city will have its seasons reversed.
 - **English, and Boston's habits.** The interface is in English, temperatures in Fahrenheit, cars on the right.
 - **Replayed transit.** Playback draws past vehicles on their lines using Boston's route names.
+- **Some of Boston's vocabulary.** The model still has Silver Line and Amtrak as kinds of vehicle, and cards know the Green Line's branches.

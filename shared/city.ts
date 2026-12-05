@@ -61,6 +61,8 @@ export interface City {
     credits?: (string | [string, string])[];
     /** who runs this, and what it is not */
     standing?: string;
+    /** the local name of the bike share, and of any layer in the Layers panel by its id */
+    bikeshare?: string; layers?: Record<string, string>;
   };
   /** where the code is, for the About panel */
   repo?: string;

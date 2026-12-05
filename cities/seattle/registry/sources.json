@@ -66,7 +66,7 @@
   "status": "integrated",
   "tested": {
    "at": "2026-12-05",
-   "result": "see docs/NEW_CITY.md"
+   "result": "HTTP 200 in 0.2 s; level -1.88 m against mean sea level, rising"
   },
   "limitations": "Preliminary data, before NOAA's quality review. No flood stages or predictions yet.",
   "adapter": "cities/seattle/adapters/water/tide.ts"

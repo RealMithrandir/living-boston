@@ -34,3 +34,7 @@ input[type=search]{width:100%;padding:8px 0;border-bottom:1px solid var(--line);
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 .past select{width:100%;background:#0b0e12;color:inherit;border:1px solid #ffffff2a;border-radius:8px;padding:7px 8px;font:inherit;margin:2px 0 6px}
+.ly .sw{display:block;width:15px;border-top:2.5px solid var(--c);border-radius:2px;justify-self:center}
+.panel h3.part{margin-top:12px}
+#pastnote{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:30;max-width:min(92vw,720px);display:flex;gap:8px;align-items:center;padding:6px 6px 6px 14px;border-radius:999px;background:#0f1318e6;border:1px solid #ffffff22;color:#e9edf2;font-size:12.5px;backdrop-filter:blur(8px)}#pastnote span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#pastnote button{flex:none;padding:4px 11px;border-radius:999px;background:#ffffff1a;color:inherit;font-size:12px}
+#pastnote{bottom:18px}@media(max-width:900px){#pastnote{bottom:54px}}

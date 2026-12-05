@@ -15,6 +15,7 @@ an independent experiment built with AI-assisted development.
 |---|---|
 | ![Back Bay after dark](docs/media/night.jpg) | ![A JetBlue A320 near Logan](docs/media/logan.jpg) |
 | ![Trains in the tunnels under downtown](docs/media/underground.jpg) | ![Snow preview over Beacon Hill](docs/media/snow.jpg) |
+| ![An 1890 atlas of Back Bay under today's buildings](docs/media/past.jpg) | ![Trinity Church with its public record](docs/media/record.jpg) |
 
 ## What it does
 
@@ -67,6 +68,9 @@ core and 120 MB of memory.
  OSM · 3D model · LiDAR ──► bake ──► 200 MB of compressed tiles ──► browser
 ```
 
+Beside the tiles sit three small layers a city may bake: a record for each building, lines such as an old shoreline or a flood line, and a
+list of maps of earlier years, whose tiles the server relays from their makers.
+
 Three.js with hand-written shaders, one Node process, SQLite, server-sent events. No map library, no UI framework, no external
 services. Each source is one small file; adding one needs no core changes. Everything about Boston is in `cities/boston/`. Details: [ARCHITECTURE.md](ARCHITECTURE.md),
 [writing an adapter](docs/ADAPTERS.md).
@@ -75,10 +79,11 @@ services. Each source is one small file; adding one needs no core changes. Every
 
 443 sources were investigated and recorded, including the ones that did not work out: [DATA_SOURCES.md](cities/boston/DATA_SOURCES.md). The main ones are the
 City of Boston, MBTA, OpenStreetMap, Overture, USGS, NOAA and the National Weather Service, adsb.fi and adsb.lol, Open-Meteo,
-Open Waters AIS, Bluebikes, Cambridge and Somerville, iNaturalist and WHOI. Licenses and attribution: [DATA_LICENSES.md](DATA_LICENSES.md).
+Open Waters AIS, Bluebikes, Cambridge and Somerville, iNaturalist and WHOI, and for the records, old maps and what lies under the city: Boston's
+assessor, MassGIS, the Massachusetts Historical Commission, the Boston Groundwater Trust and the Leventhal Map & Education Center. Licenses and attribution: [DATA_LICENSES.md](DATA_LICENSES.md).
 
-Free keys add more. Copy `.env.example` to `.env`: MassDOT for work zones, TomTom for road speeds, and an MBTA key for a higher request
-limit. The work zone and road speed adapters are written but have not yet run against their live services.
+Free keys add more. Copy `.env.example` to `.env`: a National Park Service key for park events, MassDOT for work zones, TomTom for road
+speeds, and an MBTA key for a higher request limit. The work zone and road speed adapters are written but have not yet run against their live services.
 
 Privacy by design: no 311 text or photos, crime and fire records only as day-old aggregates, and no military, police, medical or
 privacy-flagged aircraft. Building records
@@ -112,6 +117,9 @@ default aircraft feed is for personal, non-commercial use.
 Drag to pan, right-drag to turn and tilt, scroll to zoom. On touch, pinch and twist. Click anything; double-click a vehicle to ride along.
 `/` search · `L` layers · `P` places · `T` time and playback · `U` underground · `M` ambient · `H` hide interface · `?` about
 
+Click a building for its record. The layers panel has a group, Under the city, that is off until you switch it on. The time panel has
+a chooser, The ground in the past, listing the old maps that cover the place in view.
+
 ## Known limits
 
 - An alpha. Tuned on a desktop GPU and tried in Chrome on Linux and Windows and on a phone. Safari, Firefox and integrated graphics
@@ -119,6 +127,11 @@ Drag to pan, right-drag to turn and tilt, scroll to zoom. On touch, pinch and tw
 - Street cars, lit windows and some lamps are simulated. Tree species and small roofs outside Boston are stylized.
 - MBTA vehicles run 5 to 20 seconds behind, by design. Flight routes come from community schedules and can be wrong.
 - Outside Boston and Cambridge, heights date from 2013–14 LiDAR.
+- Building records are Boston's only so far, and are kept by lot: a garage shows its house's record. Years before 1940 are often the
+  assessor's round guess, shown as "c. 1900".
+- A map of the past lies under today's buildings; nothing is taken away for the year chosen, and the map stays bright at night.
+- The lines under the city are thin and cannot be clicked yet. Water mains, sewers, gas mains and local power lines are absent because
+  nobody publishes them.
 - Ships are heard by volunteer receivers on shore, so coverage of the harbor varies and a vessel can drop out for a while.
 - No road speeds or work zones without keys, and no power outages for Boston without a better source.
 

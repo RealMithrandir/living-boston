@@ -28,6 +28,8 @@ an independent experiment built with AI-assisted development.
   reports."* Each note says whether it is observed, a correlation or an inference, and what it rests on.
 - **A record for every building.** Click one of Boston's 116,000 buildings: when it was built, what it is, its size, owner of record,
   assessed value, landmark status, style and makers from the state's historic inventory, energy use, and any project planned for it.
+- **The ground in the past.** Lay a historic atlas or an air photograph under today's buildings: 133 atlases from 1798 to 1938 and
+  seven sets of air photographs from the 1990s to 2025, chosen in the time panel for the place in view.
 - **Under the city.** Switch on the shoreline before the land was filled, the lots standing on wood pilings, 800 groundwater wells
   with their latest readings, road tunnels, the power grid's backbone, and where a 1% flood reaches after 9, 21 and 36 inches of sea level rise.
 - **Breadth.** About 150 sources working with no keys: transit alerts and elevators, Bluebikes, 311, permits, development, museum nights, home games,
@@ -71,7 +73,7 @@ services. Each source is one small file; adding one needs no core changes. Every
 
 ## Data
 
-441 sources were investigated and recorded, including the ones that did not work out: [DATA_SOURCES.md](cities/boston/DATA_SOURCES.md). The main ones are the
+443 sources were investigated and recorded, including the ones that did not work out: [DATA_SOURCES.md](cities/boston/DATA_SOURCES.md). The main ones are the
 City of Boston, MBTA, OpenStreetMap, Overture, USGS, NOAA and the National Weather Service, adsb.fi and adsb.lol, Open-Meteo,
 Open Waters AIS, Bluebikes, Cambridge and Somerville, iNaturalist and WHOI. Licenses and attribution: [DATA_LICENSES.md](DATA_LICENSES.md).
 

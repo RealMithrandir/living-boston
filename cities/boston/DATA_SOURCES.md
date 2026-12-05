@@ -2,7 +2,7 @@
 
 Generated 2026-12-02 15:55 UTC by `npm run registry` from `registry/*.json` and a running server. Do not edit by hand; edit the registry.
 
-**441 sources investigated.** 153 integrated with no credentials, 19 integrated but waiting for a key, 23 baked into the city, 73 verified but not integrated, 68 restricted by terms or access, 68 unavailable, 37 rejected. At generation time 140 adapters were healthy and 4 were failing.
+**443 sources investigated.** 153 integrated with no credentials, 19 integrated but waiting for a key, 25 baked into the city, 73 verified but not integrated, 68 restricted by terms or access, 68 unavailable, 37 rejected. At generation time 140 adapters were healthy and 4 were failing.
 
 Classes: *live*, *near-real-time*, *scheduled*, *historical*, *static*, *simulated*. "Age" is how old the newest observation was when we last heard from the source. Full fields (endpoints, limits, licenses, caveats) are in the registry files and in the app under data sources.
 
@@ -190,7 +190,7 @@ Classes: *live*, *near-real-time*, *scheduled*, *historical*, *static*, *simulat
 | [OpenStreetMap edits in Boston](https://wiki.openstreetmap.org/wiki/API_v0.6) | OpenStreetMap | live | ok | 2 h | 564 ms | ODbL | Editor names dropped, comments redacted, large changesets skipped. |
 | [Wikipedia articles about Boston places, recently edited](https://www.mediawiki.org/wiki/Wikimedia_APIs/Rate_limits) | Wikimedia | live | ok | 7 h | 119 ms | CC BY-SA 4.0 | Wikimedia gives 200 requests/min only to clients whose User-Agent carries contact details. Ours deliberately has none, so the adapter stays… |
 
-## Baked into the city (23)
+## Baked into the city (25)
 
 | Source | Provider | License | Result | Limitations |
 |---|---|---|---|---|
@@ -217,6 +217,8 @@ Classes: *live*, *near-real-time*, *scheduled*, *historical*, *static*, *simulat
 | [Electric power transmission lines](https://services1.arcgis.com/Hp6G80Pky0om7QvQ/arcgis/rest/services/Electric_Power_Transmission_Lines/FeatureServer/0) | HIFLD (U.S. Department of Homeland Security) | No terms on the service; a federal compilation | 75 lines in the area (115, 230 and 345 kV), 32 of them underground | Frozen in 2023. Distribution lines are not published by anyone. |
 | [New England electrical transmission substations](https://services1.arcgis.com/7iJyYTjCtKsZS1LR/arcgis/rest/services/New_England_Electrical_Transmission_Substations/FeatureServer/2) | NOAA Coastal Services Center, via Massachusetts EEA | No terms stated | 19 substations in the area | Transmission level only. |
 | [Parcels with wood pilings](https://www.bostongroundwater.org/) | Boston Groundwater Trust | Published openly by the Trust; no reuse terms stated | 1,603 lots recorded with wood foundations, drawn as outlines | 13,481 of the layer's 15,676 lots have no foundation recorded, so absence means unknown. |
+| [Atlascope: georeferenced urban atlases](https://atlascope.org/) | Leventhal Map & Education Center at the Boston Public Library | No terms on the tiles; the atlases are catalogued as "No known copyright restrictions" | 133 atlases listed for the area, 1798 to 1938, zoom 13 to 20 | Only the list is baked. Tiles stay with the Center and are relayed on request, then kept by the CDN for a month. One atlas with no stated bounds is left out. |
+| [Aerial imagery, 1990s to 2025](https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer) | MassGIS | Credit MassGIS; the 2025 set says "No restrictions apply to these data" | 7 sets relayed: 1990s, 2001-03, 2008-09, 2015, 2021, 2023, 2025 | Tiles are labelled as plain bytes by the service, so the relay checks how each starts. |
 
 ## Verified, not integrated (73)
 

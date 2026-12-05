@@ -32,3 +32,5 @@ input[type=search]{width:100%;padding:8px 0;border-bottom:1px solid var(--line);
 .rm-mono .panel{--ink:#8dffad;--dim:#8dffadb3;--faint:#8dffad75;--line:#8dffad2e;--acc:#c9ffd6;--serif:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;color:var(--ink);background:#030b06eb;box-shadow:0 0 0 1px #8dffad26,0 0 26px #1eff6a1f;text-shadow:0 0 7px #3dff7059;transition:background .5s,color .5s}.rm-mono .panel h2{font-size:17px;font-weight:400}
 .rm-overlay::after{content:'';position:fixed;inset:0;z-index:9;pointer-events:none;background:repeating-linear-gradient(to bottom,#0000 0 2px,#0000003d 2px 3px),radial-gradient(125% 95% at 50% 50%,#0000 58%,#00140766);animation:show .7s ease-out both}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.past select{width:100%;background:#0b0e12;color:inherit;border:1px solid #ffffff2a;border-radius:8px;padding:7px 8px;font:inherit;margin:2px 0 6px}

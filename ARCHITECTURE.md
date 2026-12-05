@@ -61,6 +61,11 @@ Metal drivers and cost a factor of ten. Normals come from screen-space derivativ
 lines): `o/meta.json` and one `o/<id>.json` each. Every one becomes a layer, off until switched on, drawn over the city
 (`web/src/live/overlays.ts`). Boston's are made by `cities/boston/bake/overlays.py`.
 
+**The ground in the past.** A city may list maps and air photographs of earlier years in `t/maps.json` (where each covers, its zoom
+levels, its tile address, who to credit). Nothing else is copied: the server relays a tile on request (`/city/past/<id>/<z>/<x>/<y>`)
+and lets it be cached for a month, and the page lays the tiles in view on the ground (`web/src/live/pastmaps.ts`).
+Boston's list is made by `cities/boston/bake/pastmaps.py`.
+
 **Building records.** A city may bake a second, small layer beside its tiles: `r/meta.json` and one `r/<tx>_<ty>.json` per building
 tile, giving each building (by its place in the tile) the public record of the lot it stands on. The tiles are not changed, and the
 layer has its own version, so it can be rebuilt and deployed alone. The card loads one file on a click (`web/src/live/records.ts`).

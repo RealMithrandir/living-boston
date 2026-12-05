@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
-import { loadAdapters, loadRegistry, ROOT, tilesCity, tilesDir } from '../server/src/core/load.ts';
+import { ADAPTER_DIRS, loadAdapters, loadRegistry, REGISTRY_DIRS, ROOT, tilesCity, tilesDir } from '../server/src/core/load.ts';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { CENTER } from '../shared/model.ts';
-import { CITY } from '../shared/city.ts';
+import { check, CITY } from '../shared/city.ts';
 import { sunMoon } from '../web/src/engine/sky.ts';
 import { toLat, toLon, toX, toZ } from '../shared/geo.ts';
 import { Path, aircraftModel, skyY } from '../web/src/live/fleet.ts';
@@ -17,6 +19,36 @@ describe('registry', async () => {
   it('never claims an integration that has no adapter', () => { const ids = new Set(ad.map((a) => a.id)); expect(reg.filter((r) => r.status === 'integrated' && !ids.has(r.id) && !ids.has((r.adapter ?? '').split(/[\s,\n]/)[0])).map((r) => r.id)).toEqual([]); });
   it('requires keys for everything marked needs-key', () => { expect(reg.filter((r) => r.status === 'needs-key').map((r) => r.id).filter((id) => { const a = ad.find((x) => x.id === id); return a && !a.requires?.length; })).toEqual([]); });
   it('polls no faster than every 4 seconds', () => expect(ad.filter((a) => a.poll && a.intervalMs < 4000).map((a) => a.id)).toEqual([]));
+});
+
+// The loader forgives: a feed file that fails to load, or a registry file that is not JSON, is logged and skipped so
+// one bad file cannot stop a running city. Here nothing is forgiven, so such a file cannot be merged unnoticed.
+describe('files', () => {
+  const tsFiles = (d: string) => (existsSync(d) ? (readdirSync(d, { recursive: true }) as string[]).filter((f) => f.endsWith('.ts')).map((f) => join(d, f)) : []);
+  it('loads every feed file', async () => {
+    const bad: string[] = [];
+    for (const d of ADAPTER_DIRS) for (const f of tsFiles(d)) { if (/(^|[\\/])_|\.test\.ts$/.test(f.slice(d.length))) continue; try { await import(pathToFileURL(f).href); } catch (e) { bad.push(`${f.slice(ROOT.length)}: ${(e as Error).message.split('\n')[0]}`); } }
+    expect(bad).toEqual([]);
+  });
+  it('reads every registry file as JSON, a list of records', () => {
+    const bad: string[] = [];
+    for (const d of REGISTRY_DIRS) for (const f of existsSync(d) ? readdirSync(d).filter((x) => x.endsWith('.json')) : []) { try { const j = JSON.parse(readFileSync(join(d, f), 'utf8')); if (!f.startsWith('_') && !Array.isArray(j)) bad.push(`${f}: not a list`); } catch (e) { bad.push(`${f}: ${(e as Error).message}`); } }
+    expect(bad).toEqual([]);
+  });
+  it('gives every feed of the city one name', async () => {
+    const ids: string[] = [];
+    for (const f of tsFiles(ADAPTER_DIRS[0])) { if (/(^|[\\/])_/.test(f.slice(ADAPTER_DIRS[0].length))) continue; const m = await import(pathToFileURL(f).href); for (const a of [m.default].flat().filter(Boolean)) ids.push(a.id); }
+    expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
+  });
+  it('keeps the engine free of any one city: nothing in it imports from cities/', () => {
+    const bad = ['server/src', 'shared', 'web/src'].flatMap((d) => tsFiles(join(ROOT, d))).filter((f) => /from\s+['"][^'"]*\/cities\//.test(readFileSync(f, 'utf8'))).map((f) => f.slice(ROOT.length));
+    expect(bad).toEqual([]);
+  });
+  it('has a valid city file for every city in the repository', () => {
+    const bad: string[] = [];
+    for (const id of readdirSync(join(ROOT, 'cities'))) { const f = join(ROOT, 'cities', id, 'city.json'); if (!existsSync(f)) continue; try { check(JSON.parse(readFileSync(f, 'utf8')), id); } catch (e) { bad.push((e as Error).message); } }
+    expect(bad).toEqual([]);
+  });
 });
 
 describe('sky', () => {

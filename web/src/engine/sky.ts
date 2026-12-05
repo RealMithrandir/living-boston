@@ -44,7 +44,7 @@ export function applySky(ms: number, w: WeatherLike, season: { leaf: number; aut
   U.uWave.value = Math.min(1, (w.windMps ?? 3) / 13); const wd = ((w.windDir ?? 230) + 180) * R; U.uWind.value.set(Math.sin(wd), -Math.cos(wd));
   return { alt: a, night: U.uNight.value, sunAlt: a, phase };
 }
-/** Phenology for Boston's latitude by day of year (leaf-out late April, peak colour ~Oct 20, bare by late November). */
+/** Phenology for a northern temperate city (tuned on Boston) by day of year (leaf-out late April, peak colour ~Oct 20, bare by late November). */
 export function phenology(ms: number) {
   const d = new Date(ms), doy = (Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - Date.UTC(d.getUTCFullYear(), 0, 1)) / 864e5 + 1;
   const out = S(108, 140, doy), fall = 1 - S(298, 332, doy);

@@ -1,3 +1,4 @@
+import { CITY, type City } from './city.ts';
 /**
  * The normalized model shared by server and client.
  *
@@ -167,8 +168,8 @@ export interface Delta {
   health?: SourceHealth[];
 }
 
-/** Greater Boston: everything we ingest is clipped to this unless it is sky or sea context. */
-export const BOUNDS = { south: 42.15, west: -71.34, north: 42.58, east: -70.74 } as const;
-export const CENTER = { lat: 42.3554, lon: -71.0605 } as const;
+/** The city's extent: everything we ingest is clipped to this unless it is sky or sea context. */
+export const BOUNDS: Readonly<City['bounds']> = CITY.bounds;
+export const CENTER: Readonly<City['center']> = CITY.center;
 export const inBounds = (lat: number, lon: number, pad = 0) =>
   lat >= BOUNDS.south - pad && lat <= BOUNDS.north + pad && lon >= BOUNDS.west - pad && lon <= BOUNDS.east + pad;

@@ -1,13 +1,18 @@
 # Writing a data source adapter
 
-1. Add a record to a file in `registry/` (type `SourceRecord` in `shared/model.ts`).
-2. Add `server/src/adapters/<domain>/<name>.ts` that default-exports `defineAdapter({ id, intervalMs, poll })`
-   (or an array of adapters). It is discovered automatically; no core changes. Files starting with `_` are helpers.
+A feed for one place goes in that city's folder. A feed that works anywhere, taking its place from `city.json` and naming none,
+goes in the engine and reaches every city.
+
+1. Add a record to a file in `cities/<id>/registry/` (or `registry/` for an engine feed). The type is `SourceRecord` in `shared/model.ts`.
+2. Add `cities/<id>/adapters/<domain>/<name>.ts` (or `server/src/adapters/...`) that default-exports
+   `defineAdapter({ id, intervalMs, poll })` or an array of them. It is discovered automatically; no core changes. Files starting
+   with `_` are helpers. A city's feed replaces an engine feed of the same name.
 3. `npm run probe -- '^your-id$'` runs it once against the real endpoint and prints what it produced.
    Add `--full` for more samples. `npm run typecheck` must stay clean.
 
-See `server/src/adapters/transit/mbta-vehicles.ts` for a complete example and `server/src/core/adapter.ts` for the contract
-and shared helpers (`csv`, `ical`, `xmlAll`, `plain`, `redact`, `ts`, `bostonTime`, `distM`, `bearing`…).
+See `cities/boston/adapters/transit/mbta-vehicles.ts` for a complete example, `cities/seattle/adapters/water/tide.ts` for the smallest
+one, and `server/src/core/adapter.ts` for the contract and shared helpers (`csv`, `ical`, `xmlAll`, `plain`, `redact`, `ts`, `localTime`,
+`distM`, `bearing`…). `localTime` and `localDate` use the city's own time zone.
 
 ## Rules
 
@@ -24,7 +29,7 @@ and shared helpers (`csv`, `ical`, `xmlAll`, `plain`, `redact`, `ts`, `bostonTim
 - Privacy: no personal information; `redact()` any public-written free text, or better, do not publish it.
   Sensitive incidents (crime, fire, EMS) are delayed and generalized to roughly block/neighborhood level; nothing medical.
 - Keep `props` small and display-ready: short keys, human-readable values. Plain text only, no HTML.
-- Clip to Greater Boston (`inBounds`) unless it is sky/sea context.
+- Clip to the city's bounds (`inBounds`) unless it is sky/sea context.
 - Titles are sentence case, concise, and specific: "Orange Line: delays of about 15 minutes", not "ALERT: DELAY".
 - Keep each adapter's live payload bounded (hundreds of items, not tens of thousands). Aggregate or window if necessary.
 

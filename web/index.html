@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14181d">
-<title>Living Boston</title>
-<meta name="description" content="A living, real-time miniature of Greater Boston: trains, buses, ferries and planes moving where they really are.">
+<title>%CITY_TITLE%</title>
+<meta name="description" content="%CITY_DESC%">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Living Boston">
-<meta property="og:description" content="A living, real-time miniature of Greater Boston: trains, buses, ferries and planes moving where they really are.">
+<meta property="og:title" content="%CITY_TITLE%">
+<meta property="og:description" content="%CITY_DESC%">
 <meta property="og:image" content="%PUBLIC_URL%/media/social.jpg">
 <meta property="og:image:width" content="1280"><meta property="og:image:height" content="640">
 <meta property="og:url" content="%PUBLIC_URL%/">
@@ -30,12 +30,12 @@ html,body{margin:0;height:100%;background:#14181d;color:#f2eee5}
 </style>
 </head>
 <body>
-<div id="stage"><canvas id="city" aria-label="Live three-dimensional map of Boston"></canvas></div><div id="ui"></div>
+<div id="stage"><canvas id="city" aria-label="Live three-dimensional map of %CITY_NAME%"></canvas></div><div id="ui"></div>
 <div class="boot" role="status">
-<svg viewBox="0 0 560 150" aria-hidden="true"><path class="ghost" pathLength="1" d="M0 128H34L52 128 70 58 88 128 M52 128H120 M70 58V128 M70 70L58 128M70 70L82 128 M120 128V104H138V96H150V128 M150 110H166V88L174 80 182 88V110H196V128 M196 118V62H214V56H222V118 M222 128V92H240V128 M240 106H252V44L258 34V22L260 14 262 22V34L268 44V106H280V128 M280 98V50H304V128 M304 92H316V72H334V128 M334 104H350V128 M350 128V30L374 24V128 M374 110H392V90H404V128 M404 116V46H410V36H416V26H428V36H434V46H440V116 M440 128V100H458V108H474V96H486V128 M486 116H502V106H518V120H534V128H560"/><path class="ink" pathLength="1" d="M0 128H34L52 128 70 58 88 128 M52 128H120 M70 58V128 M70 70L58 128M70 70L82 128 M120 128V104H138V96H150V128 M150 110H166V88L174 80 182 88V110H196V128 M196 118V62H214V56H222V118 M222 128V92H240V128 M240 106H252V44L258 34V22L260 14 262 22V34L268 44V106H280V128 M280 98V50H304V128 M304 92H316V72H334V128 M334 104H350V128 M350 128V30L374 24V128 M374 110H392V90H404V128 M404 116V46H410V36H416V26H428V36H434V46H440V116 M440 128V100H458V108H474V96H486V128 M486 116H502V106H518V120H534V128H560"/><path class="sea" d="M40 138q14-5 28 0t28 0M150 141q14-5 28 0t28 0 28 0M300 138q14-5 28 0t28 0M420 141q14-5 28 0t28 0 28 0"/></svg>
-<h1>Living Boston</h1><p>Laying out the streets</p>
+%CITY_BOOT%
+<h1>%CITY_TITLE%</h1><p>Laying out the streets</p>
 </div>
-<noscript><div class="fall"><img src="/media/poster.jpg" alt="Living Boston at dusk"><div><h1>Living Boston</h1><p>A real-time miniature of Greater Boston. It needs JavaScript to come alive.</p></div></div></noscript>
+<noscript><div class="fall"><img src="/media/poster.jpg" alt="%CITY_TITLE%"><div><h1>%CITY_TITLE%</h1><p>A real-time miniature of %CITY_REGION%. It needs JavaScript to come alive.</p></div></div></noscript>
 <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

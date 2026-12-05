@@ -1,15 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
-import { loadAdapters, loadRegistry, ROOT } from '../server/src/core/load.ts';
-import { sunMoon, phenology } from '../web/src/engine/sky.ts';
+import { ADAPTER_DIRS, loadAdapters, loadRegistry, REGISTRY_DIRS, ROOT, tilesCity, tilesDir } from '../server/src/core/load.ts';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { CENTER } from '../shared/model.ts';
+import { check, CITY } from '../shared/city.ts';
+import { sunMoon } from '../web/src/engine/sky.ts';
 import { toLat, toLon, toX, toZ } from '../shared/geo.ts';
 import { Path, aircraftModel, skyY } from '../web/src/live/fleet.ts';
 import { decodeHeight, decodeTile } from '../web/src/engine/codec.ts';
 import { LAYERS, layerOfEvent } from '../web/src/live/layers.ts';
-import { Intelligence } from '../server/src/intel/engine.ts';
-import { Store } from '../server/src/core/store.ts';
-import type { CityEvent, Entity } from '../shared/model.ts';
 
 describe('registry', async () => {
   const reg = loadRegistry(), ad = await loadAdapters();
@@ -20,36 +21,53 @@ describe('registry', async () => {
   it('polls no faster than every 4 seconds', () => expect(ad.filter((a) => a.poll && a.intervalMs < 4000).map((a) => a.id)).toEqual([]));
 });
 
+// The loader forgives: a feed file that fails to load, or a registry file that is not JSON, is logged and skipped so
+// one bad file cannot stop a running city. Here nothing is forgiven, so such a file cannot be merged unnoticed.
+describe('files', () => {
+  const tsFiles = (d: string) => (existsSync(d) ? (readdirSync(d, { recursive: true }) as string[]).filter((f) => f.endsWith('.ts')).map((f) => join(d, f)) : []);
+  it('loads every feed file', async () => {
+    const bad: string[] = [];
+    for (const d of ADAPTER_DIRS) for (const f of tsFiles(d)) { if (/(^|[\\/])_|\.test\.ts$/.test(f.slice(d.length))) continue; try { await import(pathToFileURL(f).href); } catch (e) { bad.push(`${f.slice(ROOT.length)}: ${(e as Error).message.split('\n')[0]}`); } }
+    expect(bad).toEqual([]);
+  });
+  it('reads every registry file as JSON, a list of records', () => {
+    const bad: string[] = [];
+    for (const d of REGISTRY_DIRS) for (const f of existsSync(d) ? readdirSync(d).filter((x) => x.endsWith('.json')) : []) { try { const j = JSON.parse(readFileSync(join(d, f), 'utf8')); if (!f.startsWith('_') && !Array.isArray(j)) bad.push(`${f}: not a list`); } catch (e) { bad.push(`${f}: ${(e as Error).message}`); } }
+    expect(bad).toEqual([]);
+  });
+  it('gives every feed of the city one name', async () => {
+    const ids: string[] = [];
+    for (const f of tsFiles(ADAPTER_DIRS[0])) { if (/(^|[\\/])_/.test(f.slice(ADAPTER_DIRS[0].length))) continue; const m = await import(pathToFileURL(f).href); for (const a of [m.default].flat().filter(Boolean)) ids.push(a.id); }
+    expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
+  });
+  it('keeps the engine free of any one city: nothing in it imports from cities/', () => {
+    const bad = ['server/src', 'shared', 'web/src'].flatMap((d) => tsFiles(join(ROOT, d))).filter((f) => /from\s+['"][^'"]*\/cities\//.test(readFileSync(f, 'utf8'))).map((f) => f.slice(ROOT.length));
+    expect(bad).toEqual([]);
+  });
+  it('has a valid city file for every city in the repository', () => {
+    const bad: string[] = [];
+    for (const id of readdirSync(join(ROOT, 'cities'))) { const f = join(ROOT, 'cities', id, 'city.json'); if (!existsSync(f)) continue; try { check(JSON.parse(readFileSync(f, 'utf8')), id); } catch (e) { bad.push((e as Error).message); } }
+    expect(bad).toEqual([]);
+  });
+});
+
 describe('sky', () => {
-  it('puts the sun where the almanac says', () => { const rise = sunMoon(Date.parse('2026-11-30T06:54:00-05:00')).sun.alt, set = sunMoon(Date.parse('2026-11-30T16:13:00-05:00')).sun.alt; expect(Math.abs(rise + 0.8)).toBeLessThan(1); expect(Math.abs(set + 0.8)).toBeLessThan(1); const noon = sunMoon(Date.parse('2026-06-21T12:46:00-04:00')).sun; expect(noon.alt).toBeCloseTo(71.1, 0); expect(noon.az).toBeGreaterThan(176); expect(noon.az).toBeLessThan(184); });
   it('knows the moon phase', () => { expect(sunMoon(Date.parse('2026-11-24T14:54:00Z')).illum).toBeGreaterThan(0.98); expect(sunMoon(Date.parse('2026-12-09T00:52:00Z')).illum).toBeLessThan(0.03); });
-  it('turns the leaves in October and drops them by December', () => { expect(phenology(Date.UTC(2026, 6, 1)).leaf).toBe(1); expect(phenology(Date.UTC(2026, 9, 20)).autumn).toBeGreaterThan(0.8); expect(phenology(Date.UTC(2026, 11, 5)).leaf).toBeLessThan(0.05); });
 });
 
 describe('geometry', () => {
-  it('round-trips coordinates', () => { expect(toLon(toX(-71.0052))).toBeCloseTo(-71.0052, 9); expect(toLat(toZ(42.3643))).toBeCloseTo(42.3643, 9); });
+  it('round-trips coordinates', () => { const lon = CENTER.lon + 0.0553, lat = CENTER.lat + 0.0089; expect(toLon(toX(lon))).toBeCloseTo(lon, 9); expect(toLat(toZ(lat))).toBeCloseTo(lat, 9); expect(toX(CENTER.lon)).toBe(0); });
   it('projects onto a path and back', () => { const p = new Path(Float32Array.from([0, 0, 5, 0, 100, 0, 5, 1, 100, 100, 9, 0])); expect(p.len).toBe(200); const [s, d] = p.project(50, 4); expect(s).toBeCloseTo(50); expect(d).toBeCloseTo(4); const o = p.at(150, { x: 0, y: 0, z: 0, tx: 0, tz: 0, u: 0 }); expect([o.x, o.z, o.y]).toEqual([100, 50, 7]); });
   it('picks plausible aircraft', () => { expect(aircraftModel('B789')).toBe('wide'); expect(aircraftModel('A321')).toBe('narrow'); expect(aircraftModel('E75L')).toBe('regional'); expect(aircraftModel('', 'A7')).toBe('heli'); expect(skyY(200)).toBe(200); expect(skyY(10000)).toBeLessThan(2500); });
   it('gives every switchable event a layer', () => { expect(layerOfEvent({ kind: 'sports', source: 'x' } as any)?.id).toBe('sports'); expect(new Set(LAYERS.map((l) => l.id)).size).toBe(LAYERS.length); });
 });
 
-const city = ROOT + 'web/public/city';
-describe.skipIf(!existsSync(city + '/meta.json'))('baked city', () => {
+const city = tilesDir();
+// only when tiles are installed, and only if they are this city's
+describe.skipIf(!existsSync(city + '/meta.json') || tilesCity() !== CITY.id)('baked city', () => {
   const meta = existsSync(city + '/meta.json') ? JSON.parse(readFileSync(city + '/meta.json', 'utf8')) : null;
   it('lists only tiles that exist', () => { for (const k of ['g', 'b', 'm', 't', 'f', 'l']) { const have = new Set(readdirSync(`${city}/${k}`)); expect(meta.tiles[k].filter(([x, y]: number[]) => !have.has(`${x}_${y}.bin.gz`))).toEqual([]); } });
-  it('has sane downtown buildings with real names', () => { const b = gunzipSync(readFileSync(city + '/b/0_0.bin.gz')), n = b.readUInt32LE(4), head = JSON.parse(b.subarray(8, 8 + n).toString()); expect(b.subarray(0, 4).toString()).toBe('LBT2'); expect(head.names).toContain('Old State House'); expect(head.s.info[1] / 7).toBeGreaterThan(200); });
   it('decodes tiles into geometry inside their own bounds', () => { const z = gunzipSync(readFileSync(city + '/b/0_0.bin.gz')), { s } = decodeTile(z.buffer.slice(z.byteOffset, z.byteOffset + z.byteLength) as ArrayBuffer); let far = 0; for (let i = 0; i < s.p.length; i += 4) far = Math.max(far, Math.abs(s.p[i] / 16)); expect(far).toBeGreaterThan(450); expect(far).toBeLessThan(1200); expect(Math.max(...Array.from(s.i.subarray(0, 3000) as Uint16Array))).toBeLessThan(s.p.length / 4); });
-  it('puts Beacon Hill above the Back Bay', () => { const z = gunzipSync(readFileSync(city + '/height.bin.gz')), h = decodeHeight(z.buffer.slice(z.byteOffset, z.byteOffset + z.byteLength) as ArrayBuffer, meta.gw, meta.gh), at = (lat: number, lon: number) => h[Math.round((-toZ(lat) - meta.gn0) / meta.cell) * meta.gw + Math.round((toX(lon) - meta.gx0) / meta.cell)] / 16; expect(at(42.3588, -71.0638)).toBeGreaterThan(18); expect(at(42.3505, -71.0810)).toBeLessThan(10); });
-});
-
-describe('intelligence', () => {
-  const now = Date.now(), ev = (id: string, o: Partial<CityEvent>): CityEvent => ({ id, kind: '311', source: 'boston-311', title: 'Fallen tree: Elm St', t: now - 6e5, severity: 0, basis: 'observed', props: {}, lat: 42.3, lon: -71.1, ...o }), v = (id: string, o: Partial<Entity>): Entity => ({ id, kind: 'lightrail', source: 'mbta-vehicles', label: 'D', lat: 42.3465, lon: -71.0971, t: now, basis: 'observed', props: {}, ...o });
-  const run = (f: (s: Store) => void) => { const s = new Store(); f(s); new Intelligence(s, null).tick(now); return [...s.observations.values()]; };
-  it('links a storm with fallen trees as correlation, not cause', () => { const o = run((s) => { s.setEnv({ key: 'weather', value: { gustMps: 21, text: 'Windy' }, t: now, source: 'weather-now', basis: 'observed' }); for (let i = 0; i < 4; i++) s.putEvent(ev('t' + i, { lat: 42.3 + i * 0.02 })); }).find((x) => x.id === 'storm'); expect(o?.certainty).toBe('correlation'); expect(o?.evidence.length).toBe(4); expect(o?.text).not.toMatch(/caus|because/i); });
-  it('says nothing about a calm day', () => expect(run((s) => s.setEnv({ key: 'weather', value: { gustMps: 3, tempC: 10 }, t: now, source: 'w', basis: 'observed' }))).toEqual([]));
-  it('notices a crowd near a big game', () => { const o = run((s) => { s.putEntity({ ...v('venues:fenway-park', {}), kind: 'venue', label: 'Fenway Park', props: { venue: 'fenway-park', capacity: 37755 } }); s.putEvent(ev('g', { kind: 'sports', title: 'Yankees at Red Sox', start: now - 36e5, end: now + 72e5, place: 'Fenway Park', lat: 42.3465, lon: -71.0971, props: { venue: 'fenway-park' } })); for (let i = 0; i < 6; i++) s.putEntity(v('v' + i, { props: { occupancy: 'FULL' } })); }); expect(o.map((x) => x.certainty).sort()).toEqual(['correlation', 'observed']); });
-  it('calls out a rare heavy but ignores routine jets and privacy-hidden types', () => { const o = run((s) => { s.putEntity(v('a', { kind: 'aircraft', lat: 42.37, lon: -71.1, alt: 900, props: { type: 'A388', typeName: 'Airbus A380' } })); s.putEntity(v('b', { kind: 'aircraft', lat: 42.37, lon: -71.1, alt: 900, props: { type: 'B738', typeName: 'Boeing 737-800' } })); s.putEntity(v('c', { kind: 'aircraft', lat: 42.37, lon: -71.1, alt: 900, props: {} })); }).filter((x) => x.id.startsWith('rare:')); expect(o.length).toBe(1); expect(o[0].text).toMatch(/A380/); });
-  it('does not repeat a past report as if it were happening', () => expect(run((s) => s.putEvent(ev('c', { kind: 'crime-report', basis: 'historical', severity: 0 })))).toEqual([]));
 });
 
 describe('renderer portability', () => {

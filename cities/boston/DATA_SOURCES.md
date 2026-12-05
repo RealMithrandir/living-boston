@@ -2,7 +2,7 @@
 
 Generated 2026-12-02 15:55 UTC by `npm run registry` from `registry/*.json` and a running server. Do not edit by hand; edit the registry.
 
-**430 sources investigated.** 152 integrated with no credentials, 19 integrated but waiting for a key, 13 baked into the city, 73 verified but not integrated, 68 restricted by terms or access, 68 unavailable, 37 rejected. At generation time 140 adapters were healthy and 4 were failing.
+**435 sources investigated.** 152 integrated with no credentials, 19 integrated but waiting for a key, 18 baked into the city, 73 verified but not integrated, 68 restricted by terms or access, 68 unavailable, 37 rejected. At generation time 140 adapters were healthy and 4 were failing.
 
 Classes: *live*, *near-real-time*, *scheduled*, *historical*, *static*, *simulated*. "Age" is how old the newest observation was when we last heard from the source. Full fields (endpoints, limits, licenses, caveats) are in the registry files and in the app under data sources.
 
@@ -189,7 +189,7 @@ Classes: *live*, *near-real-time*, *scheduled*, *historical*, *static*, *simulat
 | [OpenStreetMap edits in Boston](https://wiki.openstreetmap.org/wiki/API_v0.6) | OpenStreetMap | live | ok | 2 h | 564 ms | ODbL | Editor names dropped, comments redacted, large changesets skipped. |
 | [Wikipedia articles about Boston places, recently edited](https://www.mediawiki.org/wiki/Wikimedia_APIs/Rate_limits) | Wikimedia | live | ok | 7 h | 119 ms | CC BY-SA 4.0 | Wikimedia gives 200 requests/min only to clients whose User-Agent carries contact details. Ours deliberately has none, so the adapter stays… |
 
-## Baked into the city (13)
+## Baked into the city (18)
 
 | Source | Provider | License | Result | Limitations |
 |---|---|---|---|---|
@@ -206,6 +206,11 @@ Classes: *live*, *near-real-time*, *scheduled*, *historical*, *static*, *simulat
 | [USGS 3DEP LiDAR ground elevation](https://planetarycomputer.microsoft.com/dataset/3dep-lidar-dtm-native) | USGS via Microsoft Planetary Computer | Public domain | 36 tiles read | Resampled to 31 m nodes and lightly smoothed |
 | [USGS 3DEP LiDAR height above ground, 2 m](https://planetarycomputer.microsoft.com/dataset/3dep-lidar-hag) | USGS via Microsoft Planetary Computer | Public domain | 36 tiles read; supplies building heights, tree canopy positions and bridge deck heights | Flown 2013-14: newer buildings and trees are missing or outdated outside Boston and Cambridge |
 | [MBTA route shapes](https://api-v3.mbta.com/) | MBTA | MassDOT Developers License Agreement; attribution… | 49 canonical shapes written to data/transit-shapes.json (446 kB) | Near-duplicate patterns removed; rerun after each schedule change with _shapes.ts. |
+| [Property Assessment FY2026](https://data.boston.gov/dataset/property-assessment) | City of Boston Assessing | PDDL (public domain) | 184,552 rows on 98,427 parcels; a record reaches 116,143 buildings, 110,871 with a year built | Kept by parcel, so outbuildings share the main building's record. Years before 1940 are often round guesses. The owner's mailing address and owner-occupancy flag are not used. |
+| [Parcels 2026](https://data.boston.gov/dataset/parcels-2025) | City of Boston Assessing | PDDL (public domain) | 98,451 polygons, read in 50 pages | Joins a building to its record by the middle of the building's box. |
+| [Building energy reporting (BERDO), 2026 disclosure](https://data.boston.gov/dataset/building-emissions-reduction-and-disclosure-ordinance) | City of Boston Environment Department | PDDL (public domain) | 5,591 buildings listed; energy and emissions placed on 1,874 parcels | Calendar year 2025. About a third of listed buildings did not report; campuses report once for many buildings. |
+| [Boston Landmarks Commission landmarks](https://data.boston.gov/dataset/boston-landmarks-commission-blc-landmarks) | City of Boston Landmarks Commission | PDDL (public domain) | 196 landmarks (133 approved, 63 pending) on 909 parcels | Individual landmarks only; historic districts are not shown yet. |
+| [Inventory of Historic and Archaeological Assets (MACRIS)](https://mhc-macris.net/) | Massachusetts Historical Commission, via MassGIS | Published by MassGIS with credit to the Massachusetts Historical Commission; no reuse terms stated | 58,298 points in the area; 9,600 Boston parcels carry a name, date, style or maker | Points are joined to the parcel they fall in. The inventory says it is not a substitute for regulatory review. |
 
 ## Verified, not integrated (73)
 

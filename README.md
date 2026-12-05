@@ -26,6 +26,8 @@ an independent experiment built with AI-assisted development.
   and the Charles reflect the actual skyline, light by light.
 - **A city that notices things.** A rules engine reads across sources: *"Gale warning until Mon 10:00 PM coincides with 5 fallen-tree
   reports."* Each note says whether it is observed, a correlation or an inference, and what it rests on.
+- **A record for every building.** Click one of Boston's 116,000 buildings: when it was built, what it is, its size, owner of record,
+  assessed value, landmark status, style and makers from the state's historic inventory, energy use, and any project planned for it.
 - **Breadth.** About 150 sources working with no keys: transit alerts and elevators, Bluebikes, 311, permits, development, museum nights, home games,
   buoys, river gauges, whale-listening hydrophones, satellite passes, earthquakes, webcams.
 - **Also:** 48 hours of playback, search, neighborhoods, saved and shareable views, weather and time previews, ambient mode, source health.
@@ -67,7 +69,7 @@ services. Each source is one small file; adding one needs no core changes. Every
 
 ## Data
 
-430 sources were investigated and recorded, including the ones that did not work out: [DATA_SOURCES.md](cities/boston/DATA_SOURCES.md). The main ones are the
+435 sources were investigated and recorded, including the ones that did not work out: [DATA_SOURCES.md](cities/boston/DATA_SOURCES.md). The main ones are the
 City of Boston, MBTA, OpenStreetMap, Overture, USGS, NOAA and the National Weather Service, adsb.fi and adsb.lol, Open-Meteo,
 Open Waters AIS, Bluebikes, Cambridge and Somerville, iNaturalist and WHOI. Licenses and attribution: [DATA_LICENSES.md](DATA_LICENSES.md).
 
@@ -75,7 +77,8 @@ Free keys add more. Copy `.env.example` to `.env`: MassDOT for work zones, TomTo
 limit. The work zone and road speed adapters are written but have not yet run against their live services.
 
 Privacy by design: no 311 text or photos, crime and fire records only as day-old aggregates, and no military, police, medical or
-privacy-flagged aircraft.
+privacy-flagged aircraft. Building records
+show what the City's assessor publishes, the owner of record and assessed value included, but not the owner's mailing address.
 
 ## Other cities
 

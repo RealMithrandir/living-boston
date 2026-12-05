@@ -389,5 +389,120 @@
    "result": "Bucket prefixes list 200"
   },
   "limitations": "Best upgrade available for suburban heights and trees; needs a point-cloud step"
+ },
+ {
+  "id": "boston-assessment",
+  "name": "Property Assessment FY2026",
+  "provider": "City of Boston Assessing",
+  "category": "Geodata",
+  "docs": "https://data.boston.gov/dataset/property-assessment",
+  "endpoint": "https://data.boston.gov/dataset/e02c44d2-3c64-459c-8fe2-e1ce5f38a035/resource/ee73430d-96c0-423e-ad21-c4cfb54c8961/download/fy2026-property-assessment-data_rev.csv",
+  "dataType": "CSV, 80 MB",
+  "coverage": "City of Boston",
+  "auth": "None",
+  "pricing": "Free",
+  "rateLimit": "None published",
+  "updateFrequency": "Yearly",
+  "observedLatency": null,
+  "license": "PDDL (public domain)",
+  "class": "static",
+  "status": "baked",
+  "tested": {
+   "at": "2026-12-05",
+   "result": "184,552 rows on 98,427 parcels; a record reaches 116,143 buildings, 110,871 with a year built"
+  },
+  "limitations": "Kept by parcel, so outbuildings share the main building's record. Years before 1940 are often round guesses. The owner's mailing address and owner-occupancy flag are not used."
+ },
+ {
+  "id": "boston-parcels",
+  "name": "Parcels 2026",
+  "provider": "City of Boston Assessing",
+  "category": "Geodata",
+  "docs": "https://data.boston.gov/dataset/parcels-2025",
+  "endpoint": "https://gisportal.boston.gov/arcgis/rest/services/Parcels/Parcels26/MapServer/0",
+  "dataType": "ArcGIS map service, polygons",
+  "coverage": "City of Boston",
+  "auth": "None",
+  "pricing": "Free",
+  "rateLimit": "None published",
+  "updateFrequency": "Yearly",
+  "observedLatency": null,
+  "license": "PDDL (public domain)",
+  "class": "static",
+  "status": "baked",
+  "tested": {
+   "at": "2026-12-05",
+   "result": "98,451 polygons, read in 50 pages"
+  },
+  "limitations": "Joins a building to its record by the middle of the building's box."
+ },
+ {
+  "id": "boston-berdo",
+  "name": "Building energy reporting (BERDO), 2026 disclosure",
+  "provider": "City of Boston Environment Department",
+  "category": "Geodata",
+  "docs": "https://data.boston.gov/dataset/building-emissions-reduction-and-disclosure-ordinance",
+  "endpoint": "https://data.boston.gov/dataset/b09a8b71-274b-4365-9ce6-49b8b44602ef/resource/c6edf41e-eb53-45a4-9c52-837b865bf19f/download/2026-berdo-data-disclosure-9.30.26.xlsx",
+  "dataType": "XLSX, 1.5 MB",
+  "coverage": "Boston buildings of 20,000 sq ft or 15 homes and more",
+  "auth": "None",
+  "pricing": "Free",
+  "rateLimit": "None published",
+  "updateFrequency": "Yearly",
+  "observedLatency": null,
+  "license": "PDDL (public domain)",
+  "class": "static",
+  "status": "baked",
+  "tested": {
+   "at": "2026-12-05",
+   "result": "5,591 buildings listed; energy and emissions placed on 1,874 parcels"
+  },
+  "limitations": "Calendar year 2025. About a third of listed buildings did not report; campuses report once for many buildings."
+ },
+ {
+  "id": "boston-landmarks",
+  "name": "Boston Landmarks Commission landmarks",
+  "provider": "City of Boston Landmarks Commission",
+  "category": "Geodata",
+  "docs": "https://data.boston.gov/dataset/boston-landmarks-commission-blc-landmarks",
+  "endpoint": "https://gisportal.boston.gov/arcgis/rest/services/ISD/landmarks_historic_districts_viewing/MapServer/0",
+  "dataType": "ArcGIS map service",
+  "coverage": "City of Boston",
+  "auth": "None",
+  "pricing": "Free",
+  "rateLimit": "None published",
+  "updateFrequency": "As designations change",
+  "observedLatency": null,
+  "license": "PDDL (public domain)",
+  "class": "static",
+  "status": "baked",
+  "tested": {
+   "at": "2026-12-05",
+   "result": "196 landmarks (133 approved, 63 pending) on 909 parcels"
+  },
+  "limitations": "Individual landmarks only; historic districts are not shown yet."
+ },
+ {
+  "id": "mhc-inventory",
+  "name": "Inventory of Historic and Archaeological Assets (MACRIS)",
+  "provider": "Massachusetts Historical Commission, via MassGIS",
+  "category": "Geodata",
+  "docs": "https://mhc-macris.net/",
+  "endpoint": "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/MHC_Inventory_GDB/FeatureServer/0",
+  "dataType": "ArcGIS feature service, points",
+  "coverage": "Massachusetts",
+  "auth": "None",
+  "pricing": "Free",
+  "rateLimit": "None published",
+  "updateFrequency": "Edited 2026-06",
+  "observedLatency": null,
+  "license": "Published by MassGIS with credit to the Massachusetts Historical Commission; no reuse terms stated",
+  "class": "static",
+  "status": "baked",
+  "tested": {
+   "at": "2026-12-05",
+   "result": "58,298 points in the area; 9,600 Boston parcels carry a name, date, style or maker"
+  },
+  "limitations": "Points are joined to the parcel they fall in. The inventory says it is not a substitute for regulatory review."
  }
 ]

@@ -16,6 +16,14 @@ offered under the [Open Database License 1.0](https://opendatacommons.org/licens
 - Terrain Tiles (Mapzen, AWS Open Data): terrain in the outer suburbs
 - MBTA and MassDOT: route shapes, used under the MassDOT developers license
 
+Building records are a separate layer beside the tiles, made from:
+
+- City of Boston Assessing (PDDL): property assessment and parcels. The owner's mailing address and the owner-occupancy flag are not used
+- City of Boston Environment Department (PDDL): building energy reporting (BERDO)
+- Boston Landmarks Commission (PDDL): landmarks
+- Boston Planning Department (PDDL): Article 80 development projects
+- Massachusetts Historical Commission, distributed by MassGIS: Inventory of Historic and Archaeological Assets (MACRIS). No reuse terms are stated; it is shown with credit and a link to each record
+
 ## Live feeds with conditions
 
 | Source | Condition |

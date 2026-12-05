@@ -504,5 +504,120 @@
    "result": "58,298 points in the area; 9,600 Boston parcels carry a name, date, style or maker"
   },
   "limitations": "Points are joined to the parcel they fall in. The inventory says it is not a substitute for regulatory review."
+ },
+ {
+  "id": "historic-shoreline",
+  "name": "Historic high water line (tidelands)",
+  "provider": "MassGIS, Office of Coastal Zone Management",
+  "category": "Geodata",
+  "docs": "https://arcgisserver.digital.mass.gov/arcgisserver/rest/services/AGOL/tidelands_juris/FeatureServer/5",
+  "endpoint": "https://arcgisserver.digital.mass.gov/arcgisserver/rest/services/AGOL/tidelands_juris/FeatureServer/5",
+  "dataType": "ArcGIS feature service, lines",
+  "coverage": "Massachusetts coast",
+  "auth": "None",
+  "pricing": "Free",
+  "rateLimit": "None published",
+  "updateFrequency": "Static",
+  "observedLatency": null,
+  "license": "Credit MassGIS and CZM; no reuse terms stated",
+  "class": "static",
+  "status": "baked",
+  "tested": {
+   "at": "2026-12-05",
+   "result": "3,927 lines in the area, drawn as the shoreline before the land was filled"
+  },
+  "limitations": "Drawn from historical plans; the made land is the ground between this line and today's shore."
+ },
+ {
+  "id": "climate-ready-slr",
+  "name": "Climate Ready Boston sea level rise flood extents",
+  "provider": "City of Boston Environment Department",
+  "category": "Geodata",
+  "docs": "https://data.boston.gov/dataset/climate-ready-boston-sea-level-rise-inundation",
+  "endpoint": "https://services.arcgis.com/sFnw0xNflSi8J0uh/arcgis/rest/services/Climate_Ready_Boston_Sea_Level_Rise_Inundation/FeatureServer",
+  "dataType": "ArcGIS feature service, polygons",
+  "coverage": "City of Boston",
+  "auth": "None",
+  "pricing": "Free",
+  "rateLimit": "None published",
+  "updateFrequency": "Static (2020)",
+  "observedLatency": null,
+  "license": "PDDL (public domain)",
+  "class": "static",
+  "status": "baked",
+  "tested": {
+   "at": "2026-12-05",
+   "result": "Three layers used: a 1% yearly flood after 9, 21 and 36 inches of sea level rise, as outlines"
+  },
+  "limitations": "Modelled. The shapes are thinned to about 3 m. Outlines only, not filled water."
+ },
+ {
+  "id": "hifld-transmission",
+  "name": "Electric power transmission lines",
+  "provider": "HIFLD (U.S. Department of Homeland Security)",
+  "category": "Geodata",
+  "docs": "https://services1.arcgis.com/Hp6G80Pky0om7QvQ/arcgis/rest/services/Electric_Power_Transmission_Lines/FeatureServer/0",
+  "endpoint": "https://services1.arcgis.com/Hp6G80Pky0om7QvQ/arcgis/rest/services/Electric_Power_Transmission_Lines/FeatureServer/0",
+  "dataType": "ArcGIS feature service, lines",
+  "coverage": "United States",
+  "auth": "None",
+  "pricing": "Free",
+  "rateLimit": "None published",
+  "updateFrequency": "Last edited 2023",
+  "observedLatency": null,
+  "license": "No terms on the service; a federal compilation",
+  "class": "static",
+  "status": "baked",
+  "tested": {
+   "at": "2026-12-05",
+   "result": "75 lines in the area (115, 230 and 345 kV), 32 of them underground"
+  },
+  "limitations": "Frozen in 2023. Distribution lines are not published by anyone."
+ },
+ {
+  "id": "ne-substations",
+  "name": "New England electrical transmission substations",
+  "provider": "NOAA Coastal Services Center, via Massachusetts EEA",
+  "category": "Geodata",
+  "docs": "https://services1.arcgis.com/7iJyYTjCtKsZS1LR/arcgis/rest/services/New_England_Electrical_Transmission_Substations/FeatureServer/2",
+  "endpoint": "https://services1.arcgis.com/7iJyYTjCtKsZS1LR/arcgis/rest/services/New_England_Electrical_Transmission_Substations/FeatureServer/2",
+  "dataType": "ArcGIS feature service, points",
+  "coverage": "New England",
+  "auth": "None",
+  "pricing": "Free",
+  "rateLimit": "None published",
+  "updateFrequency": "Last edited 2020",
+  "observedLatency": null,
+  "license": "No terms stated",
+  "class": "static",
+  "status": "baked",
+  "tested": {
+   "at": "2026-12-05",
+   "result": "19 substations in the area"
+  },
+  "limitations": "Transmission level only."
+ },
+ {
+  "id": "bgwt-pilings",
+  "name": "Parcels with wood pilings",
+  "provider": "Boston Groundwater Trust",
+  "category": "Geodata",
+  "docs": "https://www.bostongroundwater.org/",
+  "endpoint": "https://services7.arcgis.com/d28nFfYG1m1OL0Al/arcgis/rest/services/ParcelsWithPilings_View_Layer/FeatureServer/2",
+  "dataType": "ArcGIS feature service, polygons",
+  "coverage": "Filled land in Boston",
+  "auth": "None",
+  "pricing": "Free",
+  "rateLimit": "None published",
+  "updateFrequency": "Not stated",
+  "observedLatency": null,
+  "license": "Published openly by the Trust; no reuse terms stated",
+  "class": "static",
+  "status": "baked",
+  "tested": {
+   "at": "2026-12-05",
+   "result": "1,603 lots recorded with wood foundations, drawn as outlines"
+  },
+  "limitations": "13,481 of the layer's 15,676 lots have no foundation recorded, so absence means unknown."
  }
 ]

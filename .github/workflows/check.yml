@@ -18,7 +18,7 @@ jobs:
     outputs:
       list: ${{ steps.find.outputs.list }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - id: find
         run: echo "list=$(ls cities/*/city.json | sed 's#cities/\(.*\)/city.json#\1#' | jq -R . | jq -cs .)" >> "$GITHUB_OUTPUT"
 
@@ -32,15 +32,15 @@ jobs:
         city: ${{ fromJSON(needs.cities.outputs.list) }}
         node: [22]
         include:
-          # the oldest Node the README promises
+          # the oldest Node the build tools accept (Vite needs 20.19)
           - city: boston
-            node: '20.16'
+            node: '20.19'
     env:
       CITY: ${{ matrix.city }}
       PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node }}
           cache: npm
@@ -60,7 +60,7 @@ jobs:
   scripts:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Shell scripts parse
         run: for f in tools/*.sh tools/bake/*.sh deploy/*.sh cities/*/bake.sh; do [ -f "$f" ] || continue; sh -n "$f" || { echo "::error file=$f::does not parse"; exit 1; }; done
       - name: Bake scripts compile
@@ -73,7 +73,7 @@ jobs:
   image:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Build the image
         run: docker build -t living-city-ci .
       - name: It starts and serves the page, with every feed switched off

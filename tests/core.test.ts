@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createServer } from 'node:http';
-import { bostonTime, csv, defineAdapter, distM, ical, plain, redact, ts, xmlAll } from '../server/src/core/adapter.ts';
+import { localTime, csv, defineAdapter, distM, ical, plain, redact, ts, xmlAll } from '../server/src/core/adapter.ts';
 import { GridIndex } from '../server/src/core/spatial.ts';
 import { Store } from '../server/src/core/store.ts';
 import { Runner } from '../server/src/core/runtime.ts';
@@ -12,9 +12,7 @@ const ent = (id: string, o: Partial<Entity> = {}): Entity => ({ id, kind: 'bus',
 const evt = (id: string, o: Partial<CityEvent> = {}): CityEvent => ({ id, kind: '311', source: 's', title: id, t: 1, severity: 0, basis: 'observed', props: {}, ...o });
 
 describe('helpers', () => {
-  it('parses times in Boston across DST', () => {
-    expect(bostonTime('2026-11-30 19:05')).toBe(Date.parse('2026-11-30T19:05:00-05:00'));
-    expect(bostonTime('2026-07-04T21:30:00')).toBe(Date.parse('2026-07-04T21:30:00-04:00'));
+  it('reads epoch seconds', () => {
     expect(ts(1796069521)).toBe(1796069521000); expect(ts('nope')).toBeUndefined();
   });
   it('reads CSV with quotes, commas and newlines', () => expect(csv('a,b\r\n"x, ""y""","1\n2"\n')).toEqual([{ a: 'x, "y"', b: '1\n2' }]));
@@ -63,5 +61,5 @@ describe('history', () => {
 describe('outbound privacy', () => {
   it('reads an empty answer as empty', async () => { const srv = createServer((_q, r) => void r.writeHead(204).end()); await new Promise<void>((f) => srv.listen(0, f)); const s = await new Http(new AbortController().signal).text(`http://localhost:${(srv.address() as any).port}/`); srv.close(); expect(s).toBe(''); });
   it('identifies generically', async () => { let ua = ''; const srv = createServer((q, r) => { ua = String(q.headers['user-agent']); r.end('ok'); }); await new Promise<void>((f) => srv.listen(0, f)); await new Http(new AbortController().signal).text(`http://localhost:${(srv.address() as any).port}/`); srv.close(); expect(ua).not.toMatch(/boston|bosmap|@/i); });
-  it('has no project name or contact in any adapter request', async () => { const { readdirSync, readFileSync } = await import('node:fs'), { ROOT } = await import('../server/src/core/load.ts'); const d = ROOT + 'server/src/adapters/'; const bad = (readdirSync(d, { recursive: true }) as string[]).filter((f) => f.endsWith('.ts')).filter((f) => /living[- ]?boston|bosmap/i.test(readFileSync(d + f, 'utf8'))); expect(bad).toEqual([]); });
+  it('has no project name or contact in any adapter request', async () => { const { readdirSync, readFileSync } = await import('node:fs'), { ROOT } = await import('../server/src/core/load.ts'); const { ADAPTER_DIRS } = await import('../server/src/core/load.ts'), { existsSync } = await import('node:fs'), { join } = await import('node:path'); const bad = ADAPTER_DIRS.filter((d) => existsSync(d)).flatMap((d) => (readdirSync(d, { recursive: true }) as string[]).filter((f) => f.endsWith('.ts')).filter((f) => /living[- ]?boston|bosmap/i.test(readFileSync(join(d, f), 'utf8')))); expect(bad).toEqual([]); });
 });

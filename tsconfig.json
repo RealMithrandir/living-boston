@@ -4,5 +4,5 @@
     "strict": true, "skipLibCheck": true, "noEmit": true, "allowImportingTsExtensions": true, "resolveJsonModule": true,
     "types": ["node"], "noUncheckedIndexedAccess": false, "verbatimModuleSyntax": true, "isolatedModules": true
   },
-  "include": ["server/src", "web/src", "shared", "tests"]
+  "include": ["server/src", "web/src", "shared", "tests", "tools/*.ts", "cities/*/*.ts", "cities/*/adapters", "cities/*/tests"]
 }

@@ -5,9 +5,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends python3 make g+
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm ci
+# the place to build for: a folder under cities/
+ARG CITY=boston
+ENV CITY=$CITY
 COPY tsconfig.json ./
 COPY shared shared
 COPY registry registry
+COPY cities cities
 COPY server server
 COPY tests tests
 COPY web web
@@ -15,13 +19,15 @@ RUN npm run build && npm prune --omit=dev
 
 FROM node:22-slim
 WORKDIR /app
-ENV NODE_ENV=production DATA_DIR=data NODE_OPTIONS=--max-old-space-size=640
+ARG CITY=boston
+ENV NODE_ENV=production CITY=$CITY DATA_DIR=data NODE_OPTIONS=--max-old-space-size=640
 COPY --from=build --chown=node:node /app/package.json ./
 COPY --from=build --chown=node:node /app/node_modules ./node_modules
 COPY --from=build --chown=node:node /app/dist ./dist
 COPY --chown=node:node server server
 COPY --chown=node:node shared shared
 COPY --chown=node:node registry registry
+COPY --chown=node:node cities cities
 RUN mkdir -p data web/public/city && chown -R node:node data web
 USER node
 EXPOSE 8787

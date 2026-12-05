@@ -60,9 +60,11 @@
     "layers": { "bikes": "Bluebikes docks" },
     "searchHint": "Try “Fenway Park”, “Green Line D”, “JBU”, “Route 39” or “tide”.",
     "more": [
-      "Click a building for what the public record says about it: its age, use, owner of record, assessed value, landmark status and history.",
-      "In Layers, the group Under the city shows groundwater wells, the shoreline before the land was filled, lots on wood pilings, road tunnels, the power grid and where floods reach as the sea rises.",
-      "In the time panel, lay an atlas from 1798 to 1938 or an air photograph on the ground under today's buildings."
+      "Click a building for what the public record says about it: its age, use, owner of record, assessed value and history. Well-known ones add Wikipedia's account and a picture.",
+      "Click a bus, train, ferry or plane and choose Ride along to travel behind it.",
+      "The places panel has seven narrated tours from the National Park Service, the Freedom Trail among them.",
+      "The time panel has a slider for the city in a year, from 1800 to what is approved but not yet built, and old atlases and air photographs to lay on the ground.",
+      "In Layers, the group Under the city shows groundwater wells, the shoreline before the land was filled, lots on wood pilings, road tunnels, the power grid and where floods reach as the sea rises."
     ],
     "buildingCore": "Form: City of Boston Planning Department 3D model (PDDL)",
     "buildingRest": "Footprint: OpenStreetMap and Overture. Height: USGS LiDAR 2013–14, OSM or City of Cambridge; may predate recent construction",

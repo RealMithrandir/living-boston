@@ -29,6 +29,7 @@ an independent experiment built with AI-assisted development.
   reports."* Each note says whether it is observed, a correlation or an inference, and what it rests on.
 - **A record for every building.** Click one of Boston's 116,000 buildings: when it was built, what it is, its size, owner of record,
   assessed value, landmark status, style and makers from the state's historic inventory, energy use, and any project planned for it.
+  837 of them also open with what Wikipedia says and a picture.
 - **Tours.** Seven National Park Service tours, the Freedom Trail and the Black Heritage Trail among them: the camera goes stop to stop
   while the rangers' narration plays, with each stop's story and picture beside it.
 - **Ride along.** Pick any bus, train, ferry or plane and ride behind it as it turns; the ground opens when a train goes into a tunnel.
@@ -84,7 +85,7 @@ services. Each source is one small file; adding one needs no core changes. Every
 
 ## Data
 
-445 sources were investigated and recorded, including the ones that did not work out: [DATA_SOURCES.md](cities/boston/DATA_SOURCES.md). The main ones are the
+447 sources were investigated and recorded, including the ones that did not work out: [DATA_SOURCES.md](cities/boston/DATA_SOURCES.md). The main ones are the
 City of Boston, MBTA, OpenStreetMap, Overture, USGS, NOAA and the National Weather Service, adsb.fi and adsb.lol, Open-Meteo,
 Open Waters AIS, Bluebikes, Cambridge and Somerville, iNaturalist and WHOI, and for the records, old maps and what lies under the city: Boston's
 assessor, MassGIS, the Massachusetts Historical Commission, the Boston Groundwater Trust and the Leventhal Map & Education Center. Licenses and attribution: [DATA_LICENSES.md](DATA_LICENSES.md).

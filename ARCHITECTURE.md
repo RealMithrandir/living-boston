@@ -61,6 +61,10 @@ Metal drivers and cost a factor of ten. Normals come from screen-space derivativ
 lines): `o/meta.json` and one `o/<id>.json` each. Every one becomes a layer, off until switched on, drawn over the city
 (`web/src/live/overlays.ts`). Boston's are made by `cities/boston/bake/overlays.py`.
 
+**Wikipedia.** A record may name a Wikidata item (`wk`), and `r/wiki.json` lists the ones the records name. For those and no others
+the server fetches an article's opening words and its picture's credit (`/city/wiki/<id>.json`) or the picture (`/city/wiki/<id>.jpg`)
+when a card is opened. Boston's list comes from `cities/boston/bake/fetch_wiki.py`.
+
 **Tours.** A city may bake a list of guided tours, `tours/tours.json`: stops with a place, text, and the addresses of a recording
 and a picture, which the server relays (`/city/tours/audio/...`, `/city/tours/img/...`). The places panel lists them and a bar at the
 foot of the screen runs one (`web/src/live/tours.ts`). Boston's come from `cities/boston/bake/tours.py`, which needs a free National

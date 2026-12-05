@@ -95,6 +95,7 @@ function file(req: IncomingMessage, res: ServerResponse, u: URL) {
   if (rel === '' || rel === 'index.html') return stat(join(DIST, 'index.html')) ? index(req, res) : void res.writeHead(503, { 'content-type': 'text/plain' }).end('not built yet: npm run build');
   if (/^city\/past\/[^/]+\//.test(rel)) return past(res, rel);
   if (/^city\/tours\/(audio|img)\//.test(rel)) return tourMedia(res, rel);
+  if (/^city\/wiki\//.test(rel)) return wiki(req, res, rel);
   for (const root of city ? [PUB] : [DIST]) for (const enc of ['gzip', ''] as const) {
     const f = join(root, rel), p = enc ? f + '.gz' : f; if (!p.startsWith(root)) continue; const st = stat(p); if (!st) continue;
     const tag = `"${st.size.toString(36)}-${Math.round(st.mtimeMs).toString(36)}"`, versioned = rel.startsWith('assets/') || (city && u.searchParams.has('v'));
@@ -214,6 +215,38 @@ async function tourMedia(res: ServerResponse, rel: string) {
     });
     if (!out) { res.writeHead(404, { 'cache-control': 'public, max-age=3600' }).end(); return; }
     res.writeHead(200, { 'content-type': out.type, 'content-length': String(out.b.length), 'cache-control': 'public, max-age=2592000', 'x-content-type-options': 'nosniff' }).end(out.b);
+  } catch { res.writeHead(502, { 'cache-control': 'no-store' }).end(); }
+}
+/**
+ * What Wikipedia says about a building. The records a city bakes name the items (r/wiki.json: Wikidata id to article title
+ * and picture file); for one of those this fetches the article's opening words with the picture's maker and licence
+ * (<id>.json), or the picture itself at a modest size (<id>.jpg). Each is asked for when a card is opened and kept a day.
+ */
+let wikiList: Map<string, [string | null, string | null]> | undefined; const wikiKept = new Map<string, { t: number; v: any }>();
+async function wiki(req: IncomingMessage, res: ServerResponse, rel: string) {
+  if (!wikiList) { try { wikiList = new Map(Object.entries(JSON.parse(readFileSync(join(tilesDir(), 'r/wiki.json'), 'utf8')))); } catch { wikiList = new Map(); } }
+  const m = /^city\/wiki\/(Q\d{1,12})\.(json|jpg)$/.exec(rel), it = m && wikiList.get(m[1]);
+  if (!m || !it) { res.writeHead(404, { 'cache-control': 'public, max-age=3600' }).end(); return; }
+  const [title, file] = it, get = (u: string) => fetch(u, { signal: AbortSignal.timeout(15000), headers: { 'user-agent': userAgent(), accept: 'application/json' }, redirect: 'follow' });
+  try {
+    if (m[2] === 'jpg') {
+      if (!file) { res.writeHead(404, { 'cache-control': 'public, max-age=86400' }).end(); return; }
+      const out = await relay.run(async () => { const r = await get('https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(file) + '?width=640'); if (!r.ok) return null; const b = Buffer.from(await r.arrayBuffer()), type = b[0] === 0x89 && b[1] === 0x50 ? 'image/png' : b[0] === 0xff && b[1] === 0xd8 ? 'image/jpeg' : ''; return type && b.length <= 4e6 ? { type, b } : null; });
+      if (!out) { res.writeHead(404, { 'cache-control': 'public, max-age=3600' }).end(); return; }
+      res.writeHead(200, { 'content-type': out.type, 'content-length': String(out.b.length), 'cache-control': 'public, max-age=2592000', 'x-content-type-options': 'nosniff' }).end(out.b); return;
+    }
+    let k = wikiKept.get(m[1]);
+    if (!k || Date.now() - k.t > 864e5) {
+      const v: any = { name: title ?? null, text: null, about: null, url: null, picture: !!file, by: null, licence: null, page: file ? 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(file.replace(/ /g, '_')) : null };
+      const plain = (h: unknown) => String(h ?? '').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160);
+      await relay.run(async () => {
+        if (title) { const r = await get('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(title.replace(/ /g, '_'))); if (r.ok) { const j: any = await r.json(); v.text = typeof j.extract === 'string' ? j.extract.slice(0, 1400) : null; v.about = typeof j.description === 'string' ? j.description.slice(0, 160) : null; v.url = j.content_urls?.desktop?.page ?? null; } }
+        if (file) { const r = await get('https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=extmetadata&titles=' + encodeURIComponent('File:' + file)); if (r.ok) { const j: any = await r.json(), e = (Object.values(j.query?.pages ?? {})[0] as any)?.imageinfo?.[0]?.extmetadata; v.by = plain(e?.Artist?.value) || null; v.licence = plain(e?.LicenseShortName?.value) || null; } }
+      });
+      if (!v.text && !v.picture) { res.writeHead(404, { 'cache-control': 'public, max-age=3600' }).end(); return; }
+      if (wikiKept.size > 400) wikiKept.delete(wikiKept.keys().next().value!); wikiKept.set(m[1], (k = { t: Date.now(), v }));
+    }
+    return send(req, res, k.v, 200, 'public, max-age=86400');
   } catch { res.writeHead(502, { 'cache-control': 'no-store' }).end(); }
 }
 async function image(req: IncomingMessage, res: ServerResponse, q: URLSearchParams) {

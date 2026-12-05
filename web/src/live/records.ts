@@ -14,6 +14,7 @@ export interface BuildingRecord {
   /** landmark: name, status, year designated, report */ l?: [string, string, number | null, string | null];
   /** historic inventory: name, year, style, architect or builder, inventory id, designation */ h?: [string | null, number | null, string | null, string | null, string, string | null];
   /** development project: name, status, link, homes, sq ft, year approved */ d?: [string, string, string | null, number | null, number | null, number | null];
+  /** a structure here that Wikipedia knows: Wikidata id, name, has an article, has a picture */ wk?: [string, string, number, number];
 }
 export interface RecordsMeta { v: string; built?: string; by?: string; /** the assessment year */ year?: number; sources?: Record<string, string>; links?: Record<string, string> }
 interface TileRecords { p: BuildingRecord[]; b: number[] }

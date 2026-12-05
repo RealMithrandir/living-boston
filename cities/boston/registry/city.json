@@ -711,5 +711,51 @@
    "result": "7 tours kept (two translations and three repeats left out), 80 stops, 70 with narration"
   },
   "limitations": "Narration and pictures are relayed from nps.gov on request, not copied. One tour, the Charlestown Navy Yard, has no narration. Stops are joined by straight lines, not the walking route."
+ },
+ {
+  "id": "wikidata-places",
+  "name": "Wikidata: places with an article or a picture",
+  "provider": "Wikimedia Foundation",
+  "category": "Culture",
+  "docs": "https://www.wikidata.org/wiki/Wikidata:SPARQL_query_service",
+  "endpoint": "https://query.wikidata.org/sparql",
+  "dataType": "SPARQL, asked for in small squares",
+  "coverage": "Worldwide; used for the Boston area",
+  "auth": "None",
+  "pricing": "Free",
+  "rateLimit": "Shared public service; asked gently",
+  "updateFrequency": "Continuously edited",
+  "observedLatency": null,
+  "license": "CC0",
+  "class": "static",
+  "status": "baked",
+  "tested": {
+   "at": "2026-12-05",
+   "result": "9,237 items with coordinates in the area; 5,727 with an English article or a picture; 837 structures placed on a Boston lot"
+  },
+  "limitations": "Only buildings and other structures are joined to lots, and one to a lot. A place on a lot it does not stand on gets the wrong building."
+ },
+ {
+  "id": "wikipedia-summaries",
+  "name": "Wikipedia article summaries and Wikimedia Commons pictures",
+  "provider": "Wikimedia Foundation and its contributors",
+  "category": "Culture",
+  "docs": "https://en.wikipedia.org/api/rest_v1/",
+  "endpoint": "https://en.wikipedia.org/api/rest_v1/page/summary/{title}",
+  "dataType": "JSON summary; picture by file name",
+  "coverage": "Worldwide; used for the Boston area",
+  "auth": "None",
+  "pricing": "Free",
+  "rateLimit": "Shared public service; asked gently",
+  "updateFrequency": "Continuously edited",
+  "observedLatency": null,
+  "license": "Text CC BY-SA 4.0; pictures under each file's own licence, shown with its maker",
+  "class": "near-real-time",
+  "status": "baked",
+  "tested": {
+   "at": "2026-12-05",
+   "result": "Fetched one at a time when a card is opened, for items the records name, and kept a day"
+  },
+  "limitations": "English only. A picture's credit is what Commons records, which is sometimes a user name."
  }
 ]

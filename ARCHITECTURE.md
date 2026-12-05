@@ -4,7 +4,7 @@
  public sources ──► adapters ──► store ──► SSE (1 Hz deltas) ──► browser
                        │           ├──► intelligence rules ──► observations
                        │           └──► SQLite: frames, events, env, health
- OSM · I3S · LiDAR ──► bake ──► 206 MB of compressed tiles ──► browser
+ OSM · I3S · LiDAR ──► bake ──► 200 MB of compressed tiles ──► browser
 ```
 
 ## Engine and cities

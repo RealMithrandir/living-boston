@@ -39,7 +39,7 @@ Needs Node 22.12 or newer. Node 20.19 and later 20 releases also work.
 ```sh
 git clone https://github.com/RealMithrandir/living-boston && cd living-boston
 npm install
-sh tools/get-city.sh     # 196 MB of baked city, checksum verified
+sh tools/get-city.sh     # about 200 MB of baked city, checksum verified
 npm run build
 npm start                # http://localhost:8787
 ```
@@ -58,7 +58,7 @@ core and 120 MB of memory.
  public sources ──► adapters ──► store ──► one shared stream ──► browser
                        │           ├──► rules ──► observations
                        │           └──► SQLite history
- OSM · 3D model · LiDAR ──► bake ──► 206 MB of compressed tiles ──► browser
+ OSM · 3D model · LiDAR ──► bake ──► 200 MB of compressed tiles ──► browser
 ```
 
 Three.js with hand-written shaders, one Node process, SQLite, server-sent events. No map library, no UI framework, no external

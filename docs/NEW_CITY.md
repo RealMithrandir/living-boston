@@ -155,6 +155,59 @@ to the tile format, which means baking again.
 Fixes to the engine are welcome as pull requests. If you find you have to edit an engine file to make your city work, that is
 a gap in the engine: open an issue, so the next city does not have to.
 
+## If you forked before 5 December 2026
+
+Until then Boston was written into the engine, and a fork changed those files in place. They have moved, so a plain
+`git pull upstream main` conflicts in every one you touched. It is easier to start from the new layout and carry your city over:
+
+```sh
+git remote add upstream https://github.com/RealMithrandir/living-boston
+git fetch upstream
+git checkout -b city upstream/main            # your old work stays on main
+npm run new-city -- lisbon "Lisbon" 38.72 -9.14
+```
+
+Then bring over what is yours. `git show main:<path>` prints a file as your fork had it.
+
+| What you changed | Where it goes now |
+|---|---|
+| `CENTER` and `BOUNDS` in `shared/model.ts`, the same numbers in `tools/bake/geo.py` | `cities/<id>/city.json` |
+| Names, opening view, places and labels in `web/index.html` and `web/src/` | `city.json` (`title`, `view`, `places`, `labels`, `text`) |
+| A local feed in `server/src/adapters/` | `cities/<id>/adapters/`, in the same subfolder. Imports of `'../../core/…'` become `'../../../../server/src/core/…'` |
+| Its record in `registry/` | `cities/<id>/registry/` |
+| Rules in `server/src/intel/rules.ts` | `cities/<id>/rules.ts`, exporting `RULES` |
+| Your own bake steps in `tools/bake.sh` | `cities/<id>/bake.sh`, or none: the worldwide bake may now do the job |
+| `deploy/city.env` | `cities/<id>/tiles.env` |
+| Pictures in `web/static/media/` | `cities/<id>/static/media/` |
+
+Three more things changed:
+
+- **Worldwide feeds need no copy.** Aircraft, ships, weather, satellites, earthquakes and wildlife read your `city.json`. If you
+  only changed their coordinates, drop your version. Transit that publishes GTFS-realtime is an entry in `city.json` (step 4).
+- **The time helpers were renamed.** `bostonTime`, `bostonDate` and `bostonOffsetMs` are `localTime`, `localDate` and `localOffsetMs`,
+  and follow the `tz` in `city.json`.
+- **Tiles now say which city they are.** Tiles baked before the split do not, and are taken for Boston's, so the server and
+  the bake refuse them under another name. Bake again into an empty folder, or mark the ones you have as yours:
+
+  ```sh
+  node -e 'const fs=require("fs"),f="web/public/city/meta.json",m=JSON.parse(fs.readFileSync(f));m.city="lisbon";fs.writeFileSync(f,JSON.stringify(m))'
+  ```
+
+If you changed the engine itself (the renderer, the server core), this shows those changes since you last pulled:
+
+```sh
+git diff $(git merge-base main upstream/main) main -- web/src server/src/core shared
+```
+
+Apply the ones you still want, and send the ones every city could use as pull requests.
+
+Check it with `CITY=<id> npm test` and `CITY=<id> npm run dev`, then make this branch your main.
+
+**A server you already run** keeps its folder and its history if you deploy as before with two additions: `CITY=<id>` in `.env`,
+and `DIR=/opt/living-boston deploy/push.sh …` (or wherever it is; the script now defaults to `/opt/living-<id>`). Leave
+`COMPOSE_PROJECT_NAME` unset there, since a new name starts new containers and an empty history beside the old ones. The script
+removes the files that moved.
+
 ## What is not generic yet
 
 - **Features of your own.** A city can add feeds, rules, words and pictures, but not its own server routes or panels.

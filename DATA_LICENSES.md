@@ -24,6 +24,11 @@ Overlays (the "Under the city" layers) are a separate layer beside the tiles, ma
 - Boston Groundwater Trust: lots on wood pilings. No reuse terms are stated; shown with credit
 - © OpenStreetMap contributors (ODbL): road tunnels
 
+Maps of the past are not copied: the page shows tiles relayed from their makers, with credit beside the chooser:
+
+- Leventhal Map & Education Center at the Boston Public Library: georeferenced urban atlases (Atlascope), 1798 to 1938
+- MassGIS: aerial imagery, 1990s to 2025
+
 Building records are a separate layer beside the tiles, made from:
 
 - City of Boston Assessing (PDDL): property assessment and parcels. The owner's mailing address and the owner-occupancy flag are not used

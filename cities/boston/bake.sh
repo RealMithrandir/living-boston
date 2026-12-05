@@ -29,4 +29,6 @@ get https://cdn.mbta.com/MBTA_GTFS.zip "$G/misc/gtfs.zip"
 "$PY" $B/records.py "$G/records" "$OUT"
 # lines under and around the city (old shoreline, flood lines, grid, tunnels, pilings), also a layer of their own
 "$PY" $B/overlays.py "$G" "$OUT"
+# which maps and air photographs of earlier years exist, for laying on the ground
+"$PY" $B/pastmaps.py "$G" "$OUT"
 echo "City baked into $OUT"

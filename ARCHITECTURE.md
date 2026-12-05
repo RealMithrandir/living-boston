@@ -61,6 +61,11 @@ Metal drivers and cost a factor of ten. Normals come from screen-space derivativ
 lines): `o/meta.json` and one `o/<id>.json` each. Every one becomes a layer, off until switched on, drawn over the city
 (`web/src/live/overlays.ts`). Boston's are made by `cities/boston/bake/overlays.py`.
 
+**Tours.** A city may bake a list of guided tours, `tours/tours.json`: stops with a place, text, and the addresses of a recording
+and a picture, which the server relays (`/city/tours/audio/...`, `/city/tours/img/...`). The places panel lists them and a bar at the
+foot of the screen runs one (`web/src/live/tours.ts`). Boston's come from `cities/boston/bake/tours.py`, which needs a free National
+Park Service key at bake time only.
+
 **The city in a year.** A city may bake, for each vertex of its building tiles, the year its building was built: `years/meta.json`
 and `years/<kind>/<tx>_<ty>.bin` (runs of count and year). The building shader throws away a vertex whose year is later than the
 one shown (`uYear`), in the picture and in the shadows alike; a tile without years always shows. The tiles are not changed, and

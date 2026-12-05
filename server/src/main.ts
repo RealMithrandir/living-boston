@@ -94,10 +94,11 @@ function file(req: IncomingMessage, res: ServerResponse, u: URL) {
   const city = rel.startsWith('city/'), key = clientKey(req, TRUST); if (!allow(key, city || rel.startsWith('assets/') ? 'tiles' : 'page')) return tooMany(res);
   if (rel === '' || rel === 'index.html') return stat(join(DIST, 'index.html')) ? index(req, res) : void res.writeHead(503, { 'content-type': 'text/plain' }).end('not built yet: npm run build');
   if (/^city\/past\/[^/]+\//.test(rel)) return past(res, rel);
+  if (/^city\/tours\/(audio|img)\//.test(rel)) return tourMedia(res, rel);
   for (const root of city ? [PUB] : [DIST]) for (const enc of ['gzip', ''] as const) {
     const f = join(root, rel), p = enc ? f + '.gz' : f; if (!p.startsWith(root)) continue; const st = stat(p); if (!st) continue;
     const tag = `"${st.size.toString(36)}-${Math.round(st.mtimeMs).toString(36)}"`, versioned = rel.startsWith('assets/') || (city && u.searchParams.has('v'));
-    const head: Record<string, string> = { ...SECURITY, 'content-type': MIME[extname(f)] ?? 'application/octet-stream', etag: tag, 'accept-ranges': 'none', 'cache-control': versioned ? 'public, max-age=31536000, immutable' : rel === 'city/meta.json' || rel === 'city/r/meta.json' || rel === 'city/o/meta.json' || rel === 'city/past/maps.json' || rel === 'city/future/meta.json' || rel === 'city/years/meta.json' ? 'public, max-age=60, must-revalidate' : 'public, max-age=3600' };
+    const head: Record<string, string> = { ...SECURITY, 'content-type': MIME[extname(f)] ?? 'application/octet-stream', etag: tag, 'accept-ranges': 'none', 'cache-control': versioned ? 'public, max-age=31536000, immutable' : rel === 'city/meta.json' || rel === 'city/r/meta.json' || rel === 'city/o/meta.json' || rel === 'city/past/maps.json' || rel === 'city/future/meta.json' || rel === 'city/years/meta.json' || rel === 'city/tours/tours.json' ? 'public, max-age=60, must-revalidate' : 'public, max-age=3600' };
     if (req.headers['if-none-match'] === tag) { res.writeHead(304, head).end(); return; }
     if (!enc && /\.(js|css|svg|json|webmanifest)$/.test(f) && st.size < 3e6 && /\bbr\b/.test(String(req.headers['accept-encoding'] ?? ''))) { let b = brs.get(p); if (!b) brs.set(p, (b = brotliCompressSync(readFileSync(p), { params: { [constants.BROTLI_PARAM_QUALITY]: 9 } }))); res.writeHead(200, { ...head, 'content-encoding': 'br', vary: 'accept-encoding', 'content-length': String(b.length) }); res.end(req.method === 'HEAD' ? undefined : b); return; }
     // video needs ranges for Safari
@@ -193,6 +194,25 @@ async function past(res: ServerResponse, rel: string) {
       const type = b[0] === 0x89 && b[1] === 0x50 ? 'image/png' : b[0] === 0xff && b[1] === 0xd8 ? 'image/jpeg' : ''; return type && b.length <= 3e6 ? { type, b } : null;
     });
     if (!out) { res.writeHead(404, { 'cache-control': 'public, max-age=86400' }).end(); return; }
+    res.writeHead(200, { 'content-type': out.type, 'content-length': String(out.b.length), 'cache-control': 'public, max-age=2592000', 'x-content-type-options': 'nosniff' }).end(out.b);
+  } catch { res.writeHead(502, { 'cache-control': 'no-store' }).end(); }
+}
+/**
+ * A tour stop's recording or picture stays with its maker. The list a city bakes (tours/tours.json) says where each is;
+ * this relays one, and lets it be kept for a month. Only what the list names can be asked for.
+ */
+let tourList: Map<string, { a?: string | null; i?: [string, string, string] | null }[]> | undefined;
+async function tourMedia(res: ServerResponse, rel: string) {
+  if (!tourList) { tourList = new Map(); try { for (const t of JSON.parse(readFileSync(join(tilesDir(), 'tours/tours.json'), 'utf8')).tours) tourList.set(t.id, t.stops); } catch { /* this city has none */ } }
+  const m = /^city\/tours\/(audio|img)\/([a-z0-9-]{1,60})\/(\d{1,3})\.(mp3|jpg)$/.exec(rel), stop = m && tourList.get(m[2])?.[+m[3]], url = m && stop ? (m[1] === 'audio' ? stop.a : stop.i?.[0]) : null;
+  if (!m || !url || !/^https:\/\//.test(url)) { res.writeHead(404, { 'cache-control': 'public, max-age=3600' }).end(); return; }
+  try {
+    const out = await relay.run(async () => {
+      const r = await fetch(url, { signal: AbortSignal.timeout(30000), headers: { 'user-agent': userAgent() }, redirect: 'follow' }); if (!r.ok) return null; const b = Buffer.from(await r.arrayBuffer());
+      const type = m[1] === 'img' ? (b[0] === 0x89 && b[1] === 0x50 ? 'image/png' : b[0] === 0xff && b[1] === 0xd8 ? 'image/jpeg' : '') : (b.subarray(0, 3).toString('latin1') === 'ID3' || (b[0] === 0xff && (b[1] & 0xe0) === 0xe0) ? 'audio/mpeg' : '');
+      return type && b.length <= (m[1] === 'img' ? 8e6 : 30e6) ? { type, b } : null;
+    });
+    if (!out) { res.writeHead(404, { 'cache-control': 'public, max-age=3600' }).end(); return; }
     res.writeHead(200, { 'content-type': out.type, 'content-length': String(out.b.length), 'cache-control': 'public, max-age=2592000', 'x-content-type-options': 'nosniff' }).end(out.b);
   } catch { res.writeHead(502, { 'cache-control': 'no-store' }).end(); }
 }

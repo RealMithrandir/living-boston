@@ -29,6 +29,9 @@ an independent experiment built with AI-assisted development.
   reports."* Each note says whether it is observed, a correlation or an inference, and what it rests on.
 - **A record for every building.** Click one of Boston's 116,000 buildings: when it was built, what it is, its size, owner of record,
   assessed value, landmark status, style and makers from the state's historic inventory, energy use, and any project planned for it.
+- **Tours.** Seven National Park Service tours, the Freedom Trail and the Black Heritage Trail among them: the camera goes stop to stop
+  while the rangers' narration plays, with each stop's story and picture beside it.
+- **Ride along.** Pick any bus, train, ferry or plane and ride behind it as it turns; the ground opens when a train goes into a tunnel.
 - **The city in a year.** One slider from 1800 to what is to come. Buildings appear in the year they were built, the atlas of the time
   lies under them, and one step past today shows what is approved. Press play to watch Boston fill in.
 - **The ground in the past.** Lay a historic atlas or an air photograph under today's buildings: 133 atlases from 1798 to 1938 and
@@ -81,7 +84,7 @@ services. Each source is one small file; adding one needs no core changes. Every
 
 ## Data
 
-444 sources were investigated and recorded, including the ones that did not work out: [DATA_SOURCES.md](cities/boston/DATA_SOURCES.md). The main ones are the
+445 sources were investigated and recorded, including the ones that did not work out: [DATA_SOURCES.md](cities/boston/DATA_SOURCES.md). The main ones are the
 City of Boston, MBTA, OpenStreetMap, Overture, USGS, NOAA and the National Weather Service, adsb.fi and adsb.lol, Open-Meteo,
 Open Waters AIS, Bluebikes, Cambridge and Somerville, iNaturalist and WHOI, and for the records, old maps and what lies under the city: Boston's
 assessor, MassGIS, the Massachusetts Historical Commission, the Boston Groundwater Trust and the Leventhal Map & Education Center. Licenses and attribution: [DATA_LICENSES.md](DATA_LICENSES.md).
@@ -121,7 +124,7 @@ default aircraft feed is for personal, non-commercial use.
 Drag to pan, right-drag to turn and tilt, scroll to zoom. On touch, pinch and twist. Click anything; double-click a vehicle to ride along.
 `/` search · `L` layers · `P` places · `T` time and playback · `U` underground · `M` ambient · `H` hide interface · `?` about
 
-Click a building for its record. The layers panel has a group, Under the city, that is off until you switch it on. The time panel has
+Click a building for its record, and a vehicle to follow it or ride along. Tours are in the places panel (`P`). The layers panel has a group, Under the city, that is off until you switch it on. The time panel has
 a slider, The city in a year; a chooser, The ground in the past, listing the old maps that cover the place in view; and a switch,
 The city to come.
 

@@ -35,4 +35,6 @@ get https://cdn.mbta.com/MBTA_GTFS.zip "$G/misc/gtfs.zip"
 "$PY" $B/future.py "$G" "$OUT"
 # the year of the building each vertex belongs to, so the city can be shown as it stood in a year
 npx tsx $B/years.ts "$OUT"
+# guided tours, if a National Park Service key is at hand (free; see tours.py). Without one the step is skipped.
+[ -z "$NPS_API_KEY" ] && [ ! -s "$G/tours/tours.json" ] && echo "tours: skipped, no NPS_API_KEY" || "$PY" $B/tours.py "$G" "$OUT"
 echo "City baked into $OUT"

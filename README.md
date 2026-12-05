@@ -34,7 +34,7 @@ Every item shows its source, its age, and whether it is *observed, estimated, sc
 
 ## Run it
 
-Needs Node 20.19 or newer (or 22.12 or newer).
+Needs Node 22.12 or newer. Node 20.19 and later 20 releases also work.
 
 ```sh
 git clone https://github.com/RealMithrandir/living-boston && cd living-boston

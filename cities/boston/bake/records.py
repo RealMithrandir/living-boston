@@ -13,7 +13,8 @@ A record (short keys, all optional), shared by every building on the parcel:
   e [year, kind, site energy kBtu/sq ft, tonnes CO2e, Energy Star score]        large buildings' yearly reporting
   l [name, status, year designated, study report]                               city landmark
   h [name, year, style, architect or builder, inventory id, designation]        state historic inventory
-  d [name, status, link, homes, sq ft, year approved]                           development project on the parcel"""
+  d [name, status, link, homes, sq ft, year approved]                           development project on the parcel
+  wk [Wikidata id, name, has an English Wikipedia article, has a picture]       a structure on the parcel that Wikipedia knows"""
 import csv, glob, gzip, json, os, re, struct, sys, time, zipfile, collections, hashlib
 import numpy as np, shapely
 from shapely import STRtree
@@ -169,6 +170,19 @@ for rec in REC.values():                                                 # a res
     if rec.get('c') and rec.get('h') and rec['h'][1]: rec['y'] = rec['h'][1]; del rec['c']
 log('historic inventory', len(MH), 'points,', nh, 'placed')
 
+# ---- Wikipedia: structures with an article or a picture (fetch_wiki.py), each given to the parcel it stands on.
+# The record keeps only which item it is; the article's words and the picture are fetched when a card is opened.
+WIKI = {}
+try: WK = [w for w in json.load(open(f'{SRC}/wikidata.json')) if w.get('b')]
+except OSError: WK = []; log('no wikidata.json: run fetch_wiki.py for Wikipedia links')
+if WK:
+    xy = np.column_stack(fwd(np.array([w['lon'] for w in WK]), np.array([w['lat'] for w in WK]))); best = {}
+    for pi, gi in zip(*TREE.query(shapely.points(xy), predicate='within')):
+        w = WK[pi]; k = ids[gi]; score = (2 if w.get('a') else 0) + (1 if w.get('i') else 0)
+        if k in REC and score > best.get(k, (0,))[0]: best[k] = (score, w)       # an article beats a picture alone
+    for k, (_, w) in best.items(): REC[k]['wk'] = [w['q'], w.get('n') or w.get('a') or '', 1 if w.get('a') else 0, 1 if w.get('i') else 0]; WIKI[w['q']] = [w.get('a'), w.get('i')]
+    log('wikipedia', len(WK), 'structures,', len(WIKI), 'placed on a parcel')
+
 # ---- join and write
 os.makedirs(f'{OUT}/r', exist_ok=True)
 for f in glob.glob(f'{OUT}/r/*'): os.remove(f)
@@ -192,4 +206,6 @@ meta = {'v': H256.hexdigest()[:10], 'built': time.strftime('%Y-%m-%d'), 'by': 'p
         'year': 2026, 'sources': {'y': 'City of Boston Assessing, fiscal year 2026', 'e': 'Boston building energy reporting (BERDO), 2025 data', 'l': 'Boston Landmarks Commission', 'd': 'Boston Planning Department', 'h': 'Massachusetts Historical Commission inventory'},
         'links': {'h': 'https://mhc-macris.net/details?mhcid={id}'}}
 json.dump(meta, open(f'{OUT}/r/meta.json', 'w'), separators=(',', ':'))
+# which Wikipedia items the records name: the server will fetch an article or a picture for these and no others
+json.dump(WIKI, open(f'{OUT}/r/wiki.json', 'w'), separators=(',', ':'), ensure_ascii=False)
 log('records for', got, 'of', tot, 'buildings;', withy, 'with a year built;', len(glob.glob(f'{OUT}/r/*.json.gz')), 'tiles;', sum(os.path.getsize(f) for f in glob.glob(f'{OUT}/r/*')) >> 10, 'kB; version', meta['v'])

@@ -2,7 +2,7 @@
 
 Generated 2026-12-05 16:10 UTC by `npm run registry` from the registry files and a running server. Do not edit by hand; edit the registry.
 
-**445 sources investigated.** 153 integrated with no credentials, 19 integrated but waiting for a key, 27 baked into the city, 73 verified but not integrated, 68 restricted by terms or access, 68 unavailable, 37 rejected. At generation time 143 adapters were healthy and 3 were failing.
+**447 sources investigated.** 153 integrated with no credentials, 19 integrated but waiting for a key, 29 baked into the city, 73 verified but not integrated, 68 restricted by terms or access, 68 unavailable, 37 rejected. At generation time 143 adapters were healthy and 3 were failing.
 
 Classes: *live*, *near-real-time*, *scheduled*, *historical*, *static*, *simulated*. "Age" is how old the newest observation was when we last heard from the source. Full fields (endpoints, limits, licenses, caveats) are in the registry files and in the app under data sources.
 
@@ -190,7 +190,7 @@ Classes: *live*, *near-real-time*, *scheduled*, *historical*, *static*, *simulat
 | [OpenStreetMap edits in Boston](https://wiki.openstreetmap.org/wiki/API_v0.6) | OpenStreetMap | live | ok | 4 h | 432 ms | ODbL | Editor names dropped, comments redacted, large changesets skipped. |
 | [Wikipedia articles about Boston places, recently edited](https://www.mediawiki.org/wiki/Wikimedia_APIs/Rate_limits) | Wikimedia | live | ok | 2 h | 98 ms | CC BY-SA 4.0 | Wikimedia gives 200 requests/min only to clients whose User-Agent carries contact details. Ours deliberately has none, so the adapter stays… |
 
-## Baked into the city (27)
+## Baked into the city (29)
 
 | Source | Provider | License | Result | Limitations |
 |---|---|---|---|---|
@@ -221,6 +221,8 @@ Classes: *live*, *near-real-time*, *scheduled*, *historical*, *static*, *simulat
 | [MBTA route shapes](https://api-v3.mbta.com/) | MBTA | MassDOT Developers License Agreement; attribution… | 49 canonical shapes written to data/transit-shapes.json (446 kB) | Near-duplicate patterns removed; rerun after each schedule change with _shapes.ts. |
 | [Boston 3D Buildings (Development Projects)](https://www.bostonplans.org/3d-data-maps/3d-smart-model/3d-data-download) | City of Boston Planning Department | No licence on the item; its sibling, the existing-buildings model, is PDDL. Described as for visualization purposes only | 344 models after de-duplication: 251 board approved, 93 under construction; 784,000 triangles | Shown among today's buildings, including any they will replace. Massing only: no materials. A project that is cancelled stays until the City removes it. |
 | [National Park Service tours of Boston](https://www.nps.gov/subjects/developer/api-documentation.htm) | National Park Service | Park Service material is generally in the public domain (nps.gov/aboutus/disclaimer.htm) | 7 tours kept (two translations and three repeats left out), 80 stops, 70 with narration | Narration and pictures are relayed from nps.gov on request, not copied. One tour, the Charlestown Navy Yard, has no narration. Stops are joined by straight lines, not the walking route. |
+| [Wikidata: places with an article or a picture](https://www.wikidata.org/wiki/Wikidata:SPARQL_query_service) | Wikimedia Foundation | CC0 | 9,237 items with coordinates in the area; 5,727 with an English article or a picture; 837 structures placed on a Boston lot | Only buildings and other structures are joined to lots, and one to a lot. A place on a lot it does not stand on gets the wrong building. |
+| [Wikipedia article summaries and Wikimedia Commons pictures](https://en.wikipedia.org/api/rest_v1/) | Wikimedia Foundation and its contributors | Text CC BY-SA 4.0; pictures under each file's own licence, shown with its maker | Fetched one at a time when a card is opened, for items the records name, and kept a day | English only. A picture's credit is what Commons records, which is sometimes a user name. |
 
 ## Verified, not integrated (73)
 

@@ -29,6 +29,12 @@ The city to come is a separate layer beside the tiles, made from:
 - City of Boston Planning Department: 3D models of development projects. No licence is stated on the layer; its sibling, the model of existing
   buildings, is PDDL. Shown with credit
 
+What Wikipedia says about a building is fetched when its card is opened, and shown with its source:
+
+- Wikidata (CC0): which buildings have an article or a picture
+- Wikipedia (CC BY-SA 4.0): the opening words of the article, with a link to it
+- Wikimedia Commons: the picture, under its own licence, with its maker's name and a link to its page
+
 Tours are a list beside the tiles; their narration and pictures are relayed from their maker, not copied:
 
 - National Park Service: tours, stop text, narration and pictures. Generally in the public domain

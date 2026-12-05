@@ -19,6 +19,20 @@ export class PastMaps {
   /** The maps that cover a place, oldest first. */
   at(x: number, z: number) { const lon = toLon(x), lat = toLat(z); return this.maps.filter((m) => lon >= m.b[0] && lon <= m.b[2] && lat >= m.b[1] && lat <= m.b[3]); }
   show(id: string | null) { this.current = this.maps.find((m) => m.id === id) ?? null; this.update(); }
+  /**
+   * The latest map from a year or before that really has a sheet at a place. A map's stated bounds are wider than its
+   * sheets, so the nearest few are tried, newest first, by asking for the one tile over the place.
+   */
+  private sheets = new Map<string, Promise<boolean>>();
+  async best(x: number, z: number, year: number): Promise<PastMap | null> {
+    const lon = toLon(x), lat = toLat(z);
+    for (const m of this.at(x, z).filter((q) => q.year <= year).reverse().slice(0, 6)) {
+      const zz = Math.min(m.z[1], Math.max(m.z[0], 16)), n = 2 ** zz, k = `${m.id}/${zz}/${Math.floor(((lon + 180) / 360) * n)}/${Math.floor(((1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI) / 2) * n)}`;
+      let c = this.sheets.get(k); if (!c) this.sheets.set(k, (c = fetch(`/city/past/${k}.${m.photo ? 'jpg' : 'png'}`).then((r) => r.ok, () => false)));
+      if (await c) return m;
+    }
+    return null;
+  }
 
   /** Keep the tiles under the view, at the detail the view can use. Called a few times a second. */
   update() {

@@ -33,4 +33,6 @@ get https://cdn.mbta.com/MBTA_GTFS.zip "$G/misc/gtfs.zip"
 "$PY" $B/pastmaps.py "$G" "$OUT"
 # buildings that are approved or rising, from the sibling of the layer the city is baked from
 "$PY" $B/future.py "$G" "$OUT"
+# the year of the building each vertex belongs to, so the city can be shown as it stood in a year
+npx tsx $B/years.ts "$OUT"
 echo "City baked into $OUT"

@@ -16,9 +16,9 @@ for f in .env .env.tunnel; do [ ! -f "$f" ] || scp -q "$f" "$H:$D/$f"; done; ssh
 if ! ssh "$H" "cd $D && [ -f web/public/city/meta.json ] && grep -q '\"v\":\"$(echo "$CITY_FILE" | sed 's/.*-\(.*\)\.tar/\1/')\"' web/public/city/meta.json"; then
   echo "sending the city ($CITY_FILE)"; ssh "$H" "mkdir -p $D/release"; rsync -P "release/$CITY_FILE" "$H:$D/release/"; ssh "$H" "cd $D && sh tools/get-city.sh release/$CITY_FILE && rm -f release/$CITY_FILE"
 fi
-# Building records (r/), overlays (o/) and the list of past maps (t/) are small layers of their own beside the tiles (a
+# Building records (r/), overlays (o/) and the list of past maps (past/) are small layers of their own beside the tiles (a
 # city may have none). They are sent whenever they differ; the server reads its files once, so if only they changed it is restarted to see them.
-NEW=; for k in r o t; do [ ! -f "$TILES/$k/meta.json" ] && [ ! -f "$TILES/$k/maps.json" ] || NEW=$NEW$(rsync -ai --delete "$TILES/$k/" "$H:$D/web/public/city/$k/"); done
+NEW=; for k in r o past; do [ ! -f "$TILES/$k/meta.json" ] && [ ! -f "$TILES/$k/maps.json" ] || NEW=$NEW$(rsync -ai --no-owner --no-group --delete "$TILES/$k/" "$H:$D/web/public/city/$k/"); done
 WAS=$(ssh "$H" "cd $D && docker compose ps -q app 2>/dev/null" || true)
 ssh "$H" "cd $D && docker compose $PROFILE up -d --build --remove-orphans && docker image prune -f >/dev/null"
 [ -z "$NEW" ] || { echo "sent the layers beside the tiles"; [ "$WAS" != "$(ssh "$H" "cd $D && docker compose ps -q app")" ] || ssh "$H" "cd $D && docker compose restart app"; }

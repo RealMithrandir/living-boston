@@ -1,12 +1,12 @@
 """Maps and air photographs of the city in earlier years, as a list the engine can lay on the ground.
-  pastmaps.py <G> <OUT>     reads the Leventhal Map Center's Atlascope index, writes <OUT>/t/maps.json
+  pastmaps.py <G> <OUT>     reads the Leventhal Map Center's Atlascope index, writes <OUT>/past/maps.json
 Nothing is copied but the list: each map stays where its maker serves it, and the server relays its tiles on request
 (server/src/main.ts, /city/past/...). The atlases, 1798 to 1938, were georeferenced by the Leventhal Map & Education Center
 at the Boston Public Library; the air photographs, 1990s to 2025, are MassGIS's."""
 import hashlib, json, os, re, sys, time, requests
 from geo import S as SOUTH, W as WEST, N as NORTH, E as EAST
 
-G, OUT = sys.argv[1], sys.argv[2]; SRC = f'{G}/past'; os.makedirs(SRC, exist_ok=True); os.makedirs(f'{OUT}/t', exist_ok=True)
+G, OUT = sys.argv[1], sys.argv[2]; SRC = f'{G}/past'; os.makedirs(SRC, exist_ok=True); os.makedirs(f'{OUT}/past', exist_ok=True)
 H = requests.Session(); H.headers['User-Agent'] = 'open-data-client/1.0'
 def get(url, name):
     p = f'{SRC}/{name}'
@@ -30,5 +30,5 @@ for g in get('https://s3.us-east-2.wasabisys.com/urbanatlases/extents/boston-vol
     maps.append(dict(id=id, year=year, name=plain(p.get('bibliographicEntry')) or id, credit=credit, url=url, b=[round(v, 5) for v in b], z=z, photo=src['type'] != 'tilejson'))
 maps.sort(key=lambda m: (m['year'], m['id']))
 v = hashlib.sha256(json.dumps(maps, sort_keys=True).encode()).hexdigest()[:10]
-json.dump({'v': v, 'maps': maps}, open(f'{OUT}/t/maps.json', 'w'), separators=(',', ':'), ensure_ascii=False)
-print(len(maps), 'maps,', maps[0]['year'], 'to', maps[-1]['year'], '|', sum(m['photo'] for m in maps), 'air photograph sets |', os.path.getsize(f'{OUT}/t/maps.json') >> 10, 'kB | version', v)
+json.dump({'v': v, 'maps': maps}, open(f'{OUT}/past/maps.json', 'w'), separators=(',', ':'), ensure_ascii=False)
+print(len(maps), 'maps,', maps[0]['year'], 'to', maps[-1]['year'], '|', sum(m['photo'] for m in maps), 'air photograph sets |', os.path.getsize(f'{OUT}/past/maps.json') >> 10, 'kB | version', v)

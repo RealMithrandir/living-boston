@@ -1,12 +1,12 @@
 // Records the second film: the city live, then its records, what lies under it, its past and what is to come, a tour, and the globe.
 // Like film.mjs, real data is captured live first and the shots are then rendered frame by frame on a virtual clock.
-//   node tools/dev/promo.mjs <ffmpeg> [url] [only-shot-regex] [globe-url]
+//   node tools/dev/promo.mjs <ffmpeg> [url] [only-shot-regex] [globe-url]      with a globe address, a last shot of the globe of other cities is added
 //   STILLS=1 ... writes two frames of each scenic shot instead, to judge the framing before a full render
 // Shots land in release/media/raw2; the film is release/media/living-boston-2-1080p60.mp4 (and a 720p30 copy).
 import { launch } from './browser.mjs'; import { spawn, execFileSync } from 'node:child_process'; import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-const [ff = 'ffmpeg', url = 'http://localhost:8787/', only = '', globe = 'https://world.pja.fyi/'] = process.argv.slice(2), fps = 60, W = 1280, H = 720, RAW = 'release/media/raw2', STILLS = !!process.env.STILLS;
+const [ff = 'ffmpeg', url = 'http://localhost:8787/', only = '', globe = ''] = process.argv.slice(2), fps = 60, W = 1280, H = 720, RAW = 'release/media/raw2', STILLS = !!process.env.STILLS;
 mkdirSync(RAW, { recursive: true });
-const LEN = { open: 7.5, live: 7, ride: 8, dusk: 8, record: 9.5, under: 7.5, years: 17, tour: 8.5, many: 6.5, end: 7, world: 9 }, AT = {}; { let t = 0; for (const k of Object.keys(LEN)) { AT[k] = t; t += LEN[k]; } }
+const LEN = { open: 7.5, live: 7, ride: 8, dusk: 8, record: 9.5, under: 7.5, years: 17, tour: 10.5, many: 6.5, end: 7, world: 9 }, AT = {}; { let t = 0; for (const k of Object.keys(LEN)) { AT[k] = t; t += LEN[k]; } }
 const run = (re) => !only || new RegExp(only).test(re);
 
 const b = await launch(W, H);
@@ -24,18 +24,34 @@ await p.goto(url, { waitUntil: 'commit' }); await p.waitForFunction(() => window
 console.log('capturing live data');
 await p.evaluate(() => { const L = lb.live; window.__q = []; window.__skew = L.skew; const t0 = __pn(); L.__d = L.delta.bind(L); L.delta = (d) => __q.push([__pn() - t0, d]); lb.e.manual = true; lb.fleet.trails = true; lb.e.city.budget = 900e6; window.__v = { p: __pn(), d: __dn() }; window.__t0 = __v.p; lb.e.rig.drift = 0; lb.e.rig.follow = null; lb.live.state = () => {}; });
 // after capture the page must never reconnect: a fresh snapshot would pull the clock to the wall time
-await p.waitForTimeout(STILLS ? 3000 : 112000); await p.evaluate(() => { const L = lb.live; L.es?.close(); L.es = null; clearInterval(L.dog); L.start = () => {}; L.skew = __skew; });
+await p.waitForTimeout(STILLS ? 3000 : 205000); await p.evaluate(() => { const L = lb.live; L.es?.close(); L.es = null; clearInterval(L.dog); L.start = () => {}; L.skew = __skew; });
 
-// ---- casting: a train above ground that really travels during the ride
-const cast = await p.evaluate(({ a, c }) => {
+// ---- casting the ride. Which train is on screen is luck if the shot must start at a fixed second, so the capture runs long
+// and every eight seconds of it is searched for the best ride: a train alone on its track (two close together are drawn
+// running into each other), in a place known to be in the open and worth seeing, and really travelling. The film's clock is
+// then run forward to that moment before the shot. Places: the Red Line on the Longfellow Bridge; a Green Line trolley on
+// the street west of its tunnel mouth, or on the viaduct by the Science Museum.
+const SPAN = 105;
+const cast = await p.evaluate(({ a0, len, span }) => {
   const T = [...lb.fleet.tracks.values()], MLAT = 111320, MLON = 82260, hist = {};
   for (const [t, d] of __q) for (const x of d.patch ?? []) if (x.lat !== undefined || x.lon !== undefined) (hist[x.id] ??= []).push([t / 1000, x]);
   const at = (t, s) => { const e = { lat: t.e.lat, lon: t.e.lon }; for (const [ts, x] of hist[t.e.id] ?? []) { if (ts > s) break; if (x.lat != null) e.lat = x.lat; if (x.lon != null) e.lon = x.lon; } return { x: t.x + (e.lon - t.e.lon) * MLON, z: t.z - (e.lat - t.e.lat) * MLAT }; };
-  const moved = (t) => { const p = at(t, a), q = at(t, c); return Math.hypot(q.x - p.x, q.z - p.z); }, n = (t) => (hist[t.e.id] ?? []).filter(([s]) => s >= a - 5 && s <= c).length;
-  const l = T.filter((t) => ['subway', 'lightrail', 'commuter'].includes(t.kind) && t.u === 0 && t.path && n(t) >= 2 && moved(t) > 45 && Math.hypot(t.x + 800, t.z - 200) < 6500).map((t) => [moved(t) + (t.kind === 'commuter' ? 0 : 160) - 0.05 * Math.hypot(t.x + 1700, t.z + 450), t]).sort((x, y) => y[0] - x[0]);
-  return { ride: l[0] ? { id: l[0][1].e.id, label: l[0][1].e.label, kind: l[0][1].kind, moved: Math.round(l[0][0]) } : null, others: l.slice(1, 5).map(([m, t]) => [t.e.label, Math.round(m)]), msgs: __q.length, to: lb.app.span?.to ?? new Date().getFullYear() };
-}, { a: AT.ride, c: AT.ride + LEN.ride });
-console.log(JSON.stringify(cast)); const RIDE = process.env.CAST_RIDE ?? cast.ride?.id, NOW = cast.to;
+  const rails = T.filter((t) => ['subway', 'lightrail', 'commuter'].includes(t.kind)); let best = null, tried = 0;
+  for (let a = a0; a <= a0 + span; a += 1.5) {
+    const c = a + len;
+    for (const t of rails) {
+      if (!t.path || !(hist[t.e.id] ?? []).some(([q]) => q >= a - 8 && q <= c)) continue; const p = at(t, a), q = at(t, c), mv = Math.hypot(q.x - p.x, q.z - p.z), lab = t.e.label ?? ''; if (mv < 50) continue;
+      const near = (v, x, z, r) => Math.hypot(v.x - x, v.z - z) < r, west = lab === 'E' ? -2500 : -3700;
+      const bridge = /Red/.test(lab) && near(p, -1190, -680, 520) && near(q, -1190, -680, 520), street = t.kind === 'lightrail' && p.x < west && q.x < west, viaduct = t.kind === 'lightrail' && p.z < -1250 && q.z < -1250 && p.x > -1000 && p.x < -250 && q.x > -1000 && q.x < -250;
+      if (!bridge && !street && !viaduct) continue; tried++;
+      let al = Infinity; for (const o of rails) if (o !== t) for (const k of [a, (a + c) / 2, c]) { const u = at(t, k), w = at(o, k); al = Math.min(al, Math.hypot(u.x - w.x, u.z - w.z)); }
+      if (al < 400) continue; const score = (bridge ? 500 : viaduct ? 320 : 300) + Math.min(mv, 200);
+      if (!best || score > best.score) best = { id: t.e.id, label: lab, kind: t.kind, where: bridge ? 'Longfellow Bridge' : viaduct ? 'viaduct' : 'street', score: Math.round(score), moved: Math.round(mv), nearestOtherTrain: Math.round(al), at: a };
+    }
+  }
+  return { ride: best, candidates: tried, trains: rails.length, msgs: __q.length, to: lb.app.span?.to ?? new Date().getFullYear() };
+}, { a0: AT.ride, len: LEN.ride, span: SPAN });
+console.log(JSON.stringify(cast)); const RIDE = process.env.CAST_RIDE ?? cast.ride?.id, NOW = cast.to, AHEAD = cast.ride ? cast.ride.at - AT.ride : 0;
 
 // ---- page-side helpers
 await p.evaluate(() => {
@@ -48,7 +64,7 @@ await p.evaluate(() => {
   window.__ui = (o) => { ui.style.opacity = o; };
   window.__cam = (a, b, t) => set(mix(a, b, S(t)));
   // riding: behind and above, turning with the vehicle, drifting a little round it over the shot
-  let rs = null; window.__ride = (id, t) => { const v = pos(id), tr = lb.fleet.tracks.get(id); if (!v || !tr) return; if (!rs || rs.id !== id) rs = { id, az: tr.hd }; rs.az += ((((tr.hd - rs.az) % 360) + 540) % 360 - 180) * (1 - Math.exp(-__dt * 2.2)); set({ x: v.x, z: v.z, dist: L(250, 150, S(t)), az: rs.az + L(-18, 12, t), tilt: L(30, 21, t) }, v.y + 2); };
+  let rs = null; window.__ride = (id, t) => { const v = pos(id), tr = lb.fleet.tracks.get(id); if (!v || !tr) return; if (!rs || rs.id !== id) rs = { id, az: tr.hd }; rs.az += ((((tr.hd - rs.az) % 360) + 540) % 360 - 180) * (1 - Math.exp(-__dt * 2.2)); set({ x: v.x, z: v.z, dist: L(215, 125, S(t)), az: rs.az + L(-18, 12, t), tilt: L(31, 22, t) }, v.y + 2); };
   window.__light = (h) => { lb.clock.lightOffset = h; };
   window.__step = (dt) => { __v.p += dt; __v.d += dt; __frame++; __dt = dt / 1000; if (window.__vt) { const due = __tq.filter((x) => x.at <= __v.p); __tq = __tq.filter((x) => x.at > __v.p); for (const x of due) x.f(); } const el = __v.p - __t0; while (__q.length && __q[0][0] <= el) lb.live.__d(__q.shift()[1], false); lb.e.frame(dt / 1000, __v.p); };
   window.__anim = (dt) => { for (const a of document.getAnimations()) { if (a.__t === undefined) { a.pause(); a.__t = 0; } a.__t += dt; const end = a.effect?.getComputedTiming().endTime ?? 0; try { if (a.__t >= end) a.finish(); else a.currentTime = a.__t; } catch { /* already gone */ } } };
@@ -70,7 +86,7 @@ const UNDER = 'Shoreline before|36 in of sea|wood pilings|Road tunnels|Groundwat
 const shots = [
   { n: 'open', f: `__light(L(15.3,15.85));__cam(${V(150, -300, 6000, 34, 27)},${V(350, -420, 3900, 66, 21)},t)` },
   { n: 'live', cap: 'Every train, bus, ferry and plane is real, and moving now', f: `__light(15.1);__cam(${V(-1500, -250, 3000, 78, 33)},${V(-1250, -330, 2100, 96, 28)},t)` },
-  RIDE && { n: 'ride', cap: 'Ride along with any of them', f: `__light(15.0);__ride('${RIDE}',t)` },
+  RIDE && { n: 'ride', cap: 'Ride along with any of them', pre: `lb.fleet.selected='${RIDE}'`, f: `__light(12.6);__ride('${RIDE}',t)`, post: `lb.fleet.selected=null` },
   { n: 'dusk', cap: 'The real sun, weather and tide', f: `__light(L(15.95,18.5));__cam(${V(750, -500, 5200, 236, 21)},${V(650, -420, 3900, 270, 19)},t)` },
   { n: 'record', ui: true, cap: 'A record for every building: age, use, owner, history', pre: `window.__vt=true;__feed(false)`, f: `__light(14.4);__cam(${V(-1243, 589, 430, 20, 51)},${V(-1243, 589, 345, 31, 50)},t)`,
     acts: [[1.1, `__click(-1243,30,589)`]], each: `__ui(Math.min(1,tt/0.6));__scroll((tt-5.2)/2.6)`, post: `window.__vt=false;lb.app.select(null);__feed(true)` },
@@ -79,8 +95,11 @@ const shots = [
   { n: 'years', ui: true, cap: 'The city in any year since 1800, on the maps of the time', f: `__light(13.6);__cam(${V(-700, 180, 3600, 25, 44)},${V(-600, 120, 4000, 62, 40)},t)`,
     each: `(()=>{const A=lb.app,k=tt/13,y=Math.min(${NOW}-1,Math.round(1800+(${NOW}-1800)*k));if(tt<13){if(window.__y!==y){window.__y=y;A.setYear(y,y%5===0);}__hud(String(y));}else if(tt<14.3){if(window.__y!==-1){window.__y=-1;A.setYear(${NOW},true);}__hud('Today');}else{if(window.__y!==-2){window.__y=-2;A.setYear(${NOW}+1,true);}__hud('To come');}})()`,
     post: `lb.app.setYear(${NOW},true);__hud(null);document.getElementById('pastnote')?.remove()` },
-  { n: 'tour', ui: true, cap: 'Tours narrated by the National Park Service', capY: 138, wait: 6000, pre: `window.__vt=true;__feed(false);for(const i of [2,3]){const im=new Image();im.src='/city/tours/img/freedom-trail/'+i+'.jpg';(window.__keep??=[]).push(im)}`, f: `__light(14.7)`, warm: (k) => `__light(14.7);lb.e.rig.snap(${k < 0.6 ? V(-250, -60, 520, 0, 52) : V(-330, -30, 520, 0, 52)})`,
-    acts: [[0.25, `lb.app.tour('freedom-trail',2)`], [4.7, `lb.app.tour('freedom-trail',3)`]], each: `__ui(Math.min(1,tt/0.5));__quiet()`, post: `lb.app.tour(null,0);window.__vt=false;lb.app.select(null);__feed(true)` },
+  // from the State House to Old North Church, 1.2 km: far enough for the flight between stops to be part of the shot
+  { n: 'tour', ui: true, cap: "Walking tours, with the park rangers' narration at every stop", capY: 138, wait: 6000, f: `__light(13.4)`,
+    pre: `window.__vt=true;__feed(false);for(const i of [3,15]){const im=new Image();im.src='/city/tours/img/freedom-trail/'+i+'.jpg';(window.__keep??=[]).push(im)}`,
+    warm: (k) => `__light(13.4);lb.e.rig.snap(${k === 0 ? V(-251, -262, 520, 0, 52) : k === 0.5 ? V(124, -735, 900, 0, 52) : V(499, -1209, 520, 0, 52)})`,
+    acts: [[0.25, `lb.app.tour('freedom-trail',3)`], [4.0, `lb.app.tour('freedom-trail',15);lb.e.rig.flyTo({x:499,z:-1209,dist:520,tilt:52},3.4)`]], each: `__ui(Math.min(1,tt/0.5));__quiet()`, post: `lb.app.tour(null,0);window.__vt=false;lb.app.select(null);__feed(true)` },
   { n: 'many', cap: '447 open data sources in one scene', pre: `__scene(true)`, f: `__scene(true);__light(16.5);__cam(${V(300, -250, 4300, 300, 40)},${V(100, -150, 3100, 328, 37)},t)`, post: `__scene(false)` },
   { n: 'end', f: `__light(18.6);__cam(${V(600, -300, 6500, 322, 34)},${V(1800, 300, 52000, 346, 50)},t)` },
 ].filter(Boolean);
@@ -92,6 +111,8 @@ const man = [];
 for (const s of shots) {
   const len = LEN[s.n], n = Math.round(len * fps), skip = !run(s.n), file = `${RAW}/${s.n}.mp4`, t0 = Date.now(); await p.evaluate(() => __clean());
   const js = (t, tt, extra = '') => `(()=>{const t=${t},tt=${tt};const L=(a,b)=>a+(b-a)*t;${s.f};${extra}})()`, pass = async () => { await p.evaluate((ms) => { for (let i = 0; i < ms / 50; i++) __step(50); }, len * 1000); };
+  // the ride begins at the moment its train was found: the clock runs on to it, with or without the shot being rendered
+  if (s.n === 'ride' && AHEAD > 0) await p.evaluate((ms) => { for (let i = 0; i < ms / 50; i++) __step(50); }, AHEAD * 1000);
   if (skip || (STILLS && s.ui)) { await pass(); continue; }
   if (s.pre) { await p.evaluate(s.pre); await p.waitForTimeout(s.wait ?? 300); }
   await settle(s.warm ?? ((k) => js(k, k * len)));
@@ -127,7 +148,7 @@ if (run('world') && !STILLS && globe) {
   enc.stdin.end(); await new Promise((r) => enc.on('close', r)); await g.close(); man.push({ n: 'world', s: n / fps, cap: null }); console.log('world', n, 'frames');
 }
 if (STILLS) { await b.close(); process.exit(0); }
-const MAN = `${RAW}/manifest.json`, old = only && existsSync(MAN) ? JSON.parse(readFileSync(MAN, 'utf8')) : null, M = old ? old.map((o) => man.find((m) => m.n === o.n) ?? o) : man; writeFileSync(MAN, JSON.stringify(M));
+const MAN = `${RAW}/manifest.json`, old = only && existsSync(MAN) ? JSON.parse(readFileSync(MAN, 'utf8')) : null, M = (old ? old.map((o) => man.find((m) => m.n === o.n) ?? o) : man).filter((m) => m.n !== 'world' || globe); writeFileSync(MAN, JSON.stringify(M));
 
 // ---- titles and captions, as clear pictures laid over the shots
 {
@@ -147,7 +168,7 @@ await b.close();
   const X = 0.7, TAG = ['-pix_fmt', 'yuv420p', '-color_range', 'tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709'], inp = [], f = [], n = M.length;
   for (const s of M) inp.push('-i', `${RAW}/${s.n}.mp4`);
   for (const s of M) inp.push('-loop', '1', '-framerate', '60', '-t', s.s.toFixed(3), '-i', `${RAW}/cap_${s.n}.png`);
-  M.forEach((s, i) => { const d = s.s, [a, z] = s.n === 'open' ? [1.2, d - 1.6] : s.n === 'end' ? [2.6, d - 0.9] : s.n === 'world' ? [1.0, d] : [0.9, d - 1.3], out = s.n === 'world' ? '' : `,fade=out:st=${(z - 0.7).toFixed(2)}:d=0.7:alpha=1`;
+  M.forEach((s, i) => { const d = s.s, [a, z] = s.n === 'open' ? [1.2, d - 1.6] : s.n === 'end' ? [2.6, d - 0.9] : s.n === 'world' ? [1.0, d] : [0.9, d - 1.3], out = i === n - 1 ? '' : `,fade=out:st=${(z - 0.7).toFixed(2)}:d=0.7:alpha=1`;
     f.push(`[${n + i}:v]format=rgba,fade=in:st=${a.toFixed(2)}:d=0.8:alpha=1${out}[c${i}];[${i}:v]settb=AVTB,fps=${fps}[v${i}];[v${i}][c${i}]overlay=0:0:format=auto,setpts=PTS-STARTPTS,settb=AVTB,fps=${fps},format=yuv420p[s${i}]`); });
   let cur = 's0', T = M[0].s; for (let i = 1; i < n; i++) { f.push(`[${cur}][s${i}]xfade=transition=fade:duration=${X}:offset=${(T - X).toFixed(3)}[x${i}]`); cur = `x${i}`; T += M[i].s - X; }
   f.push(`[${cur}]fade=in:st=0:d=0.8,fade=out:st=${(T - 1.2).toFixed(2)}:d=1.2,scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p[out]`); console.log('length', T.toFixed(1), 's');

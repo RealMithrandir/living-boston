@@ -4,7 +4,7 @@ import { toLat, toLon, toX, toZ } from '../../../shared/geo.ts';
 /**
  * Maps and air photographs of earlier years, laid on the ground under today's buildings. A city lists them in
  * /city/past/maps.json (where each covers, which zoom levels it has, who to credit); the tiles themselves stay with their
- * makers and reach the page through the server, /city/past/<id>/<z>/<x>/<y>. Only the tiles in view are held.
+ * makers and reach the page through the server, /city/past/<id>/<z>/<x>/<y>.png (or .jpg). Only the tiles in view are held.
  */
 export interface PastMap { id: string; year: number; name: string; credit: string; /** west, south, east, north */ b: [number, number, number, number]; /** least and greatest zoom */ z: [number, number]; photo: boolean }
 const MAX = 40, SEG = 6;
@@ -48,6 +48,6 @@ export class PastMaps {
     // drawn just over the ground and under everything standing on it
     const mat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -40 }), mesh = new THREE.Mesh(g, mat); mesh.renderOrder = 1; mesh.frustumCulled = false;
     this.tiles.set(key, mesh); this.group.add(mesh);
-    this.loader.load('/city/past/' + key, (t) => { if (this.tiles.get(key) !== mesh) { t.dispose(); return; } t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; mat.map = t; mat.opacity = 0.95; mat.needsUpdate = true; }, undefined, () => { /* no tile here: the ground shows through */ });
+    this.loader.load(`/city/past/${key}.${this.current?.photo ? 'jpg' : 'png'}`, (t) => { if (this.tiles.get(key) !== mesh) { t.dispose(); return; } t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; mat.map = t; mat.opacity = 0.95; mat.needsUpdate = true; }, undefined, () => { /* no tile here: the ground shows through */ });
   }
 }

@@ -155,9 +155,34 @@ export class App {
   hoodAt(x: number, z: number) { return this.hoods.find((d) => this.poly(d.r, x, -z))?.n ?? null; } private inHood(lon: number, lat: number) { const d = this.hoods.find((q) => q.n === this.hood); return !!d && this.poly(d.r, toX(lon), -toZ(lat)); }
   private nearName() { const p = this.en.rig.goal; let b = 'View', bd = 1e9; for (const q of this.poi) if (q.w) { const d = Math.hypot(q.x - p.x, q.z - p.z); if (d < bd) { bd = d; b = q.n; } } return this.hoodAt(p.x, p.z) && bd > 500 ? this.hoodAt(p.x, p.z)! : b; }
   // ------------------------------------------------------------ time
-  private renderTime() { this.renderClock(); this.renderPast(); this.renderFuture(); }
+  private renderTime() { this.renderClock(); this.renderYear(); this.renderPast(); this.renderFuture(); }
+  // ---- one control for the city in a year: what stood then, on the map of the time; past today, what is to come
+  /** null is now; a number is a past year; Infinity is what is approved or rising. */
+  private year: number | null = null; private span: { from: number; to: number } | null = null; private playing: ReturnType<typeof setInterval> | null = null; private yearEls: { inp: HTMLInputElement; label: HTMLElement } | null = null;
+  private yearText(y: number | null) { return y == null ? 'Today' : y === Infinity ? 'To come' : String(y); }
+  private renderYear() {
+    const s = this.span; if (!s) return; const FROM = 1800, now = s.to, v = this.year == null ? now : this.year === Infinity ? now + 1 : this.year;
+    const label = h('b', {}, this.yearText(this.year)), inp = h('input', { type: 'range', min: String(FROM), max: String(now + 1), step: '1', value: String(v), 'aria-label': 'Year', oninput: (e: Event) => this.setYear(+(e.target as HTMLInputElement).value, false), onchange: (e: Event) => this.setYear(+(e.target as HTMLInputElement).value, true) }) as HTMLInputElement;
+    this.yearEls = { inp, label };
+    this.drawer.append(h('div', { class: 'dh' }, h('h2', {}, 'The city in a year'), h('button', { onclick: () => { this.playYears(FROM); this.renderTime(); } }, this.playing ? 'Stop' : `Play from ${FROM}`)), h('div', { class: 'yearrow' }, inp, label),
+      h('p', { class: 'quiet' }, 'Buildings appear in the year they were built, on the map of that time. Buildings whose age is not recorded always show. One step past today shows what is approved or rising.'));
+  }
+  /** Show a year. While the slider is being dragged only the buildings change; the map under them is chosen when it settles. */
+  private setYear(v: number, settle: boolean) {
+    const s = this.span; if (!s) return; this.year = v > s.to ? Infinity : v >= s.to ? null : v; const y = this.year, past = y != null && y !== Infinity;
+    void this.en.city.showYear(past ? y : null); if (this.yearEls?.label.isConnected) { this.yearEls.label.textContent = this.yearText(y); if (+this.yearEls.inp.value !== v) this.yearEls.inp.value = String(v); }
+    if (!settle) return;
+    const p = this.hooks.past; if (p && !past) p.show(null); else if (p) void p.best(this.en.rig.pose.x, this.en.rig.pose.z, y as number).then((m) => { if (this.year === y) { p.show(m?.id ?? null); this.pastNote(); } });
+    void this.hooks.future?.show(y === Infinity || (y == null && this.wantsFuture())); this.pastNote();
+  }
+  private playYears(from: number) {
+    if (this.playing) { clearInterval(this.playing); this.playing = null; return; } const s = this.span; if (!s) return; let y = from; this.setYear(y, true);
+    this.playing = setInterval(() => { y++; if (y >= s.to) { clearInterval(this.playing!); this.playing = null; this.setYear(s.to, true); if (this.open === 'time') this.renderTime(); return; } this.setYear(y, y % 5 === 0); }, 110);
+  }
   /** Whether the visitor asked to see the city to come, kept between visits. */
   wantsFuture() { return get('future', false) === true; }
+  /** Called once the engine is up: learn whether this city can show itself in a year. */
+  learnYears() { void this.en.city.yearSpan().then((s) => { this.span = s; }); }
   private renderFuture() {
     const f = this.hooks.future; if (!f?.models.length) return; const rising = f.models.filter((m) => m.s).length;
     this.drawer.append(h('div', { class: 'dh' }, h('h2', {}, 'The city to come')),
@@ -166,11 +191,14 @@ export class App {
   }
   /** While a map of the past is on the ground, say which and whose it is, with a way back. */
   private pastNote() {
-    const p = this.hooks.past, m = p?.current, old = document.getElementById('pastnote');
-    if (!m) { if (old) document.body.removeChild(old); return; }
+    const p = this.hooks.past, m = p?.current, y = this.year, old = document.getElementById('pastnote');
+    if (!m && y == null) { if (old) document.body.removeChild(old); return; }
     const el = old ?? h('div', { id: 'pastnote', role: 'status' }); if (!old) document.body.append(el);
-    el.replaceChildren(h('b', {}, String(m.year)), h('span', {}, ` ${m.photo ? 'Air photograph' : m.name.replace(/\s*\([^)]*\)\s*$/, '')} · ${m.credit}`), h('button', { title: 'Back to today', 'aria-label': 'Back to today', onclick: () => { p!.show(null); this.pastNote(); if (this.open === 'time') this.renderTime(); } }, 'Today'));
+    const text = y === Infinity ? ` Buildings approved or rising · ${this.hooks.future?.credit ?? ''}` : m ? ` ${m.photo ? 'Air photograph' : m.name.replace(/\s*\([^)]*\)\s*$/, '')}${y != null && m.year !== y ? ` (${m.year})` : ''} · ${m.credit}` : ' No map of that time for the place in view';
+    const today = () => { if (this.playing) { clearInterval(this.playing); this.playing = null; } this.year = null; void this.en.city.showYear(null); p?.show(null); void this.hooks.future?.show(this.wantsFuture()); this.pastNote(); if (this.open === 'time') this.renderTime(); };
+    el.replaceChildren(h('b', {}, y != null ? this.yearText(y) : String(m!.year)), h('span', {}, text), h('button', { title: 'Back to today', 'aria-label': 'Back to today', onclick: today }, 'Today'));
   }
+
   /** The ground as it was mapped or photographed in an earlier year, for the place in view. */
   private renderPast() {
     const p = this.hooks.past; if (!p?.maps.length) return; const here = p.at(this.en.rig.pose.x, this.en.rig.pose.z), cur = p.current, l = cur && !here.includes(cur) ? [...here, cur] : here;

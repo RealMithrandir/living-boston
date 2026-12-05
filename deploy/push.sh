@@ -18,7 +18,7 @@ if ! ssh "$H" "cd $D && [ -f web/public/city/meta.json ] && grep -q '\"v\":\"$(e
 fi
 # Building records (r/), overlays (o/), the list of past maps (past/) and the city to come (future/) are small layers beside the tiles (a
 # city may have none). They are sent whenever they differ; the server reads its files once, so if only they changed it is restarted to see them.
-NEW=; for k in r o past future; do [ ! -f "$TILES/$k/meta.json" ] && [ ! -f "$TILES/$k/maps.json" ] || NEW=$NEW$(rsync -ai --no-owner --no-group --delete "$TILES/$k/" "$H:$D/web/public/city/$k/"); done
+NEW=; for k in r o past future years; do [ ! -f "$TILES/$k/meta.json" ] && [ ! -f "$TILES/$k/maps.json" ] || NEW=$NEW$(rsync -ai --no-owner --no-group --delete "$TILES/$k/" "$H:$D/web/public/city/$k/"); done
 WAS=$(ssh "$H" "cd $D && docker compose ps -q app 2>/dev/null" || true)
 ssh "$H" "cd $D && docker compose $PROFILE up -d --build --remove-orphans && docker image prune -f >/dev/null"
 [ -z "$NEW" ] || { echo "sent the layers beside the tiles"; [ "$WAS" != "$(ssh "$H" "cd $D && docker compose ps -q app")" ] || ssh "$H" "cd $D && docker compose restart app"; }

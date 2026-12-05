@@ -61,6 +61,12 @@ Metal drivers and cost a factor of ten. Normals come from screen-space derivativ
 lines): `o/meta.json` and one `o/<id>.json` each. Every one becomes a layer, off until switched on, drawn over the city
 (`web/src/live/overlays.ts`). Boston's are made by `cities/boston/bake/overlays.py`.
 
+**The city in a year.** A city may bake, for each vertex of its building tiles, the year its building was built: `years/meta.json`
+and `years/<kind>/<tx>_<ty>.bin` (runs of count and year). The building shader throws away a vertex whose year is later than the
+one shown (`uYear`), in the picture and in the shadows alike; a tile without years always shows. The tiles are not changed, and
+nothing is fetched until the slider is used. Boston's come from `cities/boston/bake/years.ts`, which works out which building each
+connected piece of a tile's mesh belongs to.
+
 **The city to come.** A city may bake the buildings that are approved or rising as one mesh, `future/meta.json` and
 `future/mesh.bin`. A switch in the time panel shows them, lit like the rest and marked with floor lines
 (`web/src/live/future.ts`). Boston's come from `cities/boston/bake/future.py`.

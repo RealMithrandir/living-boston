@@ -141,8 +141,8 @@ Then add your city to the list at [Living World](https://github.com/RealMithrand
 
 ## 9. Layers beside the tiles (optional)
 
-Four small layers can sit beside a city's tiles. The engine shows whichever exist, and none is required. Boston makes all
-four in the last steps of its bake; copy and adapt its scripts.
+Five small layers can sit beside a city's tiles. The engine shows whichever exist, and none is required. Boston makes all
+five in the last steps of its bake; copy and adapt its scripts.
 
 | Layer | Files | What the engine does | Boston's script |
 |---|---|---|---|
@@ -150,6 +150,7 @@ four in the last steps of its bake; copy and adapt its scripts.
 | Overlays | `o/meta.json`, `o/<id>.json.gz` | Adds a layer for each: lines and dots drawn over the city | `cities/boston/bake/overlays.py` |
 | Maps of the past | `past/maps.json` | Lists them in the time panel and relays their tiles from their makers | `cities/boston/bake/pastmaps.py` |
 | The city to come | `future/meta.json`, `future/mesh.bin.gz` | Shows approved and rising buildings from a switch in the time panel | `cities/boston/bake/future.py` |
+| Years | `years/meta.json`, `years/<kind>/<tx>_<ty>.bin.gz` | A slider in the time panel shows the city as it stood in a year | `cities/boston/bake/years.ts` (needs the records) |
 
 The formats are described at the top of `web/src/live/records.ts`, `overlays.ts`, `pastmaps.ts` and `future.ts`. Each layer has its own
 version, so it can be rebuilt and deployed without touching the tiles; `deploy/push.sh` sends what changed. The letters

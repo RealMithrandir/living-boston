@@ -29,6 +29,8 @@ an independent experiment built with AI-assisted development.
   reports."* Each note says whether it is observed, a correlation or an inference, and what it rests on.
 - **A record for every building.** Click one of Boston's 116,000 buildings: when it was built, what it is, its size, owner of record,
   assessed value, landmark status, style and makers from the state's historic inventory, energy use, and any project planned for it.
+- **The city in a year.** One slider from 1800 to what is to come. Buildings appear in the year they were built, the atlas of the time
+  lies under them, and one step past today shows what is approved. Press play to watch Boston fill in.
 - **The ground in the past.** Lay a historic atlas or an air photograph under today's buildings: 133 atlases from 1798 to 1938 and
   seven sets of air photographs from the 1990s to 2025, chosen in the time panel for the place in view.
 - **The city to come.** Switch on the 344 buildings that are approved or rising, from the City's own 3D models: approved in blue, under
@@ -120,7 +122,8 @@ Drag to pan, right-drag to turn and tilt, scroll to zoom. On touch, pinch and tw
 `/` search · `L` layers · `P` places · `T` time and playback · `U` underground · `M` ambient · `H` hide interface · `?` about
 
 Click a building for its record. The layers panel has a group, Under the city, that is off until you switch it on. The time panel has
-a chooser, The ground in the past, listing the old maps that cover the place in view, and a switch, The city to come.
+a slider, The city in a year; a chooser, The ground in the past, listing the old maps that cover the place in view; and a switch,
+The city to come.
 
 ## Known limits
 
@@ -131,7 +134,9 @@ a chooser, The ground in the past, listing the old maps that cover the place in 
 - Outside Boston and Cambridge, heights date from 2013–14 LiDAR.
 - Building records are Boston's only so far, and are kept by lot: a garage shows its house's record. Years before 1940 are often the
   assessor's round guess, shown as "c. 1900".
-- A map of the past lies under today's buildings; nothing is taken away for the year chosen, and the map stays bright at night.
+- In a past year, a building shows from the year the assessor gives its lot, which for old buildings is often a round guess and
+  sometimes the year of a rebuilding. Buildings with no recorded year, and everything outside Boston, always show. Streets, trees and
+  traffic are today's, and an old map stays bright at night.
 - Buildings to come stand among today's, including any they will replace, and cast no shadows.
 - The lines under the city are thin and cannot be clicked yet. Water mains, sewers, gas mains and local power lines are absent because
   nobody publishes them.

@@ -27,4 +27,6 @@ get https://cdn.mbta.com/MBTA_GTFS.zip "$G/misc/gtfs.zip"
 # what the public record says about each building: a layer of its own beside the tiles, which it does not change
 "$PY" $B/fetch_records.py "$G/records"
 "$PY" $B/records.py "$G/records" "$OUT"
+# lines under and around the city (old shoreline, flood lines, grid, tunnels, pilings), also a layer of their own
+"$PY" $B/overlays.py "$G" "$OUT"
 echo "City baked into $OUT"

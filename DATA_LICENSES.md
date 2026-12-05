@@ -16,6 +16,14 @@ offered under the [Open Database License 1.0](https://opendatacommons.org/licens
 - Terrain Tiles (Mapzen, AWS Open Data): terrain in the outer suburbs
 - MBTA and MassDOT: route shapes, used under the MassDOT developers license
 
+Overlays (the "Under the city" layers) are a separate layer beside the tiles, made from:
+
+- MassGIS and the Office of Coastal Zone Management: historic high water lines
+- City of Boston, Climate Ready Boston (PDDL): sea level rise flood extents
+- HIFLD (U.S. Department of Homeland Security): transmission lines. NOAA, via Massachusetts EEA: transmission substations
+- Boston Groundwater Trust: lots on wood pilings. No reuse terms are stated; shown with credit
+- © OpenStreetMap contributors (ODbL): road tunnels
+
 Building records are a separate layer beside the tiles, made from:
 
 - City of Boston Assessing (PDDL): property assessment and parcels. The owner's mailing address and the owner-occupancy flag are not used

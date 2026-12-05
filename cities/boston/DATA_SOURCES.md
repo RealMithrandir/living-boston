@@ -2,7 +2,7 @@
 
 Generated 2026-12-02 15:55 UTC by `npm run registry` from `registry/*.json` and a running server. Do not edit by hand; edit the registry.
 
-**435 sources investigated.** 152 integrated with no credentials, 19 integrated but waiting for a key, 18 baked into the city, 73 verified but not integrated, 68 restricted by terms or access, 68 unavailable, 37 rejected. At generation time 140 adapters were healthy and 4 were failing.
+**441 sources investigated.** 153 integrated with no credentials, 19 integrated but waiting for a key, 23 baked into the city, 73 verified but not integrated, 68 restricted by terms or access, 68 unavailable, 37 rejected. At generation time 140 adapters were healthy and 4 were failing.
 
 Classes: *live*, *near-real-time*, *scheduled*, *historical*, *static*, *simulated*. "Age" is how old the newest observation was when we last heard from the source. Full fields (endpoints, limits, licenses, caveats) are in the registry files and in the app under data sources.
 
@@ -32,7 +32,7 @@ Classes: *live*, *near-real-time*, *scheduled*, *historical*, *static*, *simulat
 | AISHub data exchange | Latest vessel positions JSON | AISHUB_USERNAME (run and share an AIS receiver) |
 | Amtrak live trains (Amtraker v3) | JSON train positions | set AMTRAKER_PERMISSION=1 after obtaining permission |
 
-## Integrated (152)
+## Integrated (153)
 
 | Source | Provider | Class | State | Age | Response | License | Known limitations |
 |---|---|---|---|---|---|---|---|
@@ -178,6 +178,7 @@ Classes: *live*, *near-real-time*, *scheduled*, *historical*, *static*, *simulat
 | [Quabbin and Wachusett levels](https://www.mwra.com/your-water-system/reservoirs-watersheds/water-supply-demand) | MWRA | historical | ok | 30 d | 0.5 s | public information | First-of-month figures only. |
 | [River flood categories and forecasts](https://api.water.noaa.gov/nwps/v1/docs/) | NOAA National Water Prediction Service | near-real-time | ok | 41 min | 236 ms | US Government work, public domain | Emits env rivers and flood events; gauges themselves come from usgs-water. Several gauges have no defined flood stages. |
 | [Stream, reservoir and groundwater gauges](https://api.waterdata.usgs.gov/ogcapi/v0/) | USGS Water Data | near-real-time | ok | 8 min | 491 ms | US Government work, public domain | Provisional data. latest-continuous also returns long-dead series, which are filtered by age. |
+| [Groundwater observation wells](https://www.bostongroundwater.org/) | Boston Groundwater Trust | near-real-time | ok | 21 h | 230 ms | Published openly by the Trust; no reuse terms stated | The vertical datum is not stated in the service. A well's reading can be months old; its date is shown. |
 | [48 h forecast and 10 day history](https://open-meteo.com/en/docs) | Open-Meteo + RCC-ACIS | scheduled | ok | 5 s | 5218 ms | Open-Meteo CC BY 4.0 non-commercial; ACIS public | Forecast values are model output. ACIS reports M until the day closes; model fills those. |
 | [Airport weather stations](https://aviationweather.gov/data/api/) | FAA/NWS via aviationweather.gov | live | stale | 89 min | 3434 ms | US Government work, public domain | Ceiling stands in for a ceilometer feed; Logan's lidar/ceilometer raw data is not public. |
 | [Current weather at Logan](https://www.weather.gov/documentation/services-web-api) | NWS + aviationweather.gov + Open-Meteo | live | ok | 41 min | 450 ms | US Government work, public domain; Open-Meteo CC BY 4.0, no… | Newest of the two KBOS reports wins; Open-Meteo (HRRR and others) fills upper cloud, precipitation and snow depth. Ceilometer sees only the… |
@@ -189,7 +190,7 @@ Classes: *live*, *near-real-time*, *scheduled*, *historical*, *static*, *simulat
 | [OpenStreetMap edits in Boston](https://wiki.openstreetmap.org/wiki/API_v0.6) | OpenStreetMap | live | ok | 2 h | 564 ms | ODbL | Editor names dropped, comments redacted, large changesets skipped. |
 | [Wikipedia articles about Boston places, recently edited](https://www.mediawiki.org/wiki/Wikimedia_APIs/Rate_limits) | Wikimedia | live | ok | 7 h | 119 ms | CC BY-SA 4.0 | Wikimedia gives 200 requests/min only to clients whose User-Agent carries contact details. Ours deliberately has none, so the adapter stays… |
 
-## Baked into the city (18)
+## Baked into the city (23)
 
 | Source | Provider | License | Result | Limitations |
 |---|---|---|---|---|
@@ -211,6 +212,11 @@ Classes: *live*, *near-real-time*, *scheduled*, *historical*, *static*, *simulat
 | [Building energy reporting (BERDO), 2026 disclosure](https://data.boston.gov/dataset/building-emissions-reduction-and-disclosure-ordinance) | City of Boston Environment Department | PDDL (public domain) | 5,591 buildings listed; energy and emissions placed on 1,874 parcels | Calendar year 2025. About a third of listed buildings did not report; campuses report once for many buildings. |
 | [Boston Landmarks Commission landmarks](https://data.boston.gov/dataset/boston-landmarks-commission-blc-landmarks) | City of Boston Landmarks Commission | PDDL (public domain) | 196 landmarks (133 approved, 63 pending) on 909 parcels | Individual landmarks only; historic districts are not shown yet. |
 | [Inventory of Historic and Archaeological Assets (MACRIS)](https://mhc-macris.net/) | Massachusetts Historical Commission, via MassGIS | Published by MassGIS with credit to the Massachusetts Historical Commission; no reuse terms stated | 58,298 points in the area; 9,600 Boston parcels carry a name, date, style or maker | Points are joined to the parcel they fall in. The inventory says it is not a substitute for regulatory review. |
+| [Historic high water line (tidelands)](https://arcgisserver.digital.mass.gov/arcgisserver/rest/services/AGOL/tidelands_juris/FeatureServer/5) | MassGIS, Office of Coastal Zone Management | Credit MassGIS and CZM; no reuse terms stated | 3,927 lines in the area, drawn as the shoreline before the land was filled | Drawn from historical plans; the made land is the ground between this line and today's shore. |
+| [Climate Ready Boston sea level rise flood extents](https://data.boston.gov/dataset/climate-ready-boston-sea-level-rise-inundation) | City of Boston Environment Department | PDDL (public domain) | Three layers used: a 1% yearly flood after 9, 21 and 36 inches of sea level rise, as outlines | Modelled. The shapes are thinned to about 3 m. Outlines only, not filled water. |
+| [Electric power transmission lines](https://services1.arcgis.com/Hp6G80Pky0om7QvQ/arcgis/rest/services/Electric_Power_Transmission_Lines/FeatureServer/0) | HIFLD (U.S. Department of Homeland Security) | No terms on the service; a federal compilation | 75 lines in the area (115, 230 and 345 kV), 32 of them underground | Frozen in 2023. Distribution lines are not published by anyone. |
+| [New England electrical transmission substations](https://services1.arcgis.com/7iJyYTjCtKsZS1LR/arcgis/rest/services/New_England_Electrical_Transmission_Substations/FeatureServer/2) | NOAA Coastal Services Center, via Massachusetts EEA | No terms stated | 19 substations in the area | Transmission level only. |
+| [Parcels with wood pilings](https://www.bostongroundwater.org/) | Boston Groundwater Trust | Published openly by the Trust; no reuse terms stated | 1,603 lots recorded with wood foundations, drawn as outlines | 13,481 of the layer's 15,676 lots have no foundation recorded, so absence means unknown. |
 
 ## Verified, not integrated (73)
 

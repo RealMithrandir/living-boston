@@ -57,6 +57,10 @@ Vertices are `SNORM16×4` + `UNORM8×4`, 12 bytes. Normalized formats matter: no
 Metal drivers and cost a factor of ten. Normals come from screen-space derivatives.
 
 
+**Overlays.** A city may also bake lines and dots that are neither buildings nor feeds (an old shoreline, a flood line, power
+lines): `o/meta.json` and one `o/<id>.json` each. Every one becomes a layer, off until switched on, drawn over the city
+(`web/src/live/overlays.ts`). Boston's are made by `cities/boston/bake/overlays.py`.
+
 **Building records.** A city may bake a second, small layer beside its tiles: `r/meta.json` and one `r/<tx>_<ty>.json` per building
 tile, giving each building (by its place in the tile) the public record of the lot it stands on. The tiles are not changed, and the
 layer has its own version, so it can be rebuilt and deployed alone. The card loads one file on a click (`web/src/live/records.ts`).

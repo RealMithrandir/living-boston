@@ -3,7 +3,8 @@
 The key is free (https://www.nps.gov/subjects/developer/get-started.htm) and is used here only, at bake time: it is never
 sent to a browser or written into the output. Park Service text and recordings are, in its words, generally in the public
 domain. Narration is not copied: the list keeps each recording's address and the server relays it on request.
-Translations and tours listed under two parks are left out once."""
+Translations and tours listed under two parks are left out once. Pictures are asked for 1200 pixels wide: the originals
+run to 20 MB each, more than the relay will pass and far more than a card needs."""
 import hashlib, html, json, os, re, sys, time, requests
 from geo import fwd, S as SOUTH, W as WEST, N as NORTH, E as EAST
 
@@ -40,7 +41,7 @@ for t in api(f'tours?parkCode={PARKS}', 'tours'):
         x, n = fwd(lon, lat); audio = str(s.get('audioFileUrl') or ''); img = next((i for i in p.get('images', []) if str(i.get('url', '')).startswith('https://')), None)
         stops.append({'n': text(s.get('assetName') or p.get('title')), 'x': round(float(x), 1), 'z': round(-float(n), 1), 't': text(s.get('significance')), 'd': text(s.get('directionsToNextStop')) or None,
                       'a': audio if audio.startswith('https://www.nps.gov/') else None, 'u': p.get('url') if str(p.get('url', '')).startswith('https://') else None,
-                      'i': [img['url'], text(img.get('altText')), text(img.get('credit'))] if img else None})
+                      'i': [img['url'].split('?')[0] + '?width=1200&quality=85&mode=crop', text(img.get('altText')), text(img.get('credit'))] if img else None})
     if len(stops) < 3: continue
     seen.add(key); mins = [int(float(t[k])) * (60 if str(t.get('durationUnit', 'm')).lower().startswith('h') else 1) for k in ('durationMin', 'durationMax') if str(t.get(k) or '').replace('.', '', 1).isdigit()]
     tours.append({'id': re.sub(r'[^a-z0-9]+', '-', key).strip('-'), 'title': title, 'about': text(t.get('description')), 'minutes': mins or None, 'credit': 'National Park Service', 'stops': stops})

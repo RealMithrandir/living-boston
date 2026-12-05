@@ -106,7 +106,7 @@ export class App {
   private obs(o: Observation): (Node | null)[] { const C = { observed: 'Observed fact', correlation: 'Correlation: these happened together. One may not have caused the other', inferred: 'Inferred explanation: a plausible guess, not a reported fact' } as const; const ev = o.evidence.map((id) => this.live.events.get(id) ?? this.live.entities.get(id)).filter(Boolean) as (CityEvent | Entity)[]; return [h('p', { class: 'kick' }, 'City activity'), h('h2', { class: 'obs' }, o.text), h('p', { class: 'cert ' + o.certainty }, C[o.certainty]), ev.length ? h('div', { class: 'ev' }, h('h3', {}, 'Based on'), ...ev.slice(0, 8).map((e) => h('button', { onclick: () => this.select('title' in e ? { t: 'event', id: e.id } : { t: 'entity', id: e.id }, true) }, 'title' in e ? e.title : e.label))) : null, h('p', { class: 'prov' }, `${fWhen(o.t, this.clock.now())} · ${o.sources.map((s) => this.srcName(s)).join(', ')}`)]; }
   private place(s: Extract<Sel, { t: 'building' | 'place' }>): (Node | null)[] {
     if (s.t === 'place') return [h('p', { class: 'kick' }, s.kind), h('h2', {}, s.name),
-      s.img ? h('img', { class: 'stopimg', src: s.img[0], alt: s.img[1] || '', loading: 'lazy' }) : null,
+      s.img ? h('img', { class: 'stopimg', src: s.img[0], alt: s.img[1] || '', loading: 'lazy', onerror: (e: Event) => (e.target as HTMLElement).remove() }) : null,
       ...(s.text ? s.text.split(/\n\n+/).map((t) => h('p', { class: 'stoptext' }, t)) : []),
       s.next ? h('p', { class: 'prov soft' }, 'On to the next stop: ', s.next) : null,
       s.more && safeUrl(s.more) ? h('p', { class: 'credits' }, h('a', { href: s.more, target: '_blank', rel: 'noopener noreferrer' }, 'More about this place')) : null,
@@ -152,7 +152,7 @@ export class App {
       const d = (await r.json()) as { name: string | null; text: string | null; about: string | null; url: string | null; picture: boolean; by: string | null; licence: string | null; page: string | null };
       const a = (text: string, href: string | null) => (href && safeUrl(href) ? h('a', { href, target: '_blank', rel: 'noopener noreferrer' }, text) : text);
       box.prepend(h('div', { class: 'wiki' }, h('h3', {}, d.text ? 'From Wikipedia' : 'On Wikimedia Commons'),
-        d.picture ? h('figure', {}, h('img', { src: `/city/wiki/${w[0]}.jpg`, alt: d.name ?? w[1], loading: 'lazy' }), h('figcaption', {}, a(['Picture', d.by ? `: ${d.by}` : '', d.licence ? `, ${d.licence}` : ''].join(''), d.page))) : null,
+        d.picture ? h('figure', {}, h('img', { src: `/city/wiki/${w[0]}.jpg`, alt: d.name ?? w[1], loading: 'lazy', onerror: (e: Event) => (e.target as HTMLElement).closest('figure')?.remove() }), h('figcaption', {}, a(['Picture', d.by ? `: ${d.by}` : '', d.licence ? `, ${d.licence}` : ''].join(''), d.page))) : null,
         d.text ? h('p', { class: 'stoptext' }, d.text) : null,
         d.url ? h('p', { class: 'credits' }, a(`Read “${d.name ?? w[1]}” on Wikipedia`, d.url), ' · text under CC BY-SA 4.0') : null));
     } catch { /* the card stands without it */ }

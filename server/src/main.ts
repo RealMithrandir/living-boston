@@ -182,7 +182,8 @@ const body = (res: ServerResponse, b: Buffer, cache: string) => { res.writeHead(
 let pastMaps: Map<string, { url: string; z: [number, number] }> | undefined;
 async function past(res: ServerResponse, rel: string) {
   if (!pastMaps) { pastMaps = new Map(); try { for (const m of JSON.parse(readFileSync(join(tilesDir(), 'past/maps.json'), 'utf8')).maps) if (/^https:\/\//.test(m.url)) pastMaps.set(m.id, { url: m.url, z: m.z }); } catch { /* this city has none */ } }
-  const m = /^city\/past\/([a-z0-9-]{3,40})\/(\d{1,2})\/(\d{1,7})\/(\d{1,7})$/.exec(rel), map = m && pastMaps.get(m[1]);
+  // the address may end in .png or .jpg: a CDN decides what to keep by that ending, and keeps nothing without one
+  const m = /^city\/past\/([a-z0-9-]{3,40})\/(\d{1,2})\/(\d{1,7})\/(\d{1,7})(?:\.(?:png|jpg))?$/.exec(rel), map = m && pastMaps.get(m[1]);
   if (!m || !map || +m[2] < map.z[0] || +m[2] > map.z[1] || +m[3] >= 2 ** +m[2] || +m[4] >= 2 ** +m[2]) { res.writeHead(404, { 'cache-control': 'public, max-age=3600' }).end(); return; }
   try {
     const out = await relay.run(async () => {

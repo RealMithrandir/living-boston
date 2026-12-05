@@ -61,6 +61,10 @@ Metal drivers and cost a factor of ten. Normals come from screen-space derivativ
 lines): `o/meta.json` and one `o/<id>.json` each. Every one becomes a layer, off until switched on, drawn over the city
 (`web/src/live/overlays.ts`). Boston's are made by `cities/boston/bake/overlays.py`.
 
+**The city to come.** A city may bake the buildings that are approved or rising as one mesh, `future/meta.json` and
+`future/mesh.bin`. A switch in the time panel shows them, lit like the rest and marked with floor lines
+(`web/src/live/future.ts`). Boston's come from `cities/boston/bake/future.py`.
+
 **The ground in the past.** A city may list maps and air photographs of earlier years in `past/maps.json` (where each covers, its zoom
 levels, its tile address, who to credit). Nothing else is copied: the server relays a tile on request (`/city/past/<id>/<z>/<x>/<y>`)
 and lets it be cached for a month, and the page lays the tiles in view on the ground (`web/src/live/pastmaps.ts`).

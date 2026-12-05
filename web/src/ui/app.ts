@@ -14,11 +14,12 @@ import { DisplayOptions } from './options.ts';
 import { CITY } from '../../../shared/city.ts';
 import { recordOf, type BuildingRecord, type RecordsMeta } from '../live/records.ts';
 import type { PastMaps } from '../live/pastmaps.ts';
+import type { Future } from '../live/future.ts';
 const TEXT = CITY.text ?? {};
 
 const I = { search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM16 16l4.500 4.500', layers: 'M12 4l8 4.500-8 4.500-8-4.500zM4 13l8 4.500 8-4.500', places: 'M12 21c-4-5-6-8-6-11a6 6 0 1 1 12 0c0 3-2 6-6 11zM12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4', film: 'M4 6h16v12H4zM8 6v12M16 6v12M4 12h16', pulse: 'M3 12h4l3-7 4 14 3-7h4', x: 'M6 6l12 12M18 6L6 18', play: 'M8 5l11 7-11 7z', pause: 'M8 5v14M16 5v14', follow: 'M12 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0M12 3v4M12 17v4M3 12h4M17 12h4', feed: 'M4 6h16M4 12h16M4 18h10', moon: 'M19 14a8 8 0 1 1-9-9 6.500 6.500 0 0 0 9 9z', bell: 'M6 16V11a6 6 0 1 1 12 0v5l1.500 2h-15zM10 20.500h4', info: 'M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 11v5M12 8v.1', cog: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 9.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5zM8 19.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5' };
 export interface Poi { n: string; k: string; x: number; z: number; w: number }
-type Sel = { t: 'entity'; id: string } | { t: 'event'; id: string } | { t: 'building'; id?: string; name: string; x: number; z: number; top: number; base: number; rec?: BuildingRecord; recMeta?: RecordsMeta } | { t: 'place'; name: string; kind: string; x: number; z: number } | { t: 'obs'; id: string };
+type Sel = { t: 'entity'; id: string } | { t: 'event'; id: string } | { t: 'building'; id?: string; name: string; x: number; z: number; top: number; base: number; rec?: BuildingRecord; recMeta?: RecordsMeta; /** said above the name in place of the neighbourhood */ kick?: string; /** where this shape comes from, when it is not the city's own model */ prov?: string } | { t: 'place'; name: string; kind: string; x: number; z: number } | { t: 'obs'; id: string };
 const BASIS: Record<string, string> = { observed: 'Observed', estimated: 'Estimated', scheduled: 'Scheduled, not confirmed', historical: 'Historical record', simulated: 'Simulated' };
 const STAT: Record<string, string> = { IN_TRANSIT_TO: 'Next stop', STOPPED_AT: 'Stopped at', INCOMING_AT: 'Arriving at' };
 const OCC: Record<string, string> = { EMPTY: 'empty', MANY_SEATS_AVAILABLE: 'many seats', FEW_SEATS_AVAILABLE: 'few seats', STANDING_ROOM_ONLY: 'standing room', CRUSHED_STANDING_ROOM_ONLY: 'packed', FULL: 'full', NOT_ACCEPTING_PASSENGERS: 'not boarding' };
@@ -27,7 +28,7 @@ const get = (k: string, d: any) => { try { return JSON.parse(localStorage.getIte
 
 export class App {
   root = document.getElementById('ui')!; sel: Sel | null = null; private panel = h('aside', { class: 'panel', hidden: true, 'aria-label': 'Details' }); private drawer = h('section', { class: 'drawer', hidden: true }); private open = ''; private feedEl = h('ol', { class: 'feed' }); private clockEl = h('span', { class: 'clock' }); private dateEl = h('span', { class: 'date' }); private wxEl = h('span', { class: 'wx' }); private status = h('button', { class: 'status', title: 'Data sources', onclick: () => this.toggle('sources') }); private bar = h('div', { class: 'tbar' }); private toast = h('div', { class: 'toast', role: 'status' }); poi: Poi[] = []; streets: [string, number, number][] = []; hoods: { n: string; x: number; y: number; a: number; r: [number, number][] }[] = []; ambient = false; private feedOpen: boolean = get('feed', innerWidth > 760 && innerHeight > 520); private panelT = 0; private lastPanel = ''; notify: boolean = get('notify', false); hood: string | null = null;
-  constructor(private en: Engine, private live: Live, private fleet: Fleet, private world: World, private clock: Clock, private hooks: { radar: () => void; drawHood: (r: [number, number][] | null) => void; plain: (on: boolean) => void; overlays?: () => void; past?: PastMaps }) {
+  constructor(private en: Engine, private live: Live, private fleet: Fleet, private world: World, private clock: Clock, private hooks: { radar: () => void; drawHood: (r: [number, number][] | null) => void; plain: (on: boolean) => void; overlays?: () => void; past?: PastMaps; future?: Future }) {
     this.opts = new DisplayOptions(en, this.panel);
     const btn = (id: string, icon: string, label: string, fn?: () => void) => h('button', { class: 'ib', id: 'b-' + id, title: label, 'aria-label': label, onclick: fn ?? (() => this.toggle(id)) }, svg(icon));
     this.root.append(h('header', { class: 'mast' }, h('h1', {}, CITY.title), h('p', {}, this.clockEl, this.dateEl), h('p', {}, this.wxEl)),
@@ -113,15 +114,15 @@ export class App {
         r.h && (r.h[0] || r.h[2] || r.h[3]) ? this.row('Inventory', h('span', {}, link([r.h[0] && r.h[0] !== title ? r.h[0] : null, r.h[2], r.h[1] && r.h[1] !== r.y ? `built ${r.h[1]}` : null].filter(Boolean).join(' · ') || 'Inventory record', hurl))) : null,
         r.h?.[3] ? this.row('By', r.h[3]) : null,
         r.h?.[5] ? this.row('Listed', r.h[5]) : null]]);
-      parts.push(['Energy and plans', [
+      parts.push([e ? 'Energy and plans' : 'Plans', [
         e && (e[3] != null || e[2] != null) ? this.row('Energy', [e[3] != null ? `${n(e[3])} t CO₂e${e[0] ? ` in ${e[0]}` : ''}` : null, e[2] != null ? `${e[2]} kBtu per sq ft` : null, e[4] ? `Energy Star ${e[4]}` : null].filter(Boolean).join(' · ')) : null,
         d ? this.row(/complete/i.test(d[1]) ? 'Project' : 'Planned', h('span', {}, link(d[0], d[2]), [d[1] ? `, ${d[1].toLowerCase()}` : '', d[3] ? `, ${n(d[3])} homes` : '', d[4] ? `, ${n(d[4])} sq ft` : ''].join(''))) : null]]);
     }
     const src = r && s.recMeta?.sources ? [...new Set((['y', 'e', 'l', 'd', 'h'] as const).filter((k) => (k === 'y' ? true : r[k])).map((k) => s.recMeta!.sources![k]).filter(Boolean))] : [];
-    return [h('p', { class: 'kick' }, hood ?? 'Building'), h('h2', {}, title), h('dl', {}, ...(rows.filter(Boolean) as Node[])),
+    return [h('p', { class: 'kick' }, s.kick ?? hood ?? 'Building'), h('h2', {}, title), h('dl', {}, ...(rows.filter(Boolean) as Node[])),
       ...parts.filter(([, l]) => l.some(Boolean)).flatMap(([name, l]) => [h('h3', { class: 'part' }, name), h('dl', {}, ...(l.filter(Boolean) as Node[]))]),
       src.length ? h('p', { class: 'prov soft' }, `Record: ${src.join('; ')}.${s.recMeta?.by === 'parcel' ? ' Kept by lot, so every building on the lot shows the same record.' : ''}`) : null,
-      TEXT.buildingCore && hood ? h('p', { class: 'prov soft' }, TEXT.buildingCore) : h('p', { class: 'prov soft' }, TEXT.buildingRest ?? 'Footprint: OpenStreetMap and Overture. Height: recorded where known, otherwise estimated from the kind of building')];
+      s.prov ? h('p', { class: 'prov soft' }, s.prov) : TEXT.buildingCore && hood ? h('p', { class: 'prov soft' }, TEXT.buildingCore) : h('p', { class: 'prov soft' }, TEXT.buildingRest ?? 'Footprint: OpenStreetMap and Overture. Height: recorded where known, otherwise estimated from the kind of building')];
   }
   private async extra(s: Sel) {
     const p = this.where(s); if (!p || s.t === 'obs') return; const box = h('div', { class: 'async' }); this.panel.append(box);
@@ -154,7 +155,15 @@ export class App {
   hoodAt(x: number, z: number) { return this.hoods.find((d) => this.poly(d.r, x, -z))?.n ?? null; } private inHood(lon: number, lat: number) { const d = this.hoods.find((q) => q.n === this.hood); return !!d && this.poly(d.r, toX(lon), -toZ(lat)); }
   private nearName() { const p = this.en.rig.goal; let b = 'View', bd = 1e9; for (const q of this.poi) if (q.w) { const d = Math.hypot(q.x - p.x, q.z - p.z); if (d < bd) { bd = d; b = q.n; } } return this.hoodAt(p.x, p.z) && bd > 500 ? this.hoodAt(p.x, p.z)! : b; }
   // ------------------------------------------------------------ time
-  private renderTime() { this.renderClock(); this.renderPast(); }
+  private renderTime() { this.renderClock(); this.renderPast(); this.renderFuture(); }
+  /** Whether the visitor asked to see the city to come, kept between visits. */
+  wantsFuture() { return get('future', false) === true; }
+  private renderFuture() {
+    const f = this.hooks.future; if (!f?.models.length) return; const rising = f.models.filter((m) => m.s).length;
+    this.drawer.append(h('div', { class: 'dh' }, h('h2', {}, 'The city to come')),
+      this.sw('Show buildings that are approved or rising', f.on, (v) => { put('future', v); void f.show(v); }),
+      h('p', { class: 'quiet' }, `${f.models.length} buildings: ${f.models.length - rising} approved in blue, ${rising} under construction in amber. They stand among today's buildings, including any they will replace. ${f.credit}.`));
+  }
   /** While a map of the past is on the ground, say which and whose it is, with a way back. */
   private pastNote() {
     const p = this.hooks.past, m = p?.current, old = document.getElementById('pastnote');

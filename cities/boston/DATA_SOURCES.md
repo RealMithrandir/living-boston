@@ -2,7 +2,7 @@
 
 Generated 2026-12-05 16:10 UTC by `npm run registry` from the registry files and a running server. Do not edit by hand; edit the registry.
 
-**443 sources investigated.** 153 integrated with no credentials, 19 integrated but waiting for a key, 25 baked into the city, 73 verified but not integrated, 68 restricted by terms or access, 68 unavailable, 37 rejected. At generation time 143 adapters were healthy and 3 were failing.
+**444 sources investigated.** 153 integrated with no credentials, 19 integrated but waiting for a key, 26 baked into the city, 73 verified but not integrated, 68 restricted by terms or access, 68 unavailable, 37 rejected. At generation time 143 adapters were healthy and 3 were failing.
 
 Classes: *live*, *near-real-time*, *scheduled*, *historical*, *static*, *simulated*. "Age" is how old the newest observation was when we last heard from the source. Full fields (endpoints, limits, licenses, caveats) are in the registry files and in the app under data sources.
 
@@ -190,7 +190,7 @@ Classes: *live*, *near-real-time*, *scheduled*, *historical*, *static*, *simulat
 | [OpenStreetMap edits in Boston](https://wiki.openstreetmap.org/wiki/API_v0.6) | OpenStreetMap | live | ok | 4 h | 432 ms | ODbL | Editor names dropped, comments redacted, large changesets skipped. |
 | [Wikipedia articles about Boston places, recently edited](https://www.mediawiki.org/wiki/Wikimedia_APIs/Rate_limits) | Wikimedia | live | ok | 2 h | 98 ms | CC BY-SA 4.0 | Wikimedia gives 200 requests/min only to clients whose User-Agent carries contact details. Ours deliberately has none, so the adapter stays… |
 
-## Baked into the city (25)
+## Baked into the city (26)
 
 | Source | Provider | License | Result | Limitations |
 |---|---|---|---|---|
@@ -219,6 +219,7 @@ Classes: *live*, *near-real-time*, *scheduled*, *historical*, *static*, *simulat
 | [USGS 3DEP LiDAR ground elevation](https://planetarycomputer.microsoft.com/dataset/3dep-lidar-dtm-native) | USGS via Microsoft Planetary Computer | Public domain | 36 tiles read | Resampled to 31 m nodes and lightly smoothed |
 | [USGS 3DEP LiDAR height above ground, 2 m](https://planetarycomputer.microsoft.com/dataset/3dep-lidar-hag) | USGS via Microsoft Planetary Computer | Public domain | 36 tiles read; supplies building heights, tree canopy positions and bridge deck heights | Flown 2013-14: newer buildings and trees are missing or outdated outside Boston and Cambridge |
 | [MBTA route shapes](https://api-v3.mbta.com/) | MBTA | MassDOT Developers License Agreement; attribution… | 49 canonical shapes written to data/transit-shapes.json (446 kB) | Near-duplicate patterns removed; rerun after each schedule change with _shapes.ts. |
+| [Boston 3D Buildings (Development Projects)](https://www.bostonplans.org/3d-data-maps/3d-smart-model/3d-data-download) | City of Boston Planning Department | No licence on the item; its sibling, the existing-buildings model, is PDDL. Described as for visualization purposes only | 344 models after de-duplication: 251 board approved, 93 under construction; 784,000 triangles | Shown among today's buildings, including any they will replace. Massing only: no materials. A project that is cancelled stays until the City removes it. |
 
 ## Verified, not integrated (73)
 

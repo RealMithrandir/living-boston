@@ -665,5 +665,28 @@
    "result": "7 sets relayed: 1990s, 2001-03, 2008-09, 2015, 2021, 2023, 2025"
   },
   "limitations": "Tiles are labelled as plain bytes by the service, so the relay checks how each starts."
+ },
+ {
+  "id": "boston-3d-future",
+  "name": "Boston 3D Buildings (Development Projects)",
+  "provider": "City of Boston Planning Department",
+  "category": "Geodata",
+  "docs": "https://www.bostonplans.org/3d-data-maps/3d-smart-model/3d-data-download",
+  "endpoint": "https://tiles.arcgis.com/tiles/sFnw0xNflSi8J0uh/arcgis/rest/services/Bos3d_DevProjects_MP_20160319/SceneServer/layers/0",
+  "dataType": "I3S 1.10 scene layer, Draco meshes",
+  "coverage": "City of Boston",
+  "auth": "None",
+  "pricing": "Free",
+  "rateLimit": "None published",
+  "updateFrequency": "About twice a year; last September 2026",
+  "observedLatency": null,
+  "license": "No licence on the item; its sibling, the existing-buildings model, is PDDL. Described as for visualization purposes only",
+  "class": "static",
+  "status": "baked",
+  "tested": {
+   "at": "2026-12-05",
+   "result": "344 models after de-duplication: 251 board approved, 93 under construction; 784,000 triangles"
+  },
+  "limitations": "Shown among today's buildings, including any they will replace. Massing only: no materials. A project that is cancelled stays until the City removes it."
  }
 ]

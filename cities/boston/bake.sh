@@ -31,4 +31,6 @@ get https://cdn.mbta.com/MBTA_GTFS.zip "$G/misc/gtfs.zip"
 "$PY" $B/overlays.py "$G" "$OUT"
 # which maps and air photographs of earlier years exist, for laying on the ground
 "$PY" $B/pastmaps.py "$G" "$OUT"
+# buildings that are approved or rising, from the sibling of the layer the city is baked from
+"$PY" $B/future.py "$G" "$OUT"
 echo "City baked into $OUT"

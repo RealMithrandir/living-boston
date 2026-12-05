@@ -24,4 +24,7 @@ get https://cdn.mbta.com/MBTA_GTFS.zip "$G/misc/gtfs.zip"
 [ -s data/transit-shapes.json ] || npx tsx cities/boston/adapters/transit/_shapes.ts
 "$PY" $B/shapes.py "$G" data/transit-shapes.json "$OUT"
 "$PY" tools/bake/codec.py "$OUT"
+# what the public record says about each building: a layer of its own beside the tiles, which it does not change
+"$PY" $B/fetch_records.py "$G/records"
+"$PY" $B/records.py "$G/records" "$OUT"
 echo "City baked into $OUT"

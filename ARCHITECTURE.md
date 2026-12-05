@@ -56,6 +56,12 @@ both take it from `cities/<id>/city.json`.
 Vertices are `SNORM16×4` + `UNORM8×4`, 12 bytes. Normalized formats matter: non-normalized ones are converted on the CPU by D3D and
 Metal drivers and cost a factor of ten. Normals come from screen-space derivatives.
 
+
+**Building records.** A city may bake a second, small layer beside its tiles: `r/meta.json` and one `r/<tx>_<ty>.json` per building
+tile, giving each building (by its place in the tile) the public record of the lot it stands on. The tiles are not changed, and the
+layer has its own version, so it can be rebuilt and deployed alone. The card loads one file on a click (`web/src/live/records.ts`).
+Boston's are made by `cities/boston/bake/fetch_records.py` and `records.py`, the last two steps of its bake; either can be run alone.
+
 ## Renderer (`web/src/engine`)
 
 - **tiles**: distance-based LOD. Far 4 km tiles stay until near tiles have loaded; a per-tile 16-bit mask discards covered cells

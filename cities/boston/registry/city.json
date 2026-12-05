@@ -688,5 +688,28 @@
    "result": "344 models after de-duplication: 251 board approved, 93 under construction; 784,000 triangles"
   },
   "limitations": "Shown among today's buildings, including any they will replace. Massing only: no materials. A project that is cancelled stays until the City removes it."
+ },
+ {
+  "id": "nps-tours",
+  "name": "National Park Service tours of Boston",
+  "provider": "National Park Service",
+  "category": "Culture",
+  "docs": "https://www.nps.gov/subjects/developer/api-documentation.htm",
+  "endpoint": "https://developer.nps.gov/api/v1/tours?parkCode=bost,boaf",
+  "dataType": "JSON: tours, stops, places; MP3 narration",
+  "coverage": "Boston National Historical Park and Boston African American National Historic Site",
+  "auth": "Free key, used at bake time only",
+  "pricing": "Free",
+  "rateLimit": "1,000 requests an hour",
+  "updateFrequency": "As the parks revise them",
+  "observedLatency": null,
+  "license": "Park Service material is generally in the public domain (nps.gov/aboutus/disclaimer.htm)",
+  "class": "static",
+  "status": "baked",
+  "tested": {
+   "at": "2026-12-05",
+   "result": "7 tours kept (two translations and three repeats left out), 80 stops, 70 with narration"
+  },
+  "limitations": "Narration and pictures are relayed from nps.gov on request, not copied. One tour, the Charlestown Navy Yard, has no narration. Stops are joined by straight lines, not the walking route."
  }
 ]

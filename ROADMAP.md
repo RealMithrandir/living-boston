@@ -7,7 +7,8 @@ The direction is depth: Boston as complete a twin as public data allows.
 - **Building records for the other 40 towns**, from the state's parcel files, and Boston's permit history back to 2010.
 - **The city to come, further**: hide the buildings a project will replace, and let its models cast shadows.
 - **More under the city**: sewer overflow notices (Cambridge, Chelsea, MWRA), depth to bedrock, and lines you can click.
-- **Tours**: the National Park Service publishes seven for Boston with stops, text and narration.
+- **Tours, further**: tours of our own from the new layers (the made land, the city to come, 1890 and now), routes that follow the
+  streets, and a seat inside the vehicle on a ride along.
 - **Subway stations as diagrams**, from the MBTA's stairs, escalators and passages.
 
 Also worth doing:

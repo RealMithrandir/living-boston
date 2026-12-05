@@ -29,6 +29,10 @@ The city to come is a separate layer beside the tiles, made from:
 - City of Boston Planning Department: 3D models of development projects. No licence is stated on the layer; its sibling, the model of existing
   buildings, is PDDL. Shown with credit
 
+Tours are a list beside the tiles; their narration and pictures are relayed from their maker, not copied:
+
+- National Park Service: tours, stop text, narration and pictures. Generally in the public domain
+
 Maps of the past are not copied: the page shows tiles relayed from their makers, with credit beside the chooser:
 
 - Leventhal Map & Education Center at the Boston Public Library: georeferenced urban atlases (Atlascope), 1798 to 1938

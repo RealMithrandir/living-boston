@@ -3,7 +3,7 @@ import { toLat, toLon, toX, toZ } from '../../../shared/geo.ts';
 
 /**
  * Maps and air photographs of earlier years, laid on the ground under today's buildings. A city lists them in
- * /city/t/maps.json (where each covers, which zoom levels it has, who to credit); the tiles themselves stay with their
+ * /city/past/maps.json (where each covers, which zoom levels it has, who to credit); the tiles themselves stay with their
  * makers and reach the page through the server, /city/past/<id>/<z>/<x>/<y>. Only the tiles in view are held.
  */
 export interface PastMap { id: string; year: number; name: string; credit: string; /** west, south, east, north */ b: [number, number, number, number]; /** least and greatest zoom */ z: [number, number]; photo: boolean }
@@ -14,7 +14,7 @@ export class PastMaps {
   private group = new THREE.Group(); private tiles = new Map<string, THREE.Mesh>(); private loader = new THREE.TextureLoader();
   constructor(scene: THREE.Scene, private height: (x: number, z: number) => number, private view: () => { x: number; z: number; mpp: number }) { this.group.renderOrder = 1; scene.add(this.group); }
 
-  async load() { try { const r = await fetch('/city/t/maps.json'); if (r.ok) this.maps = ((await r.json()) as { maps: PastMap[] }).maps; } catch { /* a city without them */ } return this.maps.length > 0; }
+  async load() { try { const r = await fetch('/city/past/maps.json'); if (r.ok) this.maps = ((await r.json()) as { maps: PastMap[] }).maps; } catch { /* a city without them */ } return this.maps.length > 0; }
   /** The maps that cover a place, oldest first. */
   at(x: number, z: number) { const lon = toLon(x), lat = toLat(z); return this.maps.filter((m) => lon >= m.b[0] && lon <= m.b[2] && lat >= m.b[1] && lat <= m.b[3]); }
   show(id: string | null) { this.current = this.maps.find((m) => m.id === id) ?? null; this.update(); }

@@ -16,6 +16,7 @@ an independent experiment built with AI-assisted development.
 | ![Back Bay after dark](docs/media/night.jpg) | ![A JetBlue A320 near Logan](docs/media/logan.jpg) |
 | ![Trains in the tunnels under downtown](docs/media/underground.jpg) | ![Snow preview over Beacon Hill](docs/media/snow.jpg) |
 | ![An 1890 atlas of Back Bay under today's buildings](docs/media/past.jpg) | ![Trinity Church with its public record](docs/media/record.jpg) |
+| ![Back Bay in 1880, on the atlas of 1874](docs/media/year.jpg) | ![The Freedom Trail at Boston Common, with the rangers' narration](docs/media/tour.jpg) |
 
 ## What it does
 

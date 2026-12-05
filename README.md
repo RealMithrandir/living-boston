@@ -31,6 +31,8 @@ an independent experiment built with AI-assisted development.
   assessed value, landmark status, style and makers from the state's historic inventory, energy use, and any project planned for it.
 - **The ground in the past.** Lay a historic atlas or an air photograph under today's buildings: 133 atlases from 1798 to 1938 and
   seven sets of air photographs from the 1990s to 2025, chosen in the time panel for the place in view.
+- **The city to come.** Switch on the 344 buildings that are approved or rising, from the City's own 3D models: approved in blue, under
+  construction in amber, each with its project.
 - **Under the city.** Switch on the shoreline before the land was filled, the lots standing on wood pilings, 800 groundwater wells
   with their latest readings, road tunnels, the power grid's backbone, and where a 1% flood reaches after 9, 21 and 36 inches of sea level rise.
 - **Breadth.** About 150 sources working with no keys: transit alerts and elevators, Bluebikes, 311, permits, development, museum nights, home games,
@@ -77,7 +79,7 @@ services. Each source is one small file; adding one needs no core changes. Every
 
 ## Data
 
-443 sources were investigated and recorded, including the ones that did not work out: [DATA_SOURCES.md](cities/boston/DATA_SOURCES.md). The main ones are the
+444 sources were investigated and recorded, including the ones that did not work out: [DATA_SOURCES.md](cities/boston/DATA_SOURCES.md). The main ones are the
 City of Boston, MBTA, OpenStreetMap, Overture, USGS, NOAA and the National Weather Service, adsb.fi and adsb.lol, Open-Meteo,
 Open Waters AIS, Bluebikes, Cambridge and Somerville, iNaturalist and WHOI, and for the records, old maps and what lies under the city: Boston's
 assessor, MassGIS, the Massachusetts Historical Commission, the Boston Groundwater Trust and the Leventhal Map & Education Center. Licenses and attribution: [DATA_LICENSES.md](DATA_LICENSES.md).
@@ -118,7 +120,7 @@ Drag to pan, right-drag to turn and tilt, scroll to zoom. On touch, pinch and tw
 `/` search · `L` layers · `P` places · `T` time and playback · `U` underground · `M` ambient · `H` hide interface · `?` about
 
 Click a building for its record. The layers panel has a group, Under the city, that is off until you switch it on. The time panel has
-a chooser, The ground in the past, listing the old maps that cover the place in view.
+a chooser, The ground in the past, listing the old maps that cover the place in view, and a switch, The city to come.
 
 ## Known limits
 
@@ -130,6 +132,7 @@ a chooser, The ground in the past, listing the old maps that cover the place in 
 - Building records are Boston's only so far, and are kept by lot: a garage shows its house's record. Years before 1940 are often the
   assessor's round guess, shown as "c. 1900".
 - A map of the past lies under today's buildings; nothing is taken away for the year chosen, and the map stays bright at night.
+- Buildings to come stand among today's, including any they will replace, and cast no shadows.
 - The lines under the city are thin and cannot be clicked yet. Water mains, sewers, gas mains and local power lines are absent because
   nobody publishes them.
 - Ships are heard by volunteer receivers on shore, so coverage of the harbor varies and a vessel can drop out for a while.

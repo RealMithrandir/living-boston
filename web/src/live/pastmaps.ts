@@ -11,10 +11,11 @@ const MAX = 40, SEG = 6;
 
 export class PastMaps {
   maps: PastMap[] = []; current: PastMap | null = null;
-  private group = new THREE.Group(); private tiles = new Map<string, THREE.Mesh>(); private loader = new THREE.TextureLoader();
+  private group = new THREE.Group(); private tiles = new Map<string, THREE.Mesh>(); // pictures are decoded off the main thread where the browser can, so choosing a map does not make the scene stutter
+  private bitmaps = typeof createImageBitmap === 'function' ? new THREE.ImageBitmapLoader().setOptions({ imageOrientation: 'flipY' }) : null; private loader = new THREE.TextureLoader();
   constructor(scene: THREE.Scene, private height: (x: number, z: number) => number, private view: () => { x: number; z: number; mpp: number }) { this.group.renderOrder = 1; scene.add(this.group); }
 
-  async load() { try { const r = await fetch('/city/past/maps.json'); if (r.ok) this.maps = ((await r.json()) as { maps: PastMap[] }).maps; } catch { /* a city without them */ } return this.maps.length > 0; }
+  async load() { try { const r = await fetch('/city/past/maps.json', { priority: 'low' }); if (r.ok) this.maps = ((await r.json()) as { maps: PastMap[] }).maps; } catch { /* a city without them */ } return this.maps.length > 0; }
   /** The maps that cover a place, oldest first. */
   at(x: number, z: number) { const lon = toLon(x), lat = toLat(z); return this.maps.filter((m) => lon >= m.b[0] && lon <= m.b[2] && lat >= m.b[1] && lat <= m.b[3]); }
   show(id: string | null) { this.current = this.maps.find((m) => m.id === id) ?? null; this.update(); }
@@ -33,7 +34,7 @@ export class PastMaps {
       }
       if ((range[2] - range[0] + 1) * (range[3] - range[1] + 1) <= MAX) for (let x = range[0]; x <= range[2]; x++) for (let y = range[1]; y <= range[3]; y++) want.add(`${m.id}/${z}/${x}/${y}`);
     }
-    for (const [k, o] of this.tiles) if (!want.has(k)) { this.group.remove(o); o.geometry.dispose(); const mat = o.material as THREE.MeshBasicMaterial; mat.map?.dispose(); mat.dispose(); this.tiles.delete(k); }
+    for (const [k, o] of this.tiles) if (!want.has(k)) { this.group.remove(o); o.geometry.dispose(); const mat = o.material as THREE.MeshBasicMaterial; (mat.map?.image as ImageBitmap | undefined)?.close?.(); mat.map?.dispose(); mat.dispose(); this.tiles.delete(k); }
     for (const k of want) if (!this.tiles.has(k)) this.add(k);
   }
 
@@ -48,6 +49,7 @@ export class PastMaps {
     // drawn just over the ground and under everything standing on it
     const mat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -40 }), mesh = new THREE.Mesh(g, mat); mesh.renderOrder = 1; mesh.frustumCulled = false;
     this.tiles.set(key, mesh); this.group.add(mesh);
-    this.loader.load(`/city/past/${key}.${this.current?.photo ? 'jpg' : 'png'}`, (t) => { if (this.tiles.get(key) !== mesh) { t.dispose(); return; } t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; mat.map = t; mat.opacity = 0.95; mat.needsUpdate = true; }, undefined, () => { /* no tile here: the ground shows through */ });
+    const url = `/city/past/${key}.${this.current?.photo ? 'jpg' : 'png'}`, use = (t: THREE.Texture) => { if (this.tiles.get(key) !== mesh) { t.dispose(); (t.image as ImageBitmap)?.close?.(); return; } t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.needsUpdate = true; mat.map = t; mat.opacity = 0.95; mat.needsUpdate = true; }, none = () => { /* no tile here: the ground shows through */ };
+    if (this.bitmaps) this.bitmaps.load(url, (bmp) => { const t = new THREE.Texture(bmp as unknown as HTMLImageElement); t.flipY = false; use(t); }, undefined, none); else this.loader.load(url, use, undefined, none);
   }
 }

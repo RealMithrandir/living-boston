@@ -2,6 +2,16 @@
 
 ## Highest value next
 
+The direction is depth: Boston as complete a twin as public data allows.
+
+- **Building records for the other 40 towns**, from the state's parcel files, and Boston's permit history back to 2010.
+- **The city to come**: the City's 3D models of 383 approved and rising buildings, shown ahead of time.
+- **More under the city**: sewer overflow notices (Cambridge, Chelsea, MWRA), depth to bedrock, and lines you can click.
+- **Tours**: the National Park Service publishes seven for Boston with stops, text and narration.
+- **Subway stations as diagrams**, from the MBTA's stairs, escalators and passages.
+
+Also worth doing:
+
 1. **MassDOT work-zone and TomTom keys** (free). Highway work zones, incidents and observed speeds. Traffic density and the
    closure rules already consume them.
 2. **2021 LiDAR** (USGS MA_CentralEastern, on AWS). Replaces 2013-14 heights and trees outside Boston.
@@ -25,7 +35,7 @@
 - Bathymetry under the harbor and tidal flats that dry at low water.
 - Bespoke models for landmarks that the city model simplifies; stadium floodlights and crowds.
 - Bus predictions, vehicle history ribbons, per-route pages.
-- Building age, zoning and permit history as a time slider over the physical city.
+- A time slider over the physical city. Building ages and old maps are in; hiding what was not yet built is not.
 - Sound: an optional ambient mix driven by weather, harbor and traffic.
 
 ## Breadth

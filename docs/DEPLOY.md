@@ -11,7 +11,7 @@ needs no certificates on the machine.
 | Memory | 120 to 230 MB (360 MB in the first minute) | 120 MB | 155 MB |
 | Outbound | ~0 | 9 Mbps | 22 MB each, once (cached by Cloudflare afterward) |
 
-Disk: 400 MB image, 200 MB city, up to 350 MB of history (48 h of frames, 30 days of events). A viewer streams about 10 MB an hour.
+Disk: 400 MB image, 200 MB city (plus a few MB for building records and overlays, where a city has them), up to 350 MB of history (48 h of frames, 30 days of events). A viewer streams about 10 MB an hour.
 **1 vCPU and 1 GB is enough. 2 vCPU and 4 GB is comfortable.**
 
 Rendering happens in the visitor's browser, so picture quality does not depend on the server. What a bigger server or a CDN buys is

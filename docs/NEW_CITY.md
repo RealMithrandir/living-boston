@@ -139,6 +139,21 @@ file (a GitHub release works) and put its address there as `CITY_URL`, so others
 
 Then add your city to the list at [Living World](https://github.com/RealMithrandir/living-world).
 
+## 9. Layers beside the tiles (optional)
+
+Three small layers can sit beside a city's tiles. The engine shows whichever exist, and none is required. Boston makes all
+three in the last steps of its bake; copy and adapt its scripts.
+
+| Layer | Files | What the engine does | Boston's script |
+|---|---|---|---|
+| Building records | `r/meta.json`, `r/<tx>_<ty>.json.gz` | Shows the record on a building's card | `cities/boston/bake/records.py` |
+| Overlays | `o/meta.json`, `o/<id>.json.gz` | Adds a layer for each: lines and dots drawn over the city | `cities/boston/bake/overlays.py` |
+| Maps of the past | `past/maps.json` | Lists them in the time panel and relays their tiles from their makers | `cities/boston/bake/pastmaps.py` |
+
+The formats are described at the top of `web/src/live/records.ts`, `overlays.ts` and `pastmaps.ts`. Each layer has its own
+version, so it can be rebuilt and deployed without touching the tiles; `deploy/push.sh` sends what changed. The letters
+`b f g l m t` are taken by the tiles themselves.
+
 ## Staying up to date
 
 If your fork only adds `cities/<id>/`, it never conflicts with the engine:

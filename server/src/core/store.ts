@@ -74,8 +74,11 @@ export class Store {
 
   putEvent(e: CityEvent) {
     if (e.lat != null && !okPos(e.lat, e.lon)) { e = { ...e }; delete e.lat; delete e.lon; }
-    const p = this.events.get(e.id);
-    if (p && JSON.stringify(p) === JSON.stringify(e)) return;
+    const p = this.events.get(e.id), text = JSON.stringify(e);
+    if (p && JSON.stringify(p) === text) return;
+    // Keep a copy that owns its strings. A title cut from a feed can share that feed's whole text in memory, and an
+    // event stays for days: without this, every poll that brought a new event kept its entire download alive.
+    e = JSON.parse(text);
     this.events.set(e.id, e);
     if (e.lat != null) this.eventIndex.put(e.id, e.lat, e.lon!, e); else this.eventIndex.del(e.id);
     this.evDel.delete(e.id); this.evDirty.add(e.id);

@@ -1,6 +1,7 @@
 // Records the second film: the city live, then its records, what lies under it, its past and what is to come, a tour, and the globe.
 // Like film.mjs, real data is captured live first and the shots are then rendered frame by frame on a virtual clock.
 //   node tools/dev/promo.mjs <ffmpeg> [url] [only-shot-regex] [globe-url]      with a globe address, a last shot of the globe of other cities is added
+//   CUT=1 ... records nothing: it redraws the captions from the manifest of the last recording and cuts the film again
 //   STILLS=1 ... writes two frames of each scenic shot instead, to judge the framing before a full render
 // Shots land in release/media/raw2; the film is release/media/living-boston-2-1080p60.mp4 (and a 720p30 copy).
 import { launch } from './browser.mjs'; import { spawn, execFileSync } from 'node:child_process'; import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -9,7 +10,8 @@ mkdirSync(RAW, { recursive: true });
 const LEN = { open: 7.5, live: 7, ride: 6.5, bus: 6, dusk: 8, record: 9.5, under: 7.5, years: 17, tour: 10.5, many: 6.5, end: 7, world: 9 }, AT = {}; { let t = 0; for (const k of Object.keys(LEN)) { AT[k] = t; t += LEN[k]; } }
 const run = (re) => !only || new RegExp(only).test(re);
 
-const b = await launch(W, H);
+const b = await launch(W, H), CUT = !!process.env.CUT; let man = [], names = null;
+if (!CUT) {
 const ctx = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 2 }), p = await ctx.newPage(); p.on('pageerror', (e) => console.log('PAGE', e.message));
 await p.addInitScript(() => {
   localStorage.setItem('lb.met', 'true'); localStorage.setItem('lb.quality', '"high"'); localStorage.removeItem('lb.layers'); localStorage.removeItem('lb.future');
@@ -123,14 +125,14 @@ const shots = [
     pre: `window.__vt=true;__feed(false);for(const i of [3,15]){const im=new Image();im.src='/city/tours/img/freedom-trail/'+i+'.jpg';(window.__keep??=[]).push(im)}`,
     warm: (k) => `__light(13.4);lb.e.rig.snap(${k === 0 ? V(-251, -262, 520, 0, 52) : k === 0.5 ? V(124, -735, 900, 0, 52) : V(499, -1209, 520, 0, 52)})`,
     acts: [[0.25, `lb.app.tour('freedom-trail',3)`], [4.0, `lb.app.tour('freedom-trail',15);lb.e.rig.flyTo({x:499,z:-1209,dist:520,tilt:52},3.4)`]], each: `__ui(Math.min(1,tt/0.5));__quiet()`, post: `lb.app.tour(null,0);window.__vt=false;lb.app.select(null);__feed(true)` },
-  { n: 'many', cap: '447 open data sources in one scene', pre: `__scene(true)`, f: `__scene(true);__light(16.5);__cam(${V(300, -250, 4300, 300, 40)},${V(100, -150, 3100, 328, 37)},t)`, post: `__scene(false)` },
+  { n: 'many', cap: 'More than 180 open data sources in one scene', pre: `__scene(true)`, f: `__scene(true);__light(16.5);__cam(${V(300, -250, 4300, 300, 40)},${V(100, -150, 3100, 328, 37)},t)`, post: `__scene(false)` },
   { n: 'end', f: `__light(18.6);__cam(${V(600, -300, 6500, 322, 34)},${V(1800, 300, 52000, 346, 50)},t)` },
 ].filter(Boolean);
 
 const settle = async (setup) => { for (const k of [0, 0.5, 1]) for (let i = 0; i < 60; i++) { await p.evaluate(setup(k)); const pend = await p.evaluate(() => { lb.e.frame(0.05, __v.p); return lb.e.city.pending + lb.e.city.stats().queue; }); await p.waitForTimeout(60); if (i > 14 && !pend) break; } };
 const encoder = (file) => spawn(ff, ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-', '-vf', 'scale=1920:1080:flags=lanczos', '-c:v', 'libx264', '-preset', 'medium', '-crf', '12', '-pix_fmt', 'yuv420p', file], { stdio: ['pipe', 'inherit', 'inherit'] });
 const put = async (enc, buf) => { if (!enc.stdin.write(buf)) await new Promise((r) => enc.stdin.once('drain', r)); };
-const man = [], takes = [...shots]; { const i = takes.findIndex((s) => s.n === 'ride'), j = takes.findIndex((s) => s.n === 'bus'); if (i >= 0 && j >= 0 && START.bus < START.ride) [takes[i], takes[j]] = [takes[j], takes[i]]; }
+const takes = [...shots]; names = shots.map((s) => s.n); { const i = takes.findIndex((s) => s.n === 'ride'), j = takes.findIndex((s) => s.n === 'bus'); if (i >= 0 && j >= 0 && START.bus < START.ride) [takes[i], takes[j]] = [takes[j], takes[i]]; }
 for (const s of takes) {
   const len = LEN[s.n], n = Math.round(len * fps), skip = !run(s.n), file = `${RAW}/${s.n}.mp4`, t0 = Date.now(); await p.evaluate(() => __clean());
   const js = (t, tt, extra = '') => `(()=>{const t=${t},tt=${tt};const L=(a,b)=>a+(b-a)*t;${s.f};${extra}})()`, pass = async () => { await p.evaluate((ms) => { for (let i = 0; i < ms / 50; i++) __step(50); }, len * 1000); };
@@ -170,8 +172,9 @@ if (run('world') && !STILLS && globe) {
   for (let i = 0; i < n; i++) { if (i === Math.round(3.2 * fps)) await q.evaluate((h) => { location.hash = '#' + h; }, next); await q.evaluate((ms) => __tick(ms), 1000 / fps); await put(enc, await q.screenshot({ type: 'jpeg', quality: 95 })); }
   enc.stdin.end(); await new Promise((r) => enc.on('close', r)); await g.close(); man.push({ n: 'world', s: n / fps, cap: null }); console.log('world', n, 'frames');
 }
+}
 if (STILLS) { await b.close(); process.exit(0); }
-const MAN = `${RAW}/manifest.json`, old = only && existsSync(MAN) ? JSON.parse(readFileSync(MAN, 'utf8')) : null, M = [...shots.map((s) => s.n), 'world'].map((n) => man.find((m) => m.n === n) ?? old?.find((m) => m.n === n)).filter((m) => m && (m.n !== 'world' || globe)); writeFileSync(MAN, JSON.stringify(M));
+const MAN = `${RAW}/manifest.json`, old = (only || CUT) && existsSync(MAN) ? JSON.parse(readFileSync(MAN, 'utf8')) : null, M = CUT ? old : [...names, 'world'].map((n) => man.find((m) => m.n === n) ?? old?.find((m) => m.n === n)).filter((m) => m && (m.n !== 'world' || globe)); if (!CUT) writeFileSync(MAN, JSON.stringify(M));
 
 // ---- titles and captions, as clear pictures laid over the shots
 {

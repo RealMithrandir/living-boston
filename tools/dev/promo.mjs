@@ -6,7 +6,7 @@
 import { launch } from './browser.mjs'; import { spawn, execFileSync } from 'node:child_process'; import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 const [ff = 'ffmpeg', url = 'http://localhost:8787/', only = '', globe = ''] = process.argv.slice(2), fps = 60, W = 1280, H = 720, RAW = 'release/media/raw2', STILLS = !!process.env.STILLS;
 mkdirSync(RAW, { recursive: true });
-const LEN = { open: 7.5, live: 7, ride: 8, dusk: 8, record: 9.5, under: 7.5, years: 17, tour: 10.5, many: 6.5, end: 7, world: 9 }, AT = {}; { let t = 0; for (const k of Object.keys(LEN)) { AT[k] = t; t += LEN[k]; } }
+const LEN = { open: 7.5, live: 7, ride: 6.5, bus: 6, dusk: 8, record: 9.5, under: 7.5, years: 17, tour: 10.5, many: 6.5, end: 7, world: 9 }, AT = {}; { let t = 0; for (const k of Object.keys(LEN)) { AT[k] = t; t += LEN[k]; } }
 const run = (re) => !only || new RegExp(only).test(re);
 
 const b = await launch(W, H);
@@ -24,34 +24,56 @@ await p.goto(url, { waitUntil: 'commit' }); await p.waitForFunction(() => window
 console.log('capturing live data');
 await p.evaluate(() => { const L = lb.live; window.__q = []; window.__skew = L.skew; const t0 = __pn(); L.__d = L.delta.bind(L); L.delta = (d) => __q.push([__pn() - t0, d]); lb.e.manual = true; lb.fleet.trails = true; lb.e.city.budget = 900e6; window.__v = { p: __pn(), d: __dn() }; window.__t0 = __v.p; lb.e.rig.drift = 0; lb.e.rig.follow = null; lb.live.state = () => {}; });
 // after capture the page must never reconnect: a fresh snapshot would pull the clock to the wall time
-await p.waitForTimeout(STILLS ? 3000 : 205000); await p.evaluate(() => { const L = lb.live; L.es?.close(); L.es = null; clearInterval(L.dog); L.start = () => {}; L.skew = __skew; });
+await p.waitForTimeout(STILLS ? 3000 : 250000); await p.evaluate(() => { const L = lb.live; L.es?.close(); L.es = null; clearInterval(L.dog); L.start = () => {}; L.skew = __skew; });
 
-// ---- casting the ride. Which train is on screen is luck if the shot must start at a fixed second, so the capture runs long
-// and every eight seconds of it is searched for the best ride: a train alone on its track (two close together are drawn
-// running into each other), in a place known to be in the open and worth seeing, and really travelling. The film's clock is
-// then run forward to that moment before the shot. Places: the Red Line on the Longfellow Bridge; a Green Line trolley on
-// the street west of its tunnel mouth, or on the viaduct by the Science Museum.
-const SPAN = 105;
-const cast = await p.evaluate(({ a0, len, span }) => {
-  const T = [...lb.fleet.tracks.values()], MLAT = 111320, MLON = 82260, hist = {};
-  for (const [t, d] of __q) for (const x of d.patch ?? []) if (x.lat !== undefined || x.lon !== undefined) (hist[x.id] ??= []).push([t / 1000, x]);
-  const at = (t, s) => { const e = { lat: t.e.lat, lon: t.e.lon }; for (const [ts, x] of hist[t.e.id] ?? []) { if (ts > s) break; if (x.lat != null) e.lat = x.lat; if (x.lon != null) e.lon = x.lon; } return { x: t.x + (e.lon - t.e.lon) * MLON, z: t.z - (e.lat - t.e.lat) * MLAT }; };
-  const rails = T.filter((t) => ['subway', 'lightrail', 'commuter'].includes(t.kind)); let best = null, tried = 0;
-  for (let a = a0; a <= a0 + span; a += 1.5) {
-    const c = a + len;
-    for (const t of rails) {
-      if (!t.path || !(hist[t.e.id] ?? []).some(([q]) => q >= a - 8 && q <= c)) continue; const p = at(t, a), q = at(t, c), mv = Math.hypot(q.x - p.x, q.z - p.z), lab = t.e.label ?? ''; if (mv < 50) continue;
-      const near = (v, x, z, r) => Math.hypot(v.x - x, v.z - z) < r, west = lab === 'E' ? -2500 : -3700;
-      const bridge = /Red/.test(lab) && near(p, -1190, -680, 520) && near(q, -1190, -680, 520), street = t.kind === 'lightrail' && p.x < west && q.x < west, viaduct = t.kind === 'lightrail' && p.z < -1250 && q.z < -1250 && p.x > -1000 && p.x < -250 && q.x > -1000 && q.x < -250;
-      if (!bridge && !street && !viaduct) continue; tried++;
-      let al = Infinity; for (const o of rails) if (o !== t) for (const k of [a, (a + c) / 2, c]) { const u = at(t, k), w = at(o, k); al = Math.min(al, Math.hypot(u.x - w.x, u.z - w.z)); }
-      if (al < 400) continue; const score = (bridge ? 500 : viaduct ? 320 : 300) + Math.min(mv, 200);
-      if (!best || score > best.score) best = { id: t.e.id, label: lab, kind: t.kind, where: bridge ? 'Longfellow Bridge' : viaduct ? 'viaduct' : 'street', score: Math.round(score), moved: Math.round(mv), nearestOtherTrain: Math.round(al), at: a };
-    }
-  }
-  return { ride: best, candidates: tried, trains: rails.length, msgs: __q.length, to: lb.app.span?.to ?? new Date().getFullYear() };
-}, { a0: AT.ride, len: LEN.ride, span: SPAN });
-console.log(JSON.stringify(cast)); const RIDE = process.env.CAST_RIDE ?? cast.ride?.id, NOW = cast.to, AHEAD = cast.ride ? cast.ride.at - AT.ride : 0;
+// ---- casting the rides: one on a train, one on a bus. Which vehicles are about is luck if a shot must start at a fixed
+// second, so the capture runs long and every window of it is searched. A vehicle's reports say little about what the film
+// will show: the fleet draws each one running from where it is drawn to where it was last reported, over about one report
+// gap, so a train reported 60 m on can still sit at its platform for most of a shot. The search therefore plays the fleet's
+// own rule forward over the captured reports and asks for a vehicle that is drawn moving through every two seconds of its
+// shot, above ground, alone on its track (two trains close together are drawn running into each other), in a place worth
+// seeing. The film's clock is then run on to each chosen moment, whichever comes first.
+// Places for a train: the Red Line on the Longfellow Bridge; a Green Line trolley on the street west of its tunnel mouth or
+// on the viaduct by the Science Museum; the Blue Line along the shore past the airport. For a bus: never a bridge (its route gives a height
+// there that does not agree with the deck as drawn, and the bus sinks into it) and never a corner (a bus is drawn turning
+// at once, and the camera takes a second to follow); one of a few wide streets between low buildings if a bus is on one,
+// else any street outside the towers of downtown and Back Bay.
+const SPAN = 150;
+const cast = await p.evaluate(({ a0, span, lr, lb2 }) => {
+  const T = [...lb.fleet.tracks.values()], MLAT = 111132, MLON = 82260, hist = {}, END = a0 + span + lr + lb2 + 2, N = Math.ceil(END * 2) + 1;
+  for (const [t, d] of __q) for (const x of d.patch ?? []) (hist[x.id] ??= []).push([t / 1000, x]);
+  const sim = (t) => {
+    const e = { lat: t.e.lat, lon: t.e.lon, t: t.e.t }, h = hist[t.e.id] ?? [], out = new Float32Array(N * 2); let A = { x: t.x, z: t.z }, B = { x: t.x1, z: t.z1 }, t0 = (t.t0 - __t0) / 1000, D = t.T / 1000, gap = t.gap, last = t.lastFix, i = 0;
+    const R = (s) => { const k = Math.min(1, Math.max(0, (s - t0) / D)); return { x: A.x + (B.x - A.x) * k, z: A.z + (B.z - A.z) * k }; };
+    for (let n = 0; n < N; n++) { const s = n / 2;
+      while (i < h.length && h[i][0] <= s) { const [ts, x] = h[i++]; if (x.lat != null) e.lat = x.lat; if (x.lon != null) e.lon = x.lon; if (x.t != null) e.t = x.t; const nx = t.x1 + (e.lon - t.e.lon) * MLON, nz = t.z1 - (e.lat - t.e.lat) * MLAT; if (e.t === last && nx === B.x && nz === B.z) continue;
+        gap = gap * 0.6 + Math.min(Math.max(800, e.t - last), 30000) * 0.4; last = e.t; A = R(ts); B = { x: nx, z: nz }; t0 = ts; D = Math.min(22, Math.max(3, (gap * 1.08) / 1000)); }
+      const r = R(s); out[n * 2] = r.x; out[n * 2 + 1] = r.z; }
+    return out;
+  };
+  const rails = T.filter((t) => ['subway', 'lightrail', 'commuter'].includes(t.kind) && t.path), buses = T.filter((t) => t.kind === 'bus' && t.path), P = new Map(); for (const t of [...rails, ...buses]) P.set(t, sim(t));
+  const at = (t, s) => { const o = P.get(t), n = Math.round(s * 2); return { x: o[n * 2], z: o[n * 2 + 1] }; }, o = {};
+  // how far it is drawn travelling over the window, and the least it covers in any two seconds of it
+  const motion = (t, a, c) => { const q = P.get(t), d = []; for (let n = Math.round(a * 2); n < Math.round(c * 2); n++) d.push(Math.hypot(q[n * 2 + 2] - q[n * 2], q[n * 2 + 3] - q[n * 2 + 1])); let slow = Infinity; for (let k = 0; k + 4 <= d.length; k++) slow = Math.min(slow, d[k] + d[k + 1] + d[k + 2] + d[k + 3]); return [d.reduce((x, y) => x + y, 0), slow]; };
+  const open = (t, a, c) => [a, (a + c) / 2, c].every((k) => { const v = at(t, k), [s, d] = t.path.project(v.x, v.z); return d < 60 && !t.path.at(s, o).u; });
+  const alone = (t, set, a, c) => { let m = Infinity; for (const u of set) if (u !== t) for (const k of [a, (a + c) / 2, c]) { const v = at(t, k), w = at(u, k); m = Math.min(m, Math.hypot(v.x - w.x, v.z - w.z)); } return m; };
+  const near = (v, x, z, r) => Math.hypot(v.x - x, v.z - z) < r, flat = (t, a, c) => { let h0 = null; for (let k = a - 0.5; k <= c + 0.5; k += 0.5) { const v = at(t, k), [s] = t.path.project(v.x, v.z); for (const e of [-35, 0, 35]) { if (t.path.at(s + e, o).y !== -1) return false; const h = Math.atan2(o.tx, o.tz); h0 ??= h; if (Math.abs(Math.sin(h - h0)) > 0.5) return false; } } return true; };
+  const search = (set, len, need, least, apart, place, clear) => { let best = null, tried = 0;
+    for (let a = a0; a <= a0 + span; a += 1) { const c = a + len; if (clear && a < clear[1] + 1 && c > clear[0] - 1) continue;
+      for (const t of set) { const p = at(t, a), q = at(t, c), w = place(t, p, q, a, c); if (!w) continue; const [mv, slow] = motion(t, a, c); if (mv < need || slow < least || !open(t, a, c)) continue; tried++; const al = alone(t, set, a, c); if (al < apart) continue;
+        const score = w[1] + Math.min(mv, 260) * 0.6 + Math.min(slow, 45) * 2; if (!best || score > best.score) best = { id: t.e.id, label: t.e.label ?? '', kind: t.kind, where: w[0], score: Math.round(score), drawnMoving: Math.round(mv), leastInTwoSeconds: Math.round(slow), nearestOther: Math.round(al), at: a }; } }
+    return [best, tried]; };
+  const [ride, tr] = search(rails, lr, 75, 11, 400, (t, p, q) => { const lab = t.e.label ?? '', west = lab === 'E' ? -2500 : -3700, lt = t.kind === 'lightrail';
+    return /Red/.test(lab) && near(p, -1280, -690, 560) && near(q, -1280, -690, 560) ? ['Longfellow Bridge', 500] : lt && p.z < -1250 && q.z < -1250 && p.x > -1000 && p.x < -250 && q.x > -1000 && q.x < -250 ? ['viaduct', 320] : lt && p.x < west && q.x < west ? ['street', 300] : /Blue/.test(lab) && p.x > 2700 && q.x > 2700 ? ['shore', 280] : null; }, null);
+  // Massachusetts Avenue from Central to Harvard Square and from Porter Square to Arlington, Blue Hill Avenue, West Broadway
+  // in South Boston, the bus lanes of Columbus Avenue
+  const ROADS = [[-3554, -1100, -4779, -1978], [-4820, -3667, -6186, -5068], [-1810, 4990, -2550, 7879], [288, 1422, 1275, 2211], [-3216, 3578, -3044, 4468]];
+  const seg = (v, [ax, az, bx, bz]) => { const dx = bx - ax, dz = bz - az, k = Math.min(1, Math.max(0, ((v.x - ax) * dx + (v.z - az) * dz) / (dx * dx + dz * dz))); return Math.hypot(ax + dx * k - v.x, az + dz * k - v.z); };
+  const towers = (v) => v.x > -2550 && v.x < 950 && v.z > -1350 && v.z < 1500;
+  const [bus, tb] = search(buses, lb2, 45, 7, 70, (t, p, q, a, c) => !flat(t, a, c) ? null : ROADS.some((r) => seg(p, r) < 60 && seg(q, r) < 60) ? ['avenue', 400] : !towers(p) && !towers(q) && near(p, 0, 0, 6000) && near(q, 0, 0, 6000) ? ['street', 200] : null, ride ? [ride.at, ride.at + lr] : null);
+  return { ride, bus, candidates: [tr, tb], trains: rails.length, buses: buses.length, msgs: __q.length, to: lb.app.span?.to ?? new Date().getFullYear() };
+}, { a0: AT.ride, span: SPAN, lr: LEN.ride, lb2: LEN.bus });
+console.log(JSON.stringify(cast)); const RIDE = process.env.CAST_RIDE ?? cast.ride?.id, BUS = process.env.CAST_BUS ?? cast.bus?.id, NOW = cast.to, START = { ride: cast.ride?.at, bus: cast.bus?.at };
 
 // ---- page-side helpers
 await p.evaluate(() => {
@@ -64,7 +86,7 @@ await p.evaluate(() => {
   window.__ui = (o) => { ui.style.opacity = o; };
   window.__cam = (a, b, t) => set(mix(a, b, S(t)));
   // riding: behind and above, turning with the vehicle, drifting a little round it over the shot
-  let rs = null; window.__ride = (id, t) => { const v = pos(id), tr = lb.fleet.tracks.get(id); if (!v || !tr) return; if (!rs || rs.id !== id) rs = { id, az: tr.hd }; rs.az += ((((tr.hd - rs.az) % 360) + 540) % 360 - 180) * (1 - Math.exp(-__dt * 2.2)); set({ x: v.x, z: v.z, dist: L(215, 125, S(t)), az: rs.az + L(-18, 12, t), tilt: L(31, 22, t) }, v.y + 2); };
+  let rs = null; window.__ride = (id, t, d0 = 215, d1 = 125, k0 = 31, k1 = 22) => { const v = pos(id), tr = lb.fleet.tracks.get(id); if (!v || !tr) return; if (!rs || rs.id !== id) rs = { id, az: tr.hd }; rs.az += ((((tr.hd - rs.az) % 360) + 540) % 360 - 180) * (1 - Math.exp(-__dt * 2.2)); set({ x: v.x, z: v.z, dist: L(d0, d1, S(t)), az: rs.az + L(-18, 12, t), tilt: L(k0, k1, t) }, v.y + 2); };
   window.__light = (h) => { lb.clock.lightOffset = h; };
   window.__step = (dt) => { __v.p += dt; __v.d += dt; __frame++; __dt = dt / 1000; if (window.__vt) { const due = __tq.filter((x) => x.at <= __v.p); __tq = __tq.filter((x) => x.at > __v.p); for (const x of due) x.f(); } const el = __v.p - __t0; while (__q.length && __q[0][0] <= el) lb.live.__d(__q.shift()[1], false); lb.e.frame(dt / 1000, __v.p); };
   window.__anim = (dt) => { for (const a of document.getAnimations()) { if (a.__t === undefined) { a.pause(); a.__t = 0; } a.__t += dt; const end = a.effect?.getComputedTiming().endTime ?? 0; try { if (a.__t >= end) a.finish(); else a.currentTime = a.__t; } catch { /* already gone */ } } };
@@ -87,6 +109,7 @@ const shots = [
   { n: 'open', f: `__light(L(15.3,15.85));__cam(${V(150, -300, 6000, 34, 27)},${V(350, -420, 3900, 66, 21)},t)` },
   { n: 'live', cap: 'Every train, bus, ferry and plane is real, and moving now', f: `__light(15.1);__cam(${V(-1500, -250, 3000, 78, 33)},${V(-1250, -330, 2100, 96, 28)},t)` },
   RIDE && { n: 'ride', cap: 'Ride along with any of them', pre: `lb.fleet.selected='${RIDE}'`, f: `__light(12.6);__ride('${RIDE}',t)`, post: `lb.fleet.selected=null` },
+  BUS && { n: 'bus', cap: 'By train, by bus, by ferry', pre: `lb.fleet.selected='${BUS}'`, f: `__light(13.3);__ride('${BUS}',t,150,84,36,27)`, post: `lb.fleet.selected=null` },
   { n: 'dusk', cap: 'The real sun, weather and tide', f: `__light(L(15.95,18.5));__cam(${V(750, -500, 5200, 236, 21)},${V(650, -420, 3900, 270, 19)},t)` },
   { n: 'record', ui: true, cap: 'A record for every building: age, use, owner, history', pre: `window.__vt=true;__feed(false)`, f: `__light(14.4);__cam(${V(-1243, 589, 430, 20, 51)},${V(-1243, 589, 345, 31, 50)},t)`,
     acts: [[1.1, `__click(-1243,30,589)`]], each: `__ui(Math.min(1,tt/0.6));__scroll((tt-5.2)/2.6)`, post: `window.__vt=false;lb.app.select(null);__feed(true)` },
@@ -107,12 +130,12 @@ const shots = [
 const settle = async (setup) => { for (const k of [0, 0.5, 1]) for (let i = 0; i < 60; i++) { await p.evaluate(setup(k)); const pend = await p.evaluate(() => { lb.e.frame(0.05, __v.p); return lb.e.city.pending + lb.e.city.stats().queue; }); await p.waitForTimeout(60); if (i > 14 && !pend) break; } };
 const encoder = (file) => spawn(ff, ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-', '-vf', 'scale=1920:1080:flags=lanczos', '-c:v', 'libx264', '-preset', 'medium', '-crf', '12', '-pix_fmt', 'yuv420p', file], { stdio: ['pipe', 'inherit', 'inherit'] });
 const put = async (enc, buf) => { if (!enc.stdin.write(buf)) await new Promise((r) => enc.stdin.once('drain', r)); };
-const man = [];
-for (const s of shots) {
+const man = [], takes = [...shots]; { const i = takes.findIndex((s) => s.n === 'ride'), j = takes.findIndex((s) => s.n === 'bus'); if (i >= 0 && j >= 0 && START.bus < START.ride) [takes[i], takes[j]] = [takes[j], takes[i]]; }
+for (const s of takes) {
   const len = LEN[s.n], n = Math.round(len * fps), skip = !run(s.n), file = `${RAW}/${s.n}.mp4`, t0 = Date.now(); await p.evaluate(() => __clean());
   const js = (t, tt, extra = '') => `(()=>{const t=${t},tt=${tt};const L=(a,b)=>a+(b-a)*t;${s.f};${extra}})()`, pass = async () => { await p.evaluate((ms) => { for (let i = 0; i < ms / 50; i++) __step(50); }, len * 1000); };
-  // the ride begins at the moment its train was found: the clock runs on to it, with or without the shot being rendered
-  if (s.n === 'ride' && AHEAD > 0) await p.evaluate((ms) => { for (let i = 0; i < ms / 50; i++) __step(50); }, AHEAD * 1000);
+  // a ride begins at the moment its vehicle was found: the clock runs on to it, with or without the shot being rendered
+  if (START[s.n] != null) console.log(s.n, 'clock', await p.evaluate((at) => { while ((__v.p - __t0) / 1000 < at - 0.025) __step(50); return ((__v.p - __t0) / 1000).toFixed(1); }, START[s.n]), 'for', START[s.n]);
   if (skip || (STILLS && s.ui)) { await pass(); continue; }
   if (s.pre) { await p.evaluate(s.pre); await p.waitForTimeout(s.wait ?? 300); }
   await settle(s.warm ?? ((k) => js(k, k * len)));
@@ -148,7 +171,7 @@ if (run('world') && !STILLS && globe) {
   enc.stdin.end(); await new Promise((r) => enc.on('close', r)); await g.close(); man.push({ n: 'world', s: n / fps, cap: null }); console.log('world', n, 'frames');
 }
 if (STILLS) { await b.close(); process.exit(0); }
-const MAN = `${RAW}/manifest.json`, old = only && existsSync(MAN) ? JSON.parse(readFileSync(MAN, 'utf8')) : null, M = (old ? old.map((o) => man.find((m) => m.n === o.n) ?? o) : man).filter((m) => m.n !== 'world' || globe); writeFileSync(MAN, JSON.stringify(M));
+const MAN = `${RAW}/manifest.json`, old = only && existsSync(MAN) ? JSON.parse(readFileSync(MAN, 'utf8')) : null, M = [...shots.map((s) => s.n), 'world'].map((n) => man.find((m) => m.n === n) ?? old?.find((m) => m.n === n)).filter((m) => m && (m.n !== 'world' || globe)); writeFileSync(MAN, JSON.stringify(M));
 
 // ---- titles and captions, as clear pictures laid over the shots
 {

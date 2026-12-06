@@ -65,16 +65,16 @@ def add(id, name, color, note, ln=None, pt=None):
     body = gzip.compress(json.dumps({'lines': ln or [], 'points': pt or []}, separators=(',', ':')).encode(), 9, mtime=0); open(f'{OUT}/o/{id}.json.gz', 'wb').write(body)
     LAYERS.append(dict(id=id, name=name, color=color, note=note)); log(id, len(ln or []), 'lines,', len(pt or []) // 2, 'points,', len(body) >> 10, 'kB')
 
-add('shore', 'Shoreline before the land was filled', '#e3c27a', 'historical',
+add('shore', 'Shoreline before the land was filled', '#fff0c2', 'historical',
     ln=lines(layer(f'{MG}/AGOL/tidelands_juris/FeatureServer/5', 'shore_historic') + layer(f'{MG}/AGOL/tidelands_juris/FeatureServer/9', 'shore_inferred'), 2))
-for inches, lid, color in ((9, 7, '#6fb3d9'), (21, 1, '#4d8fc9'), (36, 4, '#3f6fb8')):
+for inches, lid, color in ((9, 7, '#8fd6ff'), (21, 1, '#4fb0ff'), (36, 4, '#2b7bff')):
     add(f'flood{inches}', f'Flood line with {inches} in of sea level rise', color, 'modelled', ln=lines(layer(f'{SLR}/{lid}', f'slr{inches}', offset=0.00003, page=10), 3))
-add('grid', 'Power transmission lines', '#d9a23f', '',
+add('grid', 'Power transmission lines', '#ffe066', '',
     ln=lines(layer('https://services1.arcgis.com/Hp6G80Pky0om7QvQ/arcgis/rest/services/Electric_Power_Transmission_Lines/FeatureServer/0', 'grid_lines', 'VOLTAGE,TYPE'), 3),
     pt=points(layer(f'{EEA}/New_England_Electrical_Transmission_Substations/FeatureServer/2', 'grid_subs', 'name')))
 roads = pickle.load(open(f'{G}/osm/layers.pkl', 'rb'))['road']          # (shape, class, link, bridge, tunnel, layer, name, ...), already in metres
-add('tunnels', 'Road tunnels', '#c97f5b', '', ln=[[round(float(v), 1) for v in np.asarray(g.simplify(1.5).coords).ravel()] for g, cls, link, br, tn, *_ in roads if tn and cls <= 4 and g.length >= 40 and g.intersects(AREA)])
-add('pilings', 'Lots on wood pilings', '#b58a5b', '', ln=lines(layer('https://services7.arcgis.com/d28nFfYG1m1OL0Al/arcgis/rest/services/ParcelsWithPilings_View_Layer/FeatureServer/2', 'pilings', 'GIS_ID', where="USER_FoundationFinal LIKE '%ood%'", page=2000), 0.7))
+add('tunnels', 'Road tunnels', '#ff7f6e', '', ln=[[round(float(v), 1) for v in np.asarray(g.simplify(1.5).coords).ravel()] for g, cls, link, br, tn, *_ in roads if tn and cls <= 4 and g.length >= 40 and g.intersects(AREA)])
+add('pilings', 'Lots on wood pilings', '#ffa94d', '', ln=lines(layer('https://services7.arcgis.com/d28nFfYG1m1OL0Al/arcgis/rest/services/ParcelsWithPilings_View_Layer/FeatureServer/2', 'pilings', 'GIS_ID', where="USER_FoundationFinal LIKE '%ood%'", page=2000), 0.7))
 
 H = hashlib.sha256()
 for l in LAYERS: H.update(open(f"{OUT}/o/{l['id']}.json.gz", 'rb').read())

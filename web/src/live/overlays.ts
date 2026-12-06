@@ -1,11 +1,13 @@
 import * as THREE from 'three';
+import { LineSegments2 } from 'three/addons/lines/LineSegments2.js'; import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js'; import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import { LAYERS, addLayer, type Layer } from './layers.ts';
 
 /**
  * Lines and dots a city may bake beside its tiles: things that have a place but are not buildings or feeds, such as an old
  * shoreline, a flood line, power lines. /city/o/meta.json lists them; each is /city/o/<id>.json, in metres east and north
  * of the city's centre: { lines: [[x, n, x, n, ...], ...], points: [x, n, ...] }. Each becomes a layer, off until asked for.
- * They are drawn over the city and show through it: most of them are under the ground or not there yet.
+ * They are drawn over the city and show through it: most of them are under the ground or not there yet. Lines are a few
+ * pixels wide whatever the distance, with a faint wider band behind, since a hairline is lost against streets and roofs.
  */
 interface OverlayInfo { id: string; name: string; color: string; group?: Layer['group']; note?: string }
 
@@ -37,9 +39,9 @@ export class Overlays {
       const g = new THREE.Group(), col = new THREE.Color(l.color), P: number[] = [], at = (x: number, n: number, up: number) => { P.push(x, this.height(x, -n) + up, -n); };
       // long runs are cut every 40 m so they follow the ground instead of cutting through hills
       for (const s of d.lines ?? []) for (let i = 0; i + 3 < s.length; i += 2) { const k = Math.max(1, Math.ceil(Math.hypot(s[i + 2] - s[i], s[i + 3] - s[i + 1]) / 40)); for (let j = 0; j < k; j++) for (const f of [j / k, (j + 1) / k]) at(s[i] + (s[i + 2] - s[i]) * f, s[i + 1] + (s[i + 3] - s[i + 1]) * f, 2.5); }
-      if (P.length) { const m = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(P, 3)), new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.92, depthTest: false })); m.renderOrder = 45; m.frustumCulled = false; g.add(m); }
+      if (P.length) { const geo = new LineSegmentsGeometry().setPositions(P); for (const [w, a] of [[7, 0.22], [2.6, 0.96]]) { const m = new LineSegments2(geo, new LineMaterial({ color: col, linewidth: w, transparent: true, opacity: a, depthTest: false, depthWrite: false })); m.renderOrder = 45; m.frustumCulled = false; g.add(m); } }
       const Q: number[] = []; for (let i = 0; i + 1 < (d.points?.length ?? 0); i += 2) { const x = d.points![i], n = d.points![i + 1]; Q.push(x, this.height(x, -n) + 3, -n); }
-      if (Q.length) { const m = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(Q, 3)), new THREE.PointsMaterial({ color: col, size: 5, sizeAttenuation: false, transparent: true, opacity: 0.95, depthTest: false })); m.renderOrder = 45; m.frustumCulled = false; g.add(m); }
+      if (Q.length) { const m = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(Q, 3)), new THREE.PointsMaterial({ color: col, size: 8, sizeAttenuation: false, transparent: true, opacity: 0.95, depthTest: false })); m.renderOrder = 45; m.frustumCulled = false; g.add(m); }
       return g;
     } catch { return null; }
   }

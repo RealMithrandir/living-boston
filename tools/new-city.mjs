@@ -45,7 +45,7 @@ const bounds = { south: r4(lat - dLat), west: r4(lon - dLon), north: r4(lat + dL
 if (airport && !(airport.lat > bounds.south && airport.lat < bounds.north && airport.lon > bounds.west && airport.lon < bounds.east)) note.push('the airport is outside the bounds: widen them if you want it drawn.');
 const city = {
   v: 1, id, name, title: `Living ${name}`, region: name,
-  description: `A living, real-time miniature of ${name}: what moves there, drawn where it really is.`,
+  description: `A miniature ${name} that runs on the real city's data.`,
   tz, center: { lat: r4(lat), lon: r4(lon) }, bounds,
   air: { lat: +(airport?.lat ?? lat).toFixed(2), lon: +(airport?.lon ?? lon).toFixed(2), nm: 40 },
   ...(airport ? { airport } : {}),

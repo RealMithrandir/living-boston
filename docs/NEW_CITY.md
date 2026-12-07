@@ -128,7 +128,23 @@ warning that coincides with fallen-tree reports. A city without the file runs fi
 
 - **`city.json` → `places`, `labels`, `text`**: saved views, names on the water, the search hint, credits, and who runs it.
 - **`boot.svg`**: the skyline drawn on the loading screen. Without it there is a plain horizon.
-- **`static/media/`**: `poster.jpg`, `social.jpg` (1280×640, the link preview) and `preview.mp4`, shown where the 3D scene cannot run.
+- **`static/media/`**: `poster.jpg`, `social.jpg` (1200×630, the link preview) and `preview.mp4`, shown where the 3D scene cannot run.
+  `node tools/dev/social.mjs <still.png>` makes `social.jpg` from a screenshot, with your title and description on it.
+- **Your own words.** `title` and `description` in `city.json` fill the page title, the search and link preview tags and the top of
+  About, so write them for your place. `npm test` fails if two cities here share a description or one names another.
+- **Your name and a signup**, both optional, in `city.json`:
+
+  ```json
+  "by": { "name": "Your Name", "url": "https://your.site" },
+  "home": "https://your-city.example",
+  "newsletter": { "action": "https://your.mail.service/subscribe", "label": "My newsletter: what it is about.", "tag": "living-your-city" }
+  ```
+
+  `by` shows as "by Your Name" under the title and in About. `newsletter` is a plain form in About and under the last stop of a
+  tour: one field named `email`, a hidden `tag` if you give one, posted in a new tab. With `home` set, the form shows only at
+  that address, so a copy of your folder published elsewhere does not carry your signup.
+- **The credit.** About also says "Built on Living Boston" and "Part of Living World". Please keep it. `"credit": false` in
+  `city.json` takes it away.
 - **`tests/`**: what must stay true of your city. `npm test` runs the engine's tests and yours.
 
 ## 8. Put it online
@@ -137,7 +153,8 @@ warning that coincides with fallen-tree reports. A city without the file runs fi
 server's `.env`. `tools/pack-city.sh` packs your tiles into one file and pins its checksum in `cities/<id>/tiles.env`; publish the
 file (a GitHub release works) and put its address there as `CITY_URL`, so others can fetch your tiles without baking.
 
-Then add your city to the list at [Living World](https://github.com/RealMithrandir/living-world).
+Then add your city to [Living World](https://world.pja.fyi): send a pull request or open an issue on
+[its list](https://github.com/RealMithrandir/living-world#add-a-city). You can show your own name and link there.
 
 ## 9. Layers beside the tiles (optional)
 

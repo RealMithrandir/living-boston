@@ -1,9 +1,11 @@
 # Living Boston
 
-**A live, three-dimensional miniature of Greater Boston, in the browser.** Trains, buses, ships and planes move where they really are.
+**A miniature Boston that runs on the real city's data.** Trains, buses, ships and planes move where they really are.
 The harbor rises with the tide gauge. Dusk falls when the sun sets over the city.
 
 **See it live: [boston.pja.fyi](https://boston.pja.fyi)**
+
+By [Philip Anderson](https://pja.fyi). Part of [Living World](https://world.pja.fyi), a globe of places other people have built.
 
 ![Downtown Boston, the harbor and Logan at golden hour](docs/media/skyline.jpg)
 
@@ -42,7 +44,7 @@ an independent experiment built with AI-assisted development.
   construction in amber, each with its project.
 - **Under the city.** Switch on the shoreline before the land was filled, the lots standing on wood pilings, 800 groundwater wells
   with their latest readings, road tunnels, the power grid's backbone, and where a 1% flood reaches after 9, 21 and 36 inches of sea level rise.
-- **Breadth.** About 150 sources working with no keys: transit alerts and elevators, Bluebikes, 311, permits, development, museum nights, home games,
+- **Breadth.** 182 sources in use, 153 of them live feeds that need no key: transit alerts and elevators, Bluebikes, 311, permits, development, museum nights, home games,
   buoys, river gauges, whale-listening hydrophones, satellite passes, earthquakes, webcams.
 - **Also:** 48 hours of playback, search, neighborhoods, saved and shareable views, weather and time previews, ambient mode, source health.
 
@@ -100,8 +102,9 @@ show what the City's assessor publishes, the owner of record and assessed value 
 
 ## Other cities
 
-People are building this for other places. The list is at [Living World](https://github.com/RealMithrandir/living-world): add yours
-there, or ask for one. Questions and progress go in [Discussions](https://github.com/RealMithrandir/living-boston/discussions).
+People are building this for other places. They are on a globe at [Living World](https://world.pja.fyi). Add yours to
+[the list](https://github.com/RealMithrandir/living-world#add-a-city), or ask for one. Questions and progress go in
+[Discussions](https://github.com/RealMithrandir/living-boston/discussions).
 
 A city is one folder, `cities/<id>/`, and the engine around it names no place. To start yours:
 
@@ -120,6 +123,20 @@ A fork that only adds its own folder pulls engine updates without conflicts. The
 
 Each city keeps its own data terms: carry the OpenStreetMap attribution with the tiles and read the terms of your local feeds. The
 default aircraft feed is for personal, non-commercial use.
+
+### If you fork it
+
+Two things I ask:
+
+- **Keep the credit.** About shows "Built on Living Boston" and "Part of Living World" for every city. It is one line, and it is
+  how people find the other places.
+- **Add your place to Living World.** Send a pull request or open an issue on
+  [its list](https://github.com/RealMithrandir/living-world#add-a-city), and it joins the globe at
+  [world.pja.fyi](https://world.pja.fyi). You can show your own name and link there.
+
+Write your own words too. Your city's title, description and link preview come from `cities/<id>/city.json`, with your name (`by`)
+and an email signup if you want one (`newsletter`). Boston's description and numbers are Boston's: the counts in this README are
+checked against Boston's registry and will not be right for another place.
 
 ## Using it
 

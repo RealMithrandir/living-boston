@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { join } from 'node:path';
-import { tilesDir } from '../../../server/src/core/load.ts';
+import { loadRegistry, ROOT, tilesDir } from '../../../server/src/core/load.ts';
 import { localTime } from '../../../server/src/core/adapter.ts';
 import { sunMoon, phenology } from '../../../web/src/engine/sky.ts';
 import { toX, toZ } from '../../../shared/geo.ts';
@@ -41,4 +41,20 @@ describe('intelligence', () => {
   it('notices a crowd near a big game', () => { const o = run((s) => { s.putEntity({ ...v('venues:fenway-park', {}), kind: 'venue', label: 'Fenway Park', props: { venue: 'fenway-park', capacity: 37755 } }); s.putEvent(ev('g', { kind: 'sports', title: 'Yankees at Red Sox', start: now - 36e5, end: now + 72e5, place: 'Fenway Park', lat: 42.3465, lon: -71.0971, props: { venue: 'fenway-park' } })); for (let i = 0; i < 6; i++) s.putEntity(v('v' + i, { props: { occupancy: 'FULL' } })); }); expect(o.map((x) => x.certainty).sort()).toEqual(['correlation', 'observed']); });
   it('calls out a rare heavy but ignores routine jets and privacy-hidden types', () => { const o = run((s) => { s.putEntity(v('a', { kind: 'aircraft', lat: 42.37, lon: -71.1, alt: 900, props: { type: 'A388', typeName: 'Airbus A380' } })); s.putEntity(v('b', { kind: 'aircraft', lat: 42.37, lon: -71.1, alt: 900, props: { type: 'B738', typeName: 'Boeing 737-800' } })); s.putEntity(v('c', { kind: 'aircraft', lat: 42.37, lon: -71.1, alt: 900, props: {} })); }).filter((x) => x.id.startsWith('rare:')); expect(o.length).toBe(1); expect(o[0].text).toMatch(/A380/); });
   it('does not repeat a past report as if it were happening', () => expect(run((s) => s.putEvent(ev('c', { kind: 'crime-report', basis: 'historical', severity: 0 })))).toEqual([]));
+});
+
+describe('the words about Boston', () => {
+  const reg = loadRegistry(), n = (st: string) => reg.filter((r) => r.status === st).length, readme = readFileSync(join(ROOT, 'README.md'), 'utf8');
+  // the README says how many sources are in use; the registry is where that number comes from
+  it('counts sources in the README as the registry does', () => {
+    const used = /(\d+) sources in use/.exec(readme), live = /(\d+) of them live feeds that need no key/.exec(readme), seen = /(\d+) sources were investigated/.exec(readme);
+    if (used) expect(+used[1]).toBe(n('integrated') + n('baked'));
+    if (live) expect(+live[1]).toBe(n('integrated'));
+    if (seen) expect(+seen[1]).toBe(reg.length);
+  });
+  it('describes Boston the same way in the city file, the package and the README', () => {
+    const d = JSON.parse(readFileSync(join(ROOT, 'cities/boston/city.json'), 'utf8')).description;
+    expect(JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).description).toBe(d);
+    if (/^# Living Boston/.test(readme)) expect(readme.includes(`**${d}**`)).toBe(true);
+  });
 });

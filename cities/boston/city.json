@@ -4,7 +4,7 @@
   "name": "Boston",
   "title": "Living Boston",
   "region": "Greater Boston",
-  "description": "A living, real-time miniature of Greater Boston: trains, buses, ferries and planes moving where they really are.",
+  "description": "A miniature Boston that runs on the real city's data.",
   "tz": "America/New_York",
   "center": { "lat": 42.3554, "lon": -71.0605 },
   "bounds": { "south": 42.15, "west": -71.34, "north": 42.58, "east": -70.74 },
@@ -58,6 +58,7 @@
   "text": {
     "bikeshare": "Bluebikes",
     "layers": { "bikes": "Bluebikes docks" },
+    "picture": "Downtown Boston, the harbor and Logan airport as a 3D miniature at golden hour",
     "searchHint": "Try “Fenway Park”, “Green Line D”, “JBU”, “Route 39” or “tide”.",
     "more": [
       "Click a building for what the public record says about it: its age, use, owner of record, assessed value and history. Well-known ones add Wikipedia's account and a picture.",
@@ -78,5 +79,14 @@
     ],
     "standing": "A personal, non-commercial alpha built with AI-assisted development. Not affiliated with or endorsed by the MBTA, the City of Boston or any data provider. Not for navigation, safety or travel decisions. No accounts, no tracking."
   },
-  "repo": "https://github.com/RealMithrandir/living-boston"
+  "repo": "https://github.com/RealMithrandir/living-boston",
+  "home": "https://boston.pja.fyi",
+  "by": { "name": "Philip Anderson", "url": "https://pja.fyi" },
+  "newsletter": {
+    "action": "https://buttondown.com/api/emails/embed-subscribe/pja",
+    "tag": "living-boston",
+    "label": "My newsletter: Living Boston updates, new cities and what I'm building next.",
+    "note": "Every few weeks. Unsubscribe any time.",
+    "credit": ["Powered by Buttondown", "https://buttondown.com/refer/pja"]
+  }
 }

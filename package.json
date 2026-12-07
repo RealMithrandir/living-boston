@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "A living, real-time miniature of Greater Boston.",
+  "description": "A miniature Boston that runs on the real city's data.",
   "engines": {
     "node": "^20.19.0 || >=22.12.0"
   },

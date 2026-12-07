@@ -53,6 +53,8 @@ export interface City {
     squares?: string;
   };
   text?: {
+    /** what the picture shown with a shared link (static/media/social.jpg, 1200 by 630) is of */
+    picture?: string;
     searchHint?: string;
     /** where building shapes come from, inside the core model and outside it */
     buildingCore?: string; buildingRest?: string;
@@ -68,7 +70,22 @@ export interface City {
   };
   /** where the code is, for the About panel */
   repo?: string;
+  /** who made this city's site: shown as "by <name>" under the title and in About, linked when there is a `url` */
+  by?: { name: string; url?: string };
+  /** the address this city is published at. The signup form is shown only there (and on localhost), so a copy elsewhere does not carry it. */
+  home?: string;
+  /**
+   * An email signup, shown in About and at the end of a tour. It is a plain form posted to `action` in a new tab, with one
+   * field named `email` and, when `tag` is given, a hidden field named `tag`. `label` is the field's label, `note` a line
+   * under it, and `credit` a [text, address] link to the service that sends the mail.
+   */
+  newsletter?: { action: string; label: string; tag?: string; note?: string; credit?: [string, string] };
+  /** false takes away the engine's own credit in About: "Built on Living Boston" and "Part of Living World" */
+  credit?: boolean;
 }
+
+/** The engine's own credit, which every city shows in About unless its file says `"credit": false`. */
+export const ENGINE = { title: 'Living Boston', repo: 'https://github.com/RealMithrandir/living-boston', world: ['Living World', 'https://world.pja.fyi'] as [string, string] };
 
 declare const __CITY__: City | undefined;
 // held in a name so the bundler does not take the paths below for assets to ship
@@ -108,6 +125,13 @@ export function check(c: any, id: string): City {
   if (c.center.lat < b.south || c.center.lat > b.north || c.center.lon < b.west || c.center.lon > b.east) bad('"center" must lie inside "bounds"');
   try { new Intl.DateTimeFormat('en', { timeZone: c.tz }); } catch { bad(`"tz" is not a time zone name: ${c.tz}`); }
   if (!c.view?.open || !['x', 'z', 'dist', 'az', 'tilt'].every((k) => typeof c.view.open[k] === 'number')) bad('"view.open" needs x, z, dist, az and tilt');
+  const web = (v: unknown) => { try { return typeof v === 'string' && new URL(v).protocol === 'https:'; } catch { return false; } };
+  if (c.by !== undefined && (typeof c.by?.name !== 'string' || !c.by.name || (c.by.url !== undefined && !web(c.by.url)))) bad('"by" needs a name, and its "url" must be an https address');
+  if (c.home !== undefined && !web(c.home)) bad('"home" must be an https address');
+  if (c.repo !== undefined && !web(c.repo)) bad('"repo" must be an https address');
+  const n = c.newsletter;
+  if (n !== undefined && (!web(n?.action) || typeof n.label !== 'string' || !n.label || (n.tag !== undefined && !/^[a-z0-9-]+$/.test(n.tag)) || (n.credit !== undefined && !(Array.isArray(n.credit) && typeof n.credit[0] === 'string' && web(n.credit[1]))))) bad('"newsletter" needs an https "action" and a "label"; "tag" is lowercase letters, digits and hyphens; "credit" is [text, https address]');
+  if (c.credit !== undefined && typeof c.credit !== 'boolean') bad('"credit" is true or false');
   return c as City;
 }
 

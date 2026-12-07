@@ -5,7 +5,7 @@ import { ADAPTER_DIRS, loadAdapters, loadRegistry, REGISTRY_DIRS, ROOT, tilesCit
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { CENTER } from '../shared/model.ts';
-import { check, CITY } from '../shared/city.ts';
+import { check, CITY, ENGINE } from '../shared/city.ts';
 import { sunMoon } from '../web/src/engine/sky.ts';
 import { toLat, toLon, toX, toZ } from '../shared/geo.ts';
 import { Path, aircraftModel, skyY } from '../web/src/live/fleet.ts';
@@ -49,6 +49,29 @@ describe('files', () => {
     for (const id of readdirSync(join(ROOT, 'cities'))) { const f = join(ROOT, 'cities', id, 'city.json'); if (!existsSync(f)) continue; try { check(JSON.parse(readFileSync(f, 'utf8')), id); } catch (e) { bad.push((e as Error).message); } }
     expect(bad).toEqual([]);
   });
+  const cities = () => readdirSync(join(ROOT, 'cities')).filter((id) => existsSync(join(ROOT, 'cities', id, 'city.json'))).map((id) => JSON.parse(readFileSync(join(ROOT, 'cities', id, 'city.json'), 'utf8')));
+  it('gives every city its own words: a title or description does not name another city here, and no two descriptions match', () => {
+    const all = cities(), names = (o: any, c: any) => !c.name.toLowerCase().includes(o.name.toLowerCase()) && new RegExp(`\\b${o.name.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&')}\\b`, 'i').test(`${c.title} ${c.description}`);
+    expect(all.flatMap((c) => all.filter((o) => o.id !== c.id && names(o, c)).map((o) => `cities/${c.id}/city.json: the title or description names ${o.name}`))).toEqual([]);
+    expect(all.filter((c) => all.some((o) => o.id !== c.id && o.description === c.description)).map((c) => c.id)).toEqual([]);
+  });
+  it('keeps a maker and a signup in a city folder, never in the engine', () => {
+    const words = cities().flatMap((c) => [c.by?.name, c.by?.url, c.newsletter?.action]).filter(Boolean) as string[];
+    const bad = ['server/src', 'shared', 'web/src'].flatMap((d) => tsFiles(join(ROOT, d))).concat(join(ROOT, 'web/index.html'), join(ROOT, 'web/vite.config.ts')).filter((f) => { const s = readFileSync(f, 'utf8'); return words.some((w) => s.includes(w)) || /buttondown/i.test(s); }).map((f) => f.slice(ROOT.length));
+    expect(bad).toEqual([]);
+  });
+  it('refuses a signup or a credit it cannot use', () => {
+    const base = JSON.parse(readFileSync(join(ROOT, 'cities/seattle/city.json'), 'utf8')), ok = (extra: object) => { try { check({ ...base, ...extra }, 'seattle'); return true; } catch { return false; } };
+    expect(ok({})).toBe(true);
+    expect(ok({ by: { name: 'A Maker', url: 'https://example.org' }, home: 'https://seattle.example.org', newsletter: { action: 'https://example.org/subscribe', label: 'News', tag: 'living-seattle', credit: ['Sent by Example', 'https://example.org'] }, credit: false })).toBe(true);
+    expect(ok({ by: { url: 'https://example.org' } })).toBe(false);
+    expect(ok({ by: { name: 'A Maker', url: 'javascript:alert(1)' } })).toBe(false);
+    expect(ok({ newsletter: { action: 'http://example.org/subscribe', label: 'News' } })).toBe(false);
+    expect(ok({ newsletter: { action: 'https://example.org/subscribe' } })).toBe(false);
+    expect(ok({ home: 'boston.example.org' })).toBe(false);
+    expect(ok({ credit: 'no' })).toBe(false);
+  });
+  it('credits the engine and the list of cities by https addresses', () => { for (const u of [ENGINE.repo, ENGINE.world[1]]) expect(new URL(u).protocol).toBe('https:'); });
 });
 
 describe('sky', () => {

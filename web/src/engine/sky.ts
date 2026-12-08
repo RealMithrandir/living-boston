@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { CENTER } from '../../../shared/model.ts';
+import { CITY, type City } from '../../../shared/city.ts';
 import { U } from './env.ts';
 
 const R = Math.PI / 180;
@@ -44,9 +45,14 @@ export function applySky(ms: number, w: WeatherLike, season: { leaf: number; aut
   U.uWave.value = Math.min(1, (w.windMps ?? 3) / 13); const wd = ((w.windDir ?? 230) + 180) * R; U.uWind.value.set(Math.sin(wd), -Math.cos(wd));
   return { alt: a, night: U.uNight.value, sunAlt: a, phase };
 }
-/** Phenology for a northern temperate city (tuned on Boston) by day of year (leaf-out late April, peak colour ~Oct 20, bare by late November). */
-export function phenology(ms: number) {
-  const d = new Date(ms), doy = (Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - Date.UTC(d.getUTCFullYear(), 0, 1)) / 864e5 + 1;
+/**
+ * Phenology for a northern temperate city (tuned on Boston) by day of year (leaf-out late April, peak colour ~Oct 20, bare by late November).
+ * A city's `seasons` moves it: "south" is the same calendar six months on, and "evergreen" is always in leaf.
+ */
+export function phenology(ms: number, seasons: City['seasons'] = CITY.seasons ?? 'north') {
+  if (seasons === 'evergreen') return { leaf: 1, autumn: 0, spring: 0, grass: 1 };
+  const d = new Date(ms); let doy = (Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - Date.UTC(d.getUTCFullYear(), 0, 1)) / 864e5 + 1;
+  if (seasons === 'south') doy = (doy + 182) % 365 + 1;
   const out = S(108, 140, doy), fall = 1 - S(298, 332, doy);
   return { leaf: Math.max(0.0, Math.min(out, fall)), autumn: S(262, 292, doy), spring: S(104, 118, doy) * (1 - S(125, 148, doy)), grass: Math.min(S(88, 122, doy), 1 - S(305, 345, doy) * 0.85) };
 }

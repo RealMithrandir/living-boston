@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { CENTER } from '../shared/model.ts';
 import { check, CITY, ENGINE } from '../shared/city.ts';
-import { sunMoon } from '../web/src/engine/sky.ts';
+import { phenology, sunMoon } from '../web/src/engine/sky.ts';
 import { toLat, toLon, toX, toZ } from '../shared/geo.ts';
 import { Path, aircraftModel, skyY } from '../web/src/live/fleet.ts';
 import { decodeHeight, decodeTile } from '../web/src/engine/codec.ts';
@@ -71,11 +71,33 @@ describe('files', () => {
     expect(ok({ home: 'boston.example.org' })).toBe(false);
     expect(ok({ credit: 'no' })).toBe(false);
   });
+  it('takes the three kinds of seasons and no other', () => {
+    const base = JSON.parse(readFileSync(join(ROOT, 'cities/seattle/city.json'), 'utf8')), ok = (seasons: unknown) => { try { check({ ...base, seasons }, 'seattle'); return true; } catch { return false; } };
+    for (const s of [undefined, 'north', 'south', 'evergreen']) expect(ok(s)).toBe(true);
+    for (const s of ['tropical', 'South', true, '']) expect(ok(s)).toBe(false);
+  });
   it('credits the engine and the list of cities by https addresses', () => { for (const u of [ENGINE.repo, ENGINE.world[1]]) expect(new URL(u).protocol).toBe('https:'); });
 });
 
 describe('sky', () => {
   it('knows the moon phase', () => { expect(sunMoon(Date.parse('2026-11-24T14:54:00Z')).illum).toBeGreaterThan(0.98); expect(sunMoon(Date.parse('2026-12-09T00:52:00Z')).illum).toBeLessThan(0.03); });
+  // the northern values are the ones the calendar gave before a city could choose, to the last digit
+  it('keeps the northern calendar as it was', () => {
+    const at = (m: number, d: number) => phenology(Date.UTC(2026, m, d), 'north');
+    expect(at(0, 15)).toEqual({ leaf: 0, autumn: 0, spring: 0, grass: 0 });
+    expect(at(3, 25)).toEqual({ leaf: 0.12261962890625, autumn: 0, spring: 0.8819241982507289, grass: 0.8902910645226949 });
+    expect(at(4, 10)).toEqual({ leaf: 0.76806640625, autumn: 0, spring: 0.8787704446453521, grass: 1 });
+    expect(at(6, 1)).toEqual({ leaf: 1, autumn: 0, spring: 0, grass: 1 });
+    expect(at(9, 20)).toEqual({ leaf: 1, autumn: 1, spring: 0, grass: 1 });
+    expect(at(10, 15)).toEqual({ leaf: 0.3267860777529005, autumn: 1, spring: 0, grass: 0.7605125 });
+    expect(at(11, 8)).toEqual({ leaf: 0, autumn: 1, spring: 0, grass: 0.16362656249999996 });
+  });
+  it('keeps an evergreen city green all year', () => { for (const m of [0, 3, 6, 9, 11]) expect(phenology(Date.UTC(2026, m, 8), 'evergreen')).toEqual({ leaf: 1, autumn: 0, spring: 0, grass: 1 }); });
+  it('gives a southern city the northern calendar six months on', () => {
+    expect(phenology(Date.UTC(2026, 0, 1), 'south')).toEqual(phenology(Date.UTC(2026, 6, 3), 'north'));
+    expect(phenology(Date.UTC(2026, 3, 20), 'south')).toEqual(phenology(Date.UTC(2026, 9, 20), 'north'));
+    expect(phenology(Date.UTC(2026, 0, 15), 'south').leaf).toBe(1); expect(phenology(Date.UTC(2026, 6, 15), 'south').leaf).toBe(0);
+  });
 });
 
 describe('geometry', () => {

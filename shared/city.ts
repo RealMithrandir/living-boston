@@ -43,6 +43,12 @@ export interface City {
    * Each needs a source record of that name in the city's registry.
    */
   transit?: { id: string; name: string; vehicles: string; gtfs?: string }[];
+  /**
+   * How leaves and grass follow the year. "north" is a northern temperate city, tuned on Boston, and is what a city gets
+   * when this is left out. "south" is the same calendar six months on. "evergreen" has no seasons: trees stay in leaf and
+   * grass stays green.
+   */
+  seasons?: 'north' | 'south' | 'evergreen';
   view: { open: Pose; openPhone?: Pose };
   /** saved views offered under Places */
   places?: [string, Partial<Pose>][];
@@ -132,6 +138,7 @@ export function check(c: any, id: string): City {
   const n = c.newsletter;
   if (n !== undefined && (!web(n?.action) || typeof n.label !== 'string' || !n.label || (n.tag !== undefined && !/^[a-z0-9-]+$/.test(n.tag)) || (n.credit !== undefined && !(Array.isArray(n.credit) && typeof n.credit[0] === 'string' && web(n.credit[1]))))) bad('"newsletter" needs an https "action" and a "label"; "tag" is lowercase letters, digits and hyphens; "credit" is [text, https address]');
   if (c.credit !== undefined && typeof c.credit !== 'boolean') bad('"credit" is true or false');
+  if (c.seasons !== undefined && !['north', 'south', 'evergreen'].includes(c.seasons)) bad('"seasons" is "north", "south" or "evergreen"');
   return c as City;
 }
 

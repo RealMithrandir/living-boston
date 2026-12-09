@@ -30,6 +30,9 @@ Then check what it guessed:
   lists them by region; take the smallest one that contains your bounds.
 - **`airport.geoidM`.** The geoid height at the airport, in metres. Left at 0, aircraft are drawn a few tens of metres too high or low.
 - **`sea`.** `[south, west, north, east]` of the water you want ships on. Left out, the bounds are used.
+- **`seasons`.** How leaves and grass follow the year. Left out, trees leaf in spring, turn in October and stand bare in winter, on
+  a calendar tuned on Boston. `"south"` is the same calendar six months on, for a temperate city south of the equator.
+  `"evergreen"` keeps trees in leaf and grass green all year, for a place without a leafless winter.
 
 Every field is described in [`shared/city.ts`](../shared/city.ts), and the server says plainly what is wrong with the file when it starts.
 
@@ -247,7 +250,9 @@ removes the files that moved.
 
 - **Features of your own.** A city can add feeds, rules, words and pictures, but not its own server routes or panels.
 - **Country-wide feeds.** Weather alerts, tide predictions and river gauges are still inside Boston's folder, written for the United States.
-- **Northern temperate seasons.** Leaves and snow follow a calendar tuned on Boston. A southern city will have its seasons reversed.
+- **Seasons of other kinds.** `seasons` in `city.json` gives Boston's calendar, the same six months on, or none. A place with a wet
+  and a dry season, or leaves that turn at other dates, has no calendar of its own yet, and the time panel offers the Snow and
+  Autumn previews everywhere.
 - **English, and Boston's habits.** The interface is in English, temperatures in Fahrenheit, cars on the right.
 - **Replayed transit.** Playback draws past vehicles on their lines using Boston's route names.
 - **Some of Boston's vocabulary.** The model still has Silver Line and Amtrak as kinds of vehicle, and cards know the Green Line's branches.

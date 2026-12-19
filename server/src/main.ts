@@ -18,6 +18,7 @@ import { Runner } from './core/runtime.ts';
 import { Store } from './core/store.ts';
 import { userAgent } from './core/http.ts';
 import { Intelligence } from './intel/engine.ts';
+import { makerUrl, usable, type PastSource } from '../../shared/pastgrid.ts';
 
 loadEnv(); installLog(); startWatchdog();
 const gz = promisify(gzip);
@@ -182,15 +183,16 @@ const body = (res: ServerResponse, b: Buffer, cache: string) => { res.writeHead(
  * Maps of earlier years stay where their makers serve them. The list a city bakes (past/maps.json) says which exist; this
  * relays one tile of one of them, and lets it be kept for a month so the makers are asked once and the CDN serves the rest.
  */
-let pastMaps: Map<string, { url: string; z: [number, number] }> | undefined;
+let pastMaps: Map<string, PastSource> | undefined;
 async function past(res: ServerResponse, rel: string) {
-  if (!pastMaps) { pastMaps = new Map(); try { for (const m of JSON.parse(readFileSync(join(tilesDir(), 'past/maps.json'), 'utf8')).maps) if (/^https:\/\//.test(m.url)) pastMaps.set(m.id, { url: m.url, z: m.z }); } catch { /* this city has none */ } }
+  if (!pastMaps) { pastMaps = new Map(); try { for (const m of JSON.parse(readFileSync(join(tilesDir(), 'past/maps.json'), 'utf8')).maps) if (usable(m, true)) pastMaps.set(m.id, { id: m.id, url: m.url, z: m.z, b: m.b, grid: m.grid }); else console.warn(`past/maps.json: ${m?.id ?? '?'} left out (bounds, zoom levels, grid or address)`); } catch { /* this city has none */ } }
   // the address may end in .png or .jpg: a CDN decides what to keep by that ending, and keeps nothing without one
-  const m = /^city\/past\/([a-z0-9-]{3,40})\/(\d{1,2})\/(\d{1,7})\/(\d{1,7})(?:\.(?:png|jpg))?$/.exec(rel), map = m && pastMaps.get(m[1]);
-  if (!m || !map || +m[2] < map.z[0] || +m[2] > map.z[1] || +m[3] >= 2 ** +m[2] || +m[4] >= 2 ** +m[2]) { res.writeHead(404, { 'cache-control': 'public, max-age=3600' }).end(); return; }
+  // <id>/<z>/<x>/<y>, or <id>/u<size>/<column>/<row> for a map drawn in a UTM grid (shared/pastgrid.ts)
+  const m = /^city\/past\/([a-z0-9-]{3,40})\/(u?\d{1,4}\/\d{1,7}\/\d{1,7})(?:\.(?:png|jpg))?$/.exec(rel), map = m && pastMaps.get(m[1]), url = m && map ? makerUrl(map, m[2]) : null;
+  if (!url) { res.writeHead(404, { 'cache-control': 'public, max-age=3600' }).end(); return; }
   try {
     const out = await relay.run(async () => {
-      const r = await fetch(map.url.replace('{z}', m[2]).replace('{x}', m[3]).replace('{y}', m[4]), { signal: AbortSignal.timeout(15000), headers: { 'user-agent': userAgent() }, redirect: 'error' });
+      const r = await fetch(url, { signal: AbortSignal.timeout(15000), headers: { 'user-agent': userAgent() }, redirect: 'error' });
       if (!r.ok) return null; const b = Buffer.from(await r.arrayBuffer());
       // some tile services label every answer as plain bytes, so the picture is known by how it starts
       const type = b[0] === 0x89 && b[1] === 0x50 ? 'image/png' : b[0] === 0xff && b[1] === 0xd8 ? 'image/jpeg' : ''; return type && b.length <= 3e6 ? { type, b } : null;

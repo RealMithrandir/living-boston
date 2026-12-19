@@ -1,13 +1,20 @@
 import * as THREE from 'three';
 import { toLat, toLon, toX, toZ } from '../../../shared/geo.ts';
+import { fromUtm, GRID_SIZES, gridBounds, gridZone, toUtm, usable } from '../../../shared/pastgrid.ts';
 
 /**
  * Maps and air photographs of earlier years, laid on the ground under today's buildings. A city lists them in
  * /city/past/maps.json (where each covers, which zoom levels it has, who to credit); the tiles themselves stay with their
  * makers and reach the page through the server, /city/past/<id>/<z>/<x>/<y>.png (or .jpg). Only the tiles in view are held.
+ * A maker can be a tile service, or a WMS asked for tiles by their box, Web Mercator or a UTM grid: see shared/pastgrid.ts.
+ * The tiles of a map in a UTM grid are squares of that grid, /city/past/<id>/u<metres>/<column>/<row>.jpg; its zoom levels are
+ * not used. Every tile's address ends .jpg for an air photograph and .png for a map, whatever the maker sends: the server
+ * says what the picture really is.
  */
-export interface PastMap { id: string; year: number; name: string; credit: string; /** west, south, east, north */ b: [number, number, number, number]; /** least and greatest zoom */ z: [number, number]; photo: boolean }
+export interface PastMap { id: string; year: number; name: string; credit: string; /** west, south, east, north */ b: [number, number, number, number]; /** least and greatest zoom */ z: [number, number]; photo: boolean;
+  /** the maker's own address; only the server reads it */ url?: string; /** "EPSG:326NN" or "EPSG:258NN" for a WMS that draws only in that UTM grid */ grid?: string }
 const MAX = 40, SEG = 6;
+const gridKey = (id: string, S: number, e: number, n: number) => `${id}/u${S}/${Math.floor(e / S)}/${Math.floor(n / S)}`;
 
 export class PastMaps {
   maps: PastMap[] = []; current: PastMap | null = null;
@@ -15,7 +22,7 @@ export class PastMaps {
   private bitmaps = typeof createImageBitmap === 'function' ? new THREE.ImageBitmapLoader().setOptions({ imageOrientation: 'flipY' }) : null; private loader = new THREE.TextureLoader();
   constructor(scene: THREE.Scene, private height: (x: number, z: number) => number, private view: () => { x: number; z: number; mpp: number }) { this.group.renderOrder = 1; scene.add(this.group); }
 
-  async load() { try { const r = await fetch('/city/past/maps.json', { priority: 'low' }); if (r.ok) this.maps = ((await r.json()) as { maps: PastMap[] }).maps; } catch { /* a city without them */ } return this.maps.length > 0; }
+  async load() { try { const r = await fetch('/city/past/maps.json', { priority: 'low' }); if (r.ok) this.maps = ((await r.json()) as { maps: PastMap[] }).maps.filter((m) => usable(m)); } catch { /* a city without them */ } return this.maps.length > 0; }
   /** The maps that cover a place, oldest first. */
   at(x: number, z: number) { const lon = toLon(x), lat = toLat(z); return this.maps.filter((m) => lon >= m.b[0] && lon <= m.b[2] && lat >= m.b[1] && lat <= m.b[3]); }
   show(id: string | null) { this.current = this.maps.find((m) => m.id === id) ?? null; this.update(); }
@@ -27,7 +34,8 @@ export class PastMaps {
   async best(x: number, z: number, year: number): Promise<PastMap | null> {
     const lon = toLon(x), lat = toLat(z);
     for (const m of this.at(x, z).filter((q) => q.year <= year).reverse().slice(0, 6)) {
-      const zz = Math.min(m.z[1], Math.max(m.z[0], 16)), n = 2 ** zz, k = `${m.id}/${zz}/${Math.floor(((lon + 180) / 360) * n)}/${Math.floor(((1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI) / 2) * n)}`;
+      const zone = gridZone(m.grid), zz = Math.min(m.z[1], Math.max(m.z[0], 16)), n = 2 ** zz;
+      const k = zone ? gridKey(m.id, 256, ...toUtm(zone, lon, lat)) : `${m.id}/${zz}/${Math.floor(((lon + 180) / 360) * n)}/${Math.floor(((1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI) / 2) * n)}`;
       let c = this.sheets.get(k); if (!c) this.sheets.set(k, (c = fetch(`/city/past/${k}.${m.photo ? 'jpg' : 'png'}`).then((r) => r.ok, () => false)));
       if (await c) return m;
     }
@@ -37,7 +45,18 @@ export class PastMaps {
   /** Keep the tiles under the view, at the detail the view can use. Called a few times a second. */
   update() {
     const m = this.current, want = new Set<string>();
-    if (m) {
+    const zone = gridZone(m?.grid);
+    if (m && zone) {
+      const v = this.view(), [e, nn] = toUtm(zone, toLon(v.x), toLat(v.z)), R = Math.min(Math.max(v.mpp * 1100, 250), 9000), [bw, bs, be, bn] = gridBounds(m, zone);
+      // the finest squares whose pixels are no smaller than the view's, then coarser until few enough cover it
+      let k = GRID_SIZES.findIndex((S) => S / 256 >= v.mpp * 0.8); if (k < 0) k = GRID_SIZES.length - 1;
+      for (; k < GRID_SIZES.length; k++) {
+        const S = GRID_SIZES[k], i0 = Math.floor(Math.max(e - R, bw) / S), i1 = Math.floor(Math.min(e + R, be) / S), j0 = Math.floor(Math.max(nn - R, bs) / S), j1 = Math.floor(Math.min(nn + R, bn) / S);
+        if (i1 < i0 || j1 < j0) break; if ((i1 - i0 + 1) * (j1 - j0 + 1) > MAX && k < GRID_SIZES.length - 1) continue;
+        for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) want.add(`${m.id}/u${S}/${i}/${j}`);
+        break;
+      }
+    } else if (m) {
       const v = this.view(), lat = toLat(v.z), lon = toLon(v.x), R = Math.min(Math.max(v.mpp * 1100, 250), 9000);
       let z = Math.min(m.z[1], Math.max(m.z[0], Math.floor(Math.log2((156543.03 * Math.cos((lat * Math.PI) / 180)) / Math.max(v.mpp, 0.05))))), range = [0, 0, 0, 0];
       const dLat = R / 111132, dLon = R / (111320 * Math.cos((lat * Math.PI) / 180));
@@ -53,8 +72,10 @@ export class PastMaps {
   }
 
   private add(key: string) {
-    const [, zs, xs, ys] = key.split('/'), z = +zs, x = +xs, y = +ys, n = 2 ** z, P: number[] = [], U: number[] = [], I: number[] = [];
+    const [, zs, xs, ys] = key.split('/'), z = +zs, x = +xs, y = +ys, n = 2 ** z, P: number[] = [], U: number[] = [], I: number[] = [], zone = zs.startsWith('u') ? gridZone(this.current?.grid) : null, S = +zs.slice(1);
     for (let j = 0; j <= SEG; j++) for (let i = 0; i <= SEG; i++) {
+      // a grid square: row j runs down from its north edge, as the picture does
+      if (zone) { const [lon, lat] = fromUtm(zone, (x + i / SEG) * S, (y + 1 - j / SEG) * S), wx = toX(lon), wz = toZ(lat); P.push(wx, this.height(wx, wz) + 0.6, wz); U.push(i / SEG, 1 - j / SEG); continue; }
       const lon = ((x + i / SEG) / n) * 360 - 180, lat = (Math.atan(Math.sinh(Math.PI * (1 - (2 * (y + j / SEG)) / n))) * 180) / Math.PI, wx = toX(lon), wz = toZ(lat);
       P.push(wx, this.height(wx, wz) + 0.6, wz); U.push(i / SEG, 1 - j / SEG);
     }

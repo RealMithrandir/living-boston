@@ -178,6 +178,8 @@ export class City {
     if (this.yearMeta === undefined) { try { const r = await fetch('/city/years/meta.json', { priority: 'low' }); this.yearMeta = r.ok ? await r.json() : null; } catch { this.yearMeta = null; } for (const [k, l] of Object.entries(this.yearMeta?.tiles ?? {})) for (const key of l) this.yearHas.add(k + key); }
     return this.yearMeta ? { from: this.yearMeta.from, to: this.yearMeta.to } : null;
   }
+  /** Hide every building (true), or end that (false) and show the city as the year test last left it, else today's. */
+  hideAll(on: boolean) { if (on) U.uYear.value = -1; else if (U.uYear.value < 0) U.uYear.value = 9999; }
   /** Show only what stood in a year; null for the city as it is. Buildings of unknown age always show. */
   async showYear(y: number | null) {
     if (y != null && !(await this.yearSpan())) return; U.uYear.value = y ?? 9999; if (y == null || this.yearOn) return;

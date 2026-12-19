@@ -184,6 +184,15 @@ six in the last steps of its bake; copy and adapt its scripts.
 | Tours | `tours/tours.json` | Lists them in the places panel; flies stop to stop with text, picture and narration | `cities/boston/bake/tours.py` (needs a free key) |
 | Years | `years/meta.json`, `years/<kind>/<tx>_<ty>.bin.gz` | A slider in the time panel shows the city as it stood in a year | `cities/boston/bake/years.ts` (needs the records) |
 
+A map of the past needs no copy of its tiles, only its maker's address. That can be a tile service
+(`https://…/{z}/{x}/{y}.png`), a WMS that draws Web Mercator (`…&CRS=EPSG:3857&BBOX={bbox-epsg-3857}&WIDTH=256&HEIGHT=256…`),
+or a WMS that draws only in a UTM grid, as many national and city archives do: give it `"grid": "EPSG:258NN"` (or `326NN`)
+and `…&CRS=EPSG:258NN&BBOX={bbox}&WIDTH=256&HEIGHT=256…`; its detail is chosen from the view (0.5 to 32 m a pixel) and
+its `z` is not used. A WMS gives an air photograph as `image/jpeg`; one that covers only parts of the city can use
+`image/png&TRANSPARENT=true`, so today's ground shows where it has no picture. A map with bounds, zoom levels, a grid or
+an address the engine cannot read is left out, and the server says so. While a map of the past is shown and no year
+is chosen, a switch in the time panel lets today's buildings step aside.
+
 The formats are described at the top of `web/src/live/records.ts`, `overlays.ts`, `pastmaps.ts`, `future.ts` and `tours.ts`. Each layer has its own
 version, so it can be rebuilt and deployed without touching the tiles; `deploy/push.sh` sends what changed. The letters
 `b f g l m t` are taken by the tiles themselves.

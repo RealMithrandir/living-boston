@@ -25,6 +25,9 @@ from geo import *
 GEO, OUT = sys.argv[1], sys.argv[2]
 # what only someone local knows, all optional: {"fresh": [names of dammed or fresh water], "dense": [area names], "landmarks": [[regex, style, tint]]}
 BAKE = json.load(open(os.path.join(CITY_DIR, 'bake.json'), encoding='utf8')) if os.path.exists(os.path.join(CITY_DIR, 'bake.json')) else {}
+SYNTHETIC_LIGHTS = BAKE.get('syntheticLights', True)
+if not isinstance(SYNTHETIC_LIGHTS, bool):
+    raise SystemExit('bake.json "syntheticLights" must be true or false')
 ONLY = sys.argv[3] if len(sys.argv) > 3 else ''
 Q = 16.0
 for d in 'gfbmlt': os.makedirs(f'{OUT}/{d}', exist_ok=True)
@@ -471,8 +474,8 @@ for x, y, lt, ht in L.get('tree', []):
 LIGHTS = collections.defaultdict(list)
 for x, y in L.get('lamp', []):
     LIGHTS[(int(x // TILE), int(y // TILE))].append((x, y))
-# Supplement lamps along lit or town-centre streets so built-up areas glow at night
-for g, cl, mat, w, br, lyr, one, nl, name, link, lit in ROADS:
+# Cities with mapped lamps can skip the extra lights along lit or town-centre streets.
+for g, cl, mat, w, br, lyr, one, nl, name, link, lit in (ROADS if SYNTHETIC_LIGHTS else ()):
     if cl > 5 or link or g.length < 15: continue
     is_lit = (lit == 'yes')
     if not is_lit:

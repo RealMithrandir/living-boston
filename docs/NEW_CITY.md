@@ -68,6 +68,7 @@ Three optional files make the bake better. Add them when you want to, and bake a
 |---|---|
 | `bake.json` → `"gtfs": [addresses]` | Transit lines drawn on the map, from each agency's static GTFS zip. Vehicles then follow them. |
 | `bake.json` → `"landmarks": [[regex, style, tint]]` | Materials for named buildings. Styles: wood, brick, brownstone, stone, concrete, glass, industrial, civic, structure, modern. |
+| `bake.json` → `"syntheticLights": false` | Keep mapped lamp positions and skip the extra lamps the worldwide bake normally places along lit roads and town-centre streets. Bake again after changing this setting. Road shading and dusk timing stay the same. |
 | `areas.geojson` | Named neighborhoods as polygons with a `name`. They label the map and mark where streets are lit and built up. `bake.json` → `"dense"` can limit that to some of them. Without the file, the 2.5 km about the centre is one area named after the city. |
 
 A place with an official 3D model or LiDAR can have its own recipe instead, as `cities/<id>/bake.sh`; Boston's is the example.

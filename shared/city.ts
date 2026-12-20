@@ -52,7 +52,11 @@ export interface City {
   /** how numbers and times are written: "us" (the default) is °F, mph, feet and a 12-hour clock with the month first;
    * "metric" is °C, km/h, metres and a 24-hour clock with the day first. The words stay English either way. */
   units?: 'us' | 'metric';
-  view: { open: Pose; openPhone?: Pose };
+  /**
+   * The first view. `from` is where the camera starts while the city loads (straight down from high above, say), and `flySeconds` how
+   * long it takes to reach `open` from there. Left out, it starts a little farther out and to one side, and flies for 7 seconds.
+   */
+  view: { open: Pose; openPhone?: Pose; from?: Partial<Pose>; flySeconds?: number };
   /** saved views offered under Places */
   places?: [string, Partial<Pose>][];
   labels?: {
@@ -134,6 +138,8 @@ export function check(c: any, id: string): City {
   if (c.center.lat < b.south || c.center.lat > b.north || c.center.lon < b.west || c.center.lon > b.east) bad('"center" must lie inside "bounds"');
   try { new Intl.DateTimeFormat('en', { timeZone: c.tz }); } catch { bad(`"tz" is not a time zone name: ${c.tz}`); }
   if (!c.view?.open || !['x', 'z', 'dist', 'az', 'tilt'].every((k) => typeof c.view.open[k] === 'number')) bad('"view.open" needs x, z, dist, az and tilt');
+  if (c.view.from !== undefined && (typeof c.view.from !== 'object' || Object.entries(c.view.from).some(([k, v]) => !['x', 'z', 'dist', 'az', 'tilt'].includes(k) || typeof v !== 'number'))) bad('"view.from" takes numbers for x, z, dist, az and tilt');
+  if (c.view.flySeconds !== undefined && !(c.view.flySeconds >= 0.5 && c.view.flySeconds <= 30)) bad('"view.flySeconds" is between 0.5 and 30');
   const web = (v: unknown) => { try { return typeof v === 'string' && new URL(v).protocol === 'https:'; } catch { return false; } };
   if (c.units !== undefined && c.units !== 'us' && c.units !== 'metric') bad('"units" is "us" or "metric"');
   if (c.by !== undefined && (typeof c.by?.name !== 'string' || !c.by.name || (c.by.url !== undefined && !web(c.by.url)))) bad('"by" needs a name, and its "url" must be an https address');

@@ -53,12 +53,13 @@ export class Engine {
   get mpp() { return (this.rig.pose.dist * 2 * Math.tan((this.rig.cam.fov * Math.PI) / 360)) / this.cssH; }
   /** The canvas size in CSS pixels, kept by resize(): reading clientWidth/Height in the frame loop forces a layout after every DOM write. */
   cssW = Math.max(1, innerWidth); cssH = Math.max(1, innerHeight);
-  sDirty = true; private sKey = ''; private sAge = 0; private rTick = 0; /** shadow texels are coarse enough for low-detail tree crowns */ private sLow = false;
+  sDirty = true; private sKey = ''; private sAge = 0; private rTick = 0; private sFrame = 0; private sDrawn = -9; /** shadow texels are coarse enough for low-detail tree crowns */ private sLow = false;
   private shadow() {
     const on = (U.uSunCol.value.x + U.uSunCol.value.y) * 0.5 > 0.06; U.uShadowOn.value = on ? 1 : 0; if (!on) return;
     // The map is fixed in the world, so it is redrawn only when the view, the sun or the loaded city changes, and now and then for moving vehicles.
     const p = this.rig.pose, L = U.uSunDir.value, key = `${Math.round(p.x / (p.dist * 0.02))},${Math.round(p.z / (p.dist * 0.02))},${Math.round(Math.log(p.dist) * 30)},${Math.round(p.az / 3)},${Math.round(p.tilt / 3)},${L.x.toFixed(3)},${L.y.toFixed(3)},${this.city.casters.length},${this.city.built}`;
-    if (key === this.sKey && !this.sDirty && ++this.sAge < 24) return; this.sKey = key; this.sDirty = false; this.sAge = 0;
+    // While the view moves the map follows at most every other frame: it covers well beyond the screen, so a frame's lag never shows.
+    const fc = ++this.sFrame; if (key === this.sKey && !this.sDirty && ++this.sAge < 24) return; if (!this.sDirty && fc - this.sDrawn < 2) return; this.sKey = key; this.sDirty = false; this.sAge = 0; this.sDrawn = fc;
     const R = Math.min(Math.max(420, p.dist * 0.44), 14000) * Math.max(1, this.rig.cam.aspect * 0.62), c = this.sCam, f = this.rig.focus;
     // bias coverage away from the camera, where a tilted view sees more ground
     const a = (p.az * Math.PI) / 180, k = Math.cos((p.tilt * Math.PI) / 180) * R * 0.3, cx = f.x + Math.sin(a) * k, cz = f.z - Math.cos(a) * k; c.left = c.bottom = -R; c.right = c.top = R; c.near = 10; c.far = R * 6 + 4000; c.position.set(cx + L.x * (R * 3 + 1000), L.y * (R * 3 + 1000), cz + L.z * (R * 3 + 1000)); c.up.set(0, 1, 0); c.lookAt(cx, 0, cz); c.updateMatrixWorld(true); c.updateProjectionMatrix();

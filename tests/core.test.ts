@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { createServer } from 'node:http';
 import { localTime, csv, defineAdapter, distM, ical, plain, redact, ts, xmlAll } from '../server/src/core/adapter.ts';
 import { GridIndex } from '../server/src/core/spatial.ts';
+import { serviceAlerts, tripUpdates } from '../server/src/adapters/transit/_gtfs.ts';
 import { Store } from '../server/src/core/store.ts';
 import { Runner } from '../server/src/core/runtime.ts';
 import { Db } from '../server/src/core/db.ts';
@@ -18,7 +19,25 @@ describe('helpers', () => {
   it('reads CSV with quotes, commas and newlines', () => expect(csv('a,b\r\n"x, ""y""","1\n2"\n')).toEqual([{ a: 'x, "y"', b: '1\n2' }]));
   it('reads folded iCal', () => { const [e] = ical('BEGIN:VEVENT\r\nSUMMARY:Long\r\n  name\\, yes\r\nDTSTART:20261201T000000Z\r\nEND:VEVENT'); expect(e.summary).toBe('Long name, yes'); expect(e.start).toBe(Date.UTC(2026, 11, 1)); });
   it('strips markup', () => { expect(plain('<b>Hi</b><script>x()</script> &amp; bye')).toBe('Hi & bye'); expect(xmlAll('<a x="1">q</a><a/>', 'a').length).toBe(2); });
+  it('composes accented letters', () => expect(plain('LA CORU&Ntilde;A &aacute;rea &amp; ca&ccedil;a')).toBe('LA CORUÑA área & caça'));
   it('redacts personal details but not ordinary words', () => { expect(redact('call 617-555-1234 or a@b.co')).toBe('call [phone] or [email]'); expect(redact('REGATTA on the plate glass')).toBe('REGATTA on the plate glass'); expect(redact('license plate: 4ABC12')).toContain('[plate]'); });
+});
+
+// just enough protobuf writing to build GTFS-realtime feeds: varints (int32 negatives as ten bytes) and nested messages
+const varint = (n: number) => { const o: number[] = []; let v = BigInt.asUintN(64, BigInt(n)); do { o.push(Number(v & 127n) | (v > 127n ? 128 : 0)); v >>= 7n; } while (v); return o; };
+const f = (no: number, v: number | string | number[]) => typeof v === 'number' ? [...varint(no * 8), ...varint(v)] : ((b) => [...varint(no * 8 + 2), ...varint(b.length), ...b])(typeof v === 'string' ? [...Buffer.from(v)] : v);
+const feed = (...ents: number[][]) => Buffer.from([...f(1, [...f(1, '2.0'), ...f(3, 1)]), ...ents.flatMap((e) => f(2, e))]);
+const tr = (t: string) => f(1, f(1, t));
+
+describe('gtfs-realtime', () => {
+  it('reads trip delays, early ones too', () => {
+    const tu = (trip: string, veh: string, delay: number) => [...f(1, trip), ...f(3, [...f(1, f(1, trip)), ...f(2, [...f(4, '7'), ...f(2, f(1, delay))]), ...f(3, f(1, veh))])];
+    expect(tripUpdates(feed(tu('a', 'v1', 190), tu('b', 'v2', -95)))).toEqual([{ trip: 'a', route: undefined, vehicle: 'v1', delay: 190 }, { trip: 'b', route: undefined, vehicle: 'v2', delay: -95 }]);
+  });
+  it('reads service alerts', () => {
+    const al = [...f(1, 'x1'), ...f(5, [...f(1, [...f(1, 1790000000), ...f(2, 1790000060)]), ...f(5, f(5, 'S9')), ...f(5, f(2, 'R4')), ...f(6, 10), ...f(7, 4), ...f(10, tr('Desvío')), ...f(11, tr('Por obras'))])];
+    expect(serviceAlerts(feed(al))).toEqual([{ id: 'x1', periods: [{ start: 1790000000e3, end: 1790000060e3 }], routes: ['R4'], stops: ['S9'], cause: 10, effect: 4, url: undefined, header: 'Desvío', description: 'Por obras' }]);
+  });
 });
 
 describe('spatial index', () => {

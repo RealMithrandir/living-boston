@@ -10,6 +10,8 @@ _p = math.radians(LAT0)
 M_LAT = 111132.954 - 559.822 * math.cos(2 * _p) + 1.175 * math.cos(4 * _p)
 M_LON = 111412.84 * math.cos(_p) - 93.5 * math.cos(3 * _p) + 0.118 * math.cos(5 * _p)
 S, W, N, E = (CITY['bounds'][k] for k in ('south', 'west', 'north', 'east'))
+# height above sea level of the scene's zero: heights are stored in 1/16 m int16, so only about 2,047 m above it fit
+DATUM = float(CITY.get('datum') or 0)
 TILE = 1000
 def fwd(lon, lat): return (np.asarray(lon) - LON0) * M_LON, (np.asarray(lat) - LAT0) * M_LAT
 def inv(x, n): return np.asarray(x) / M_LON + LON0, np.asarray(n) / M_LAT + LAT0

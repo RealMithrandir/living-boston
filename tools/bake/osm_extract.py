@@ -6,7 +6,7 @@ from geo import *
 pbf, out = sys.argv[1], sys.argv[2]
 fab = osmium.geom.WKBFactory()
 PAD = 0.015
-L = {k: [] for k in ('road', 'rail', 'area', 'water', 'waterway', 'pier', 'tree', 'lamp', 'place', 'poi', 'runway', 'barrier', 'named_building', 'osm_building', 'part')}
+L = {k: [] for k in ('road', 'rail', 'area', 'water', 'waterway', 'pier', 'tree', 'lamp', 'place', 'poi', 'runway', 'barrier', 'named_building', 'osm_building', 'part', 'building_construction', 'aerialway', 'pylon', 'aerial_station')}
 ROAD = {'motorway':0,'motorway_link':0,'trunk':1,'trunk_link':1,'primary':2,'primary_link':2,'secondary':3,'secondary_link':3,'tertiary':4,'tertiary_link':4,
         'residential':5,'unclassified':5,'living_street':5,'service':6,'pedestrian':7,'footway':8,'cycleway':8,'path':8,'steps':8,'busway':4,'track':9}
 AREA = {('leisure','park'):'park',('leisure','garden'):'park',('leisure','golf_course'):'golf',('leisure','pitch'):'pitch',('leisure','track'):'track',('leisure','playground'):'playground',
@@ -17,6 +17,7 @@ AREA = {('leisure','park'):'park',('leisure','garden'):'park',('leisure','golf_c
  ('natural','wood'):'wood',('natural','scrub'):'scrub',('natural','grassland'):'grass',('natural','heath'):'scrub',('natural','moor'):'scrub',('natural','fell'):'scrub',('natural','wetland'):'wetland',('natural','mud'):'wetland',('natural','beach'):'beach',('natural','sand'):'beach',('natural','bare_rock'):'rock',('natural','scree'):'rock',('natural','shingle'):'beach',
  ('amenity','parking'):'parking',('amenity','university'):'campus',('amenity','college'):'campus',('amenity','school'):'campus',('amenity','hospital'):'campus',('amenity','grave_yard'):'cemetery',
  ('aeroway','aerodrome'):'aerodrome',('aeroway','apron'):'apron',('place','square'):'plaza',('highway','pedestrian'):'plaza',('highway','footway'):'plaza',('area:highway','*'):None}
+AERIAL = {'gondola', 'cable_car', 'mixed_lift', 'chair_lift'}
 POI = {'tourism':{'museum','attraction','gallery','viewpoint','hotel','artwork','zoo','aquarium','theme_park'},'amenity':{'theatre','library','university','college','hospital','place_of_worship','townhall','courthouse','concert_hall','arts_centre','cinema','marketplace','ferry_terminal','bus_station','school','fire_station','police','fountain','music_venue','stadium'},
  'leisure':{'stadium','park','marina','nature_reserve','garden','golf_course','sports_centre'},'historic':{'monument','memorial','castle','fort','ship','building','battlefield','abbey','ruins','tower'},'railway':{'station'},'man_made':{'lighthouse','bridge','tower','obelisk','windmill'},'aeroway':{'terminal','aerodrome'},'office':{'government'},'natural':{'peak','bay','cape','beach'}}
 def inb(lon, lat): return W - PAD < lon < E + PAD and S - PAD < lat < N + PAD
@@ -36,12 +37,16 @@ for o in fp:
         if 'name' in t:
             for k, vs in POI.items():
                 if t.get(k) in vs: L['poi'].append((x, y, k, t[k], t['name'], t.get('wikidata', ''), 0.0, 'n%d' % o.id)); break
+        aw = t.get('aerialway')
+        if aw == 'pylon': L['pylon'].append((x, y, t.get('height', '')))
+        elif aw == 'station': L['aerial_station'].append((x, y, t.get('name', '')))
         if t.get('man_made') == 'lighthouse' and 'name' not in t: L['poi'].append((x, y, 'man_made', 'lighthouse', 'Lighthouse', '', 0.0, 'n%d' % o.id))
         continue
     if o.is_way():
         hw, rw, ww = t.get('highway'), t.get('railway'), t.get('waterway')
         ae, mm = t.get('aeroway'), t.get('man_made')
-        if not (hw or rw or ww or ae or mm == 'breakwater' or t.get('barrier') in ('city_wall', 'wall')): continue
+        aw = t.get('aerialway'); aw = t.get('construction:aerialway', 'gondola') if aw == 'construction' else aw
+        if not (hw or rw or ww or ae or aw in AERIAL or mm == 'breakwater' or t.get('barrier') in ('city_wall', 'wall')): continue
         if o.is_closed() and (t.get('area') == 'yes'): continue
         try: g = wkb.loads(fab.create_linestring(o), hex=True)
         except Exception: continue
@@ -49,16 +54,24 @@ for o in fp:
         if not (inb(*c[0]) or inb(*c[-1])): continue
         g = to_local(g)
         br = t.get('bridge') not in (None, 'no'); tn = t.get('tunnel') not in (None, 'no') ; ly = t.get('layer', '0')
-        if hw in ROAD:
+        if aw in AERIAL:
+            # an aerial cableway: its nodes are pylons and stations, which the node pass above lists by position
+            L['aerialway'].append((g, aw, t.get('name', ''), t.get('aerialway') == 'construction' or t.get('construction') not in (None, 'no'), t.get('ref', '')))
+        elif hw in ROAD:
             L['road'].append((g, ROAD[hw], hw.endswith('_link'), br, tn, ly, t.get('name', ''), t.get('lanes', ''), t.get('oneway', ''), t.get('service', ''), t.get('ref', ''), t.get('sidewalk', ''), hw, t.get('maxspeed', ''), t.get('lit', '')))
         elif rw in ('rail', 'subway', 'light_rail', 'tram', 'narrow_gauge'):
             L['rail'].append((g, rw, br, tn, ly, t.get('name', ''), t.get('service', ''), t.get('usage', '')))
-        elif ww in ('river', 'stream', 'canal'): L['waterway'].append((g, ww, t.get('name', ''), tn))
+        elif ww in ('river', 'stream', 'canal'): L['waterway'].append((g, ww, t.get('name', ''), tn, t.get('width', '')))
         elif ae in ('runway', 'taxiway'): L['runway'].append((g, ae, t.get('ref', ''), t.get('width', '')))
         elif t.get('barrier') or mm: L['barrier'].append((g, t.get('barrier') or mm))
         continue
     if o.is_area():
         nat, mm, lu, b = t.get('natural'), t.get('man_made'), t.get('landuse'), t.get('building')
+        if t.get('aerialway') == 'station' and o.from_way():
+            try:
+                r = wkb.loads(fab.create_multipolygon(o), hex=True).representative_point()
+                if inb(r.x, r.y): x, y = fwd(r.x, r.y); L['aerial_station'].append((float(x), float(y), t.get('name', '')))
+            except Exception: pass
         want = nat == 'water' or t.get('waterway') in ('riverbank', 'dock') or lu in ('reservoir', 'basin') or mm in ('pier', 'breakwater', 'quay', 'groyne') or bool(b) or 'building:part' in t
         cls = None
         for (k, v), c in AREA.items():
@@ -88,6 +101,10 @@ for o in fp:
             rs = t.get('roof:shape', '')
             if nm: L['named_building'].append((g, nm, b, ht, t.get('wikidata', '')))
             L['osm_building'].append((g, b, nm, ht, lv, rs))
+            # being built: building=construction (construction=<what it will be>), or any building with construction=*
+            if b == 'construction' or t.get('construction') not in (None, 'no'):
+                kind = b if b not in ('construction', 'yes') else (t.get('construction') if t.get('construction') not in (None, 'yes') else b)
+                L['building_construction'].append((g, kind, nm, ht, lv))
         if poi:
             r = g.representative_point(); L['poi'].append((r.x, r.y, poi[0], poi[1], t['name'], t.get('wikidata', ''), g.area, 'a%d' % o.id))
 print({k: len(v) for k, v in L.items()}, round(time.time() - t0), flush=True)

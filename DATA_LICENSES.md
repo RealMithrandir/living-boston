@@ -51,12 +51,14 @@ Building records are a separate layer beside the tiles, made from:
 - Boston Landmarks Commission (PDDL): landmarks
 - Boston Planning Department (PDDL): Article 80 development projects
 - Massachusetts Historical Commission, distributed by MassGIS: Inventory of Historic and Archaeological Assets (MACRIS). No reuse terms are stated; it is shown with credit and a link to each record
+- TransMilenio S.A. (Bogotá): the outlines of TransMilenio's stations, portals and depots (`cities/bogota/overlays/transmilenio-infraestructura.geojson`, from its open-data portal). Its terms are not yet recorded here: check them before a public deployment
 
 ## Live feeds with conditions
 
 | Source | Condition |
 |---|---|
 | adsb.fi (aircraft) | Personal, non-commercial use, with citation and link. `AIRCRAFT_PROVIDER=adsb.lol` switches to ODbL data. |
+| OpenSky Network (aircraft, `AIRCRAFT_PROVIDER=opensky`) | Terms not yet recorded here: read opensky-network.org's terms of use before a public or commercial deployment. |
 | Open-Meteo (weather model) | CC BY 4.0, free tier is non-commercial |
 | MBTA | MassDOT developers license; no use of MBTA marks or implied endorsement |
 | Open Waters AIS (ships) | Free for personal use; commercial use by arrangement. Credit Open Waters AIS (openwaters.io/ais) and, for partner data, AISHub (aishub.net). Volunteer-receiver data is CC0 and the aggregate ODbL. Not for navigation. |

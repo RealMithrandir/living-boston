@@ -5,7 +5,8 @@ import { csv } from '../../core/adapter.ts';
 type Field = number | Buffer;
 export function pb(buf: Buffer): Map<number, Field[]> {
   const out = new Map<number, Field[]>(); let i = 0;
-  const varint = () => { let r = 0, m = 1, b; do { if (i >= buf.length) throw new Error('truncated protobuf'); b = buf[i++]; r += (b & 127) * m; m *= 128; } while (b & 128); return r; };
+  // a negative int32 (a train running early) is sent as ten bytes of two's complement: its low 32 bits, read signed, are the value
+  const varint = () => { let r = 0, m = 1, lo = 0, n = 0, b; do { if (i >= buf.length) throw new Error('truncated protobuf'); b = buf[i++]; if (n < 5) lo |= (b & 127) << (7 * n); r += (b & 127) * m; m *= 128; n++; } while (b & 128); return n === 10 ? lo | 0 : r; };
   while (i < buf.length) {
     const tag = varint(), no = Math.floor(tag / 8), wt = tag & 7; let v: Field;
     if (wt === 0) v = varint();
@@ -39,6 +40,39 @@ export function vehiclePositions(buf: Buffer): { t?: number; vehicles: RtVehicle
   return { t: t ? t * 1000 : undefined, vehicles };
 }
 
+/** The text of a GTFS-realtime TranslatedString: the first translation. */
+const text = (m: Map<number, Field[]> | undefined, n: number) => str(msg(msg(m, n), 1), 1)?.trim() || undefined;
+
+export interface RtAlert { id: string; periods: { start?: number; end?: number }[]; routes: string[]; stops: string[]; cause?: number; effect?: number; header?: string; description?: string; url?: string }
+/** GTFS-realtime ServiceAlerts. */
+export function serviceAlerts(buf: Buffer): RtAlert[] {
+  const out: RtAlert[] = [];
+  for (const e of pb(buf).get(2) ?? []) {
+    if (!Buffer.isBuffer(e)) continue;
+    const ent = pb(e), a = msg(ent, 5); if (!a) continue;
+    const periods = (a.get(1) ?? []).filter(Buffer.isBuffer).map((p) => { const q = pb(p), s = num(q, 1), t = num(q, 2); return { start: s ? s * 1000 : undefined, end: t ? t * 1000 : undefined }; });
+    const sel = (a.get(5) ?? []).filter(Buffer.isBuffer).map(pb);
+    out.push({
+      id: str(ent, 1) ?? '', periods, routes: sel.map((q) => str(q, 2) ?? str(msg(q, 4), 5)).filter((r): r is string => !!r), stops: sel.map((q) => str(q, 5)).filter((r): r is string => !!r),
+      cause: num(a, 6), effect: num(a, 7), url: text(a, 8), header: text(a, 10), description: text(a, 11),
+    });
+  }
+  return out;
+}
+
+export interface RtTripUpdate { trip?: string; route?: string; vehicle?: string; /** seconds behind schedule, negative when early */ delay?: number }
+/** GTFS-realtime TripUpdates, reduced to each trip's delay: the trip's own, else at its next stop. */
+export function tripUpdates(buf: Buffer): RtTripUpdate[] {
+  const out: RtTripUpdate[] = [];
+  for (const e of pb(buf).get(2) ?? []) {
+    if (!Buffer.isBuffer(e)) continue;
+    const u = msg(pb(e), 3); if (!u) continue;
+    const trip = msg(u, 1), next = u.get(2)?.find(Buffer.isBuffer), s = next && pb(next as Buffer);
+    out.push({ trip: str(trip, 1), route: str(trip, 5), vehicle: str(msg(u, 3), 1), delay: num(u, 5) ?? num(msg(s, 2), 1) ?? num(msg(s, 3), 1) });
+  }
+  return out;
+}
+
 /** Read selected files from a GTFS zip (central directory, stored or deflated; no zip64). */
 export function unzip(buf: Buffer, names: string[]): Record<string, string> {
   const out: Record<string, string> = {};
@@ -58,6 +92,13 @@ export function unzip(buf: Buffer, names: string[]): Record<string, string> {
 }
 
 export interface GtfsRoute { name: string; color?: string; /** route_short_name, the number or letter riders use */ short?: string; /** GTFS route_type */ type?: number }
+export interface GtfsStop { name: string; lat: number; lon: number }
+export function gtfsStops(zip: Buffer): Record<string, GtfsStop> {
+  const f = unzip(zip, ['stops.txt']), out: Record<string, GtfsStop> = {};
+  for (const r of csv(f['stops.txt'] ?? '')) { const lat = +r.stop_lat, lon = +r.stop_lon; if (r.stop_id && Number.isFinite(lat) && Number.isFinite(lon) && (lat || lon)) out[r.stop_id] = { name: r.stop_name, lat, lon }; }
+  return out;
+}
+
 export function gtfsRoutes(zip: Buffer): Record<string, GtfsRoute> {
   const f = unzip(zip, ['routes.txt']), out: Record<string, GtfsRoute> = {};
   for (const r of csv(f['routes.txt'] ?? '')) out[r.route_id] = { name: r.route_long_name || r.route_short_name, color: /^[0-9a-f]{6}$/i.test(r.route_color) ? '#' + r.route_color : undefined, short: r.route_short_name || undefined, type: r.route_type === '' || r.route_type == null ? undefined : +r.route_type };

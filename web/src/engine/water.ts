@@ -53,6 +53,15 @@ void main(){
     float cap=smoothstep(.80-uWave*.16,.94-uWave*.1,noise(vW.xz*.016+uWind*uTime*.006)*.6+noise(vW.xz*.06-uWind*uTime*.02)*.4)*smoothstep(8.,1.,px)*uWave;
     c+=(vec3(.8)*foam*.22+vec3(.75)*cap)*(uSunCol*.19+uSkyCol*.6);
   }
+  // A river falling down a slope (a waterfall, rapids) is white water: foam in streaks that run downhill. The steepness is
+  // the drawn surface's own, so lakes and the sea, which lie level, never show it.
+  vec3 gN=normalize(cross(dFdx(vW),dFdy(vW))); float steep=smoothstep(.015,.1,1.-abs(gN.y));
+  if(steep>.001){
+    vec2 ac=vec2(-gN.z,gN.x); float u=dot(vW.xz,normalize(ac+vec2(1e-4)));
+    float fl=noise(vec2(u*.16,vW.y*.05+uTime*.9))*.6+noise(vec2(u*.55,vW.y*.2+uTime*2.6))*.4;
+    vec3 fc=vec3(.86,.89,.9)*(uSunCol*(.25+.45*max(uSunDir.y,0.))+uSkyCol*.9)*(.78+.3*fl);
+    c=mix(c,fc,steep*(.7+.3*smoothstep(.35,.7,fl)));
+  }
   if(uXray>.01) c=mix(c,c*.3+vec3(.008,.016,.026),uXray);
   gl_FragColor=vec4(fog(c,vW,cameraPosition),1.);
 }`;

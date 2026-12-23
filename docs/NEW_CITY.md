@@ -37,10 +37,14 @@ Then check what it guessed:
   [Geofabrik](https://download.geofabrik.de/)'s list that holds your centre, and says so if your bounds reach past it, as they can
   near a border. If you widen the bounds, check the extract still contains them.
 - **`airport.geoidM`.** The geoid height at the airport, in metres. Left at 0, aircraft are drawn a few tens of metres too high or low.
+- **`datum`.** For a city on high ground: the height above sea level, in metres, that the map's zero stands for. The map holds
+  heights only up to about 2,000 m above it, so set it a little below the lowest ground worth drawing; anything lower is drawn
+  level. The bake stops and names a value when it is needed. Left out, 0.
 - **`sea`.** `[south, west, north, east]` of the water you want ships on. Left out, the bounds are used.
 - **`seasons`.** How leaves and grass follow the year. Left out, trees leaf in spring, turn in October and stand bare in winter, on
   a calendar tuned on Boston. `"south"` is the same calendar six months on, for a temperate city south of the equator.
   `"evergreen"` keeps trees in leaf and grass green all year, for a place without a leafless winter.
+- **`showFuture`.** `true` opens the page with the city to come shown (from `future.geojson`), until a visitor turns it off.
 - **`units`.** How numbers and times are written. Left out (`"us"`): °F, mph, feet, knots and a 12-hour clock with the month
   first. `"metric"`: °C, km/h, metres and a 24-hour clock with the day first ("Thursday 10 December, 10:31"). The words stay English.
 
@@ -59,6 +63,12 @@ buildings, terrain, water, streets, trees and street lamps from OpenStreetMap, O
 OpenStreetMap and Overture have no height for come out too short. Seattle's 35 by 38 km took about ten minutes, most of it
 reading the state's OpenStreetMap file.
 
+Stadiums stand as terraces round their pitch, 24 m high unless OpenStreetMap records a height. Buildings OpenStreetMap marks as
+being built (`building=construction`, or `construction=yes`) are left out of today's city and drawn with the city to come.
+Aerial cableways (`aerialway=gondola`, `cable_car`, `chair_lift`) stand in 3D: pylons, two ropes and hanging cabins. The rope
+leaves each station 8 m up, and a pylon is as tall as its `height` tag or as it must be for the rope to clear the slope. A
+cableway being built joins the city to come. See [tools/bake/aerial.py](../tools/bake/aerial.py).
+
 If you already have another city's tiles there (Boston's, from `tools/get-city.sh`), the bake stops and tells you. Move them, or
 set `TILES_DIR` to another folder.
 
@@ -69,6 +79,8 @@ Three optional files make the bake better. Add them when you want to, and bake a
 | `bake.json` → `"gtfs": [addresses]` | Transit lines drawn on the map, from each agency's static GTFS zip. Vehicles then follow them. |
 | `bake.json` → `"landmarks": [[regex, style, tint]]` | Materials for named buildings. Styles: wood, brick, brownstone, stone, concrete, glass, industrial, civic, structure, modern. |
 | `areas.geojson` | Named neighborhoods as polygons with a `name`. They label the map and mark where streets are lit and built up. `bake.json` → `"dense"` can limit that to some of them. Without the file, the 2.5 km about the centre is one area named after the city. |
+| `overlays.json` | Lines and outlines of your own, from GeoJSON files kept beside it, each a layer that is off until switched on. Each entry has an `id`, a `name`, a `color`, a `group`, a `note` and a `file`, and `"dots": true` puts a dot on every polygon. [tools/bake/overlays.py](../tools/bake/overlays.py) describes them. |
+| `future.geojson` | What is approved or being built, shown under "Show buildings that are approved or rising". Each feature has a `name`, a `status` (`"construction"` or `"approved"`), `top` and optionally `base` in metres above the ground, `width` for a line and `size` for a point, and `project`, `state` and `link` for its card. [tools/bake/future.py](../tools/bake/future.py) describes them; Bogotá's `metro.py` makes one from the metro company's files. |
 
 A place with an official 3D model or LiDAR can have its own recipe instead, as `cities/<id>/bake.sh`; Boston's is the example.
 
@@ -106,6 +118,9 @@ If an agency publishes GTFS-realtime vehicle positions, it needs no code. Add it
 `vehicles` is the positions feed and `gtfs` is the agency's static GTFS zip, used for route names, colours and kinds. The feed is
 named `transit-kcm`, and needs a source record of that name (next section). Put the same zip under `"gtfs"` in `bake.json` and
 bake again, and trains run on their own lines. [The Mobility Database](https://mobilitydatabase.org/) lists feeds by place.
+
+Two more GTFS-realtime feeds are optional: `"tripUpdates"` puts each vehicle's lateness in its panel ("4 min late"), and
+`"alerts"` shows the agency's service alerts on the map, at the first stop each names (which needs `gtfs` for the stops).
 
 Check it against the real service before you start the server:
 

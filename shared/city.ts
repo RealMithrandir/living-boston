@@ -23,6 +23,11 @@ export interface City {
   center: { lat: number; lon: number };
   /** what is baked and what feeds are clipped to */
   bounds: { south: number; west: number; north: number; east: number };
+  /**
+   * The height above sea level, in metres, that the scene's zero stands for. The map holds heights only up to about 2,000 m
+   * above it, so a city on high ground sets this a little below its lowest ground worth drawing. Left out, 0.
+   */
+  datum?: number;
   /** where ships are followed: [south, west, north, east]. Left out, the bounds are used. */
   sea?: [number, number, number, number];
   /** where aircraft are asked for: a point and a radius in nautical miles. Left out, the centre and 40. */
@@ -40,18 +45,21 @@ export interface City {
   /**
    * Transit agencies that publish GTFS-realtime vehicle positions. Each becomes a feed named transit-<id>, with no code:
    * the engine reads `vehicles` every 15 seconds and `gtfs` (the agency's static GTFS zip) once a day for route names.
-   * Each needs a source record of that name in the city's registry.
+   * Each needs a source record of that name in the city's registry. Optional GTFS-realtime `tripUpdates` show each vehicle's
+   * lateness, and `alerts` publish the agency's service alerts as events.
    */
-  transit?: { id: string; name: string; vehicles: string; gtfs?: string }[];
+  transit?: { id: string; name: string; vehicles: string; gtfs?: string; tripUpdates?: string; alerts?: string }[];
   /**
    * How leaves and grass follow the year. "north" is a northern temperate city, tuned on Boston, and is what a city gets
    * when this is left out. "south" is the same calendar six months on. "evergreen" has no seasons: trees stay in leaf and
    * grass stays green.
    */
   seasons?: 'north' | 'south' | 'evergreen';
+  /** Open with the city to come shown (a baked future layer: what is approved or rising) until a visitor turns it off. Left out, false. */
+  showFuture?: boolean;
   /** how numbers and times are written: "us" (the default) is °F, mph, feet and a 12-hour clock with the month first;
    * "metric" is °C, km/h, metres and a 24-hour clock with the day first. The words stay English either way. */
-  units?: 'us' | 'metric';
+  units?: 'metric';
   view: { open: Pose; openPhone?: Pose };
   /** saved views offered under Places */
   places?: [string, Partial<Pose>][];
@@ -135,6 +143,7 @@ export function check(c: any, id: string): City {
   try { new Intl.DateTimeFormat('en', { timeZone: c.tz }); } catch { bad(`"tz" is not a time zone name: ${c.tz}`); }
   if (!c.view?.open || !['x', 'z', 'dist', 'az', 'tilt'].every((k) => typeof c.view.open[k] === 'number')) bad('"view.open" needs x, z, dist, az and tilt');
   const web = (v: unknown) => { try { return typeof v === 'string' && new URL(v).protocol === 'https:'; } catch { return false; } };
+  if (c.datum !== undefined && !num(c.datum, -500, 6000)) bad('"datum" is a height above sea level in metres');
   if (c.units !== undefined && c.units !== 'us' && c.units !== 'metric') bad('"units" is "us" or "metric"');
   if (c.by !== undefined && (typeof c.by?.name !== 'string' || !c.by.name || (c.by.url !== undefined && !web(c.by.url)))) bad('"by" needs a name, and its "url" must be an https address');
   if (c.home !== undefined && !web(c.home)) bad('"home" must be an https address');
@@ -143,6 +152,7 @@ export function check(c: any, id: string): City {
   if (n !== undefined && (!web(n?.action) || typeof n.label !== 'string' || !n.label || (n.tag !== undefined && !/^[a-z0-9-]+$/.test(n.tag)) || (n.credit !== undefined && !(Array.isArray(n.credit) && typeof n.credit[0] === 'string' && web(n.credit[1]))))) bad('"newsletter" needs an https "action" and a "label"; "tag" is lowercase letters, digits and hyphens; "credit" is [text, https address]');
   if (c.credit !== undefined && typeof c.credit !== 'boolean') bad('"credit" is true or false');
   if (c.seasons !== undefined && !['north', 'south', 'evergreen'].includes(c.seasons)) bad('"seasons" is "north", "south" or "evergreen"');
+  if (c.showFuture !== undefined && typeof c.showFuture !== 'boolean') bad('"showFuture" is true or false');
   return c as City;
 }
 

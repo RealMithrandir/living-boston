@@ -46,7 +46,7 @@ piers = [g for g, k, fl in L['pier'] if fl != 'yes' and g.area > 20]
 log('water', len(ocean), len(inland), 'piers', len(piers))
 
 # height grid: smooth DTM from Terrarium, water filled from nearest shore
-dtm = np.load(GEO + '/ras/dtm10f.npy'); H10, W10 = dtm.shape; N_END = (TY1 + 1) * TILE
+dtm = np.load(GEO + '/ras/dtm10f.npy') - DATUM; H10, W10 = dtm.shape; N_END = (TY1 + 1) * TILE
 T10 = Affine(10, 0, GX0, 0, -10, N_END)
 wet_geoms = [g for g in ocean + [g for g, _ in inland] if not g.is_empty]
 wet = rasterize([(g, 1) for g in wet_geoms], out_shape=dtm.shape, transform=T10, dtype='u1', all_touched=True).astype(bool) if wet_geoms else np.zeros(dtm.shape, bool)
@@ -65,6 +65,10 @@ HG = ndimage.map_coordinates(land10, np.meshgrid((N_END - gn) / 10 - .5, (gx - G
 HG = np.round(HG * Q) / Q
 LOWG = ndimage.minimum_filter(ndimage.gaussian_filter(HG, 1), 13); LOWG = ndimage.gaussian_filter(LOWG, 4)
 log('height grid', HG.shape, float(HG.min()), float(HG.max()))
+# int16 in 1/16 m: past 2,047 m a height wraps round to below the sea, and the city is drawn under water
+if HG.max() > 1900:
+    raise SystemExit(f'the ground reaches {DATUM + float(HG.max()):.0f} m above sea level, more than the map can hold: set "datum" in '
+                     f'cities/{CITY_ID}/city.json to a height in metres a little below the lowest ground worth drawing, at least {DATUM + float(HG.max()) - 1900:.0f}')
 def bil(G, x, n):
     fx = np.clip((np.asarray(x) - GX0) / CELL, 0, GW - 1.001); fn = np.clip((np.asarray(n) - GN0) / CELL, 0, GH - 1.001)
     i, j = fx.astype(int), fn.astype(int); a, b = fx - i, fn - j
@@ -119,6 +123,41 @@ for g, c, link, br, tn, ly, name, ln, ow, svc, ref, sw, hw, ms, lit in L['road']
     if hw == 'footway' and g.length < 4: continue
     ROADS.append((g, c, MAT[mat], w, br, lyr, one, n, name, link, lit))
 rd_tree = STRtree([r[0] for r in ROADS])
+# Rivers OpenStreetMap draws only as a line (no water area of their own) lie on the ground as a ribbon of water, down any
+# slope they fall over: a waterfall is its steep stretch, which the water shader turns to foam (web/src/engine/water.ts).
+def _width(s, d):
+    try: return float(np.clip(float(str(s).split()[0].replace(',', '.')), 4, 80))
+    except (ValueError, IndexError): return d
+_wet = shapely.union_all([g.buffer(3) for g, _ in inland]) if inland else Polygon(); shapely.prepare(_wet)
+RIVERS = []
+for g, ww, nm, tn, *wd in L['waterway']:
+    if tn or ww != 'river': continue
+    for p in shapely.get_parts(g.difference(_wet) if g.intersects(_wet) else g):
+        if p.geom_type == 'LineString' and p.length > 25: RIVERS.append((p, _width(wd[0] if wd else '', 16.0)))
+rv_tree = STRtree([r[0] for r in RIVERS])
+# The elevation model is too coarse for a narrow gorge: below a fall its floor reads as tens of metres higher than the
+# river, and the water would climb. So each river cuts its bed into the ground, never rising in the way it flows
+# (OpenStreetMap draws a river downstream; one that plainly climbs is taken as drawn the other way).
+_carved = 0
+for _p, _w in RIVERS * 3:                            # thrice: each cut lowers the ground its next pass reads
+    _q = shapely.get_coordinates(shapely.line_interpolate_point(_p, np.arange(0, _p.length, 5.0)))
+    _fi, _fj = (_q[:, 0] - GX0) / CELL, (_q[:, 1] - GN0) / CELL; _in = (_fi > -2) & (_fi < GW + 1) & (_fj > -2) & (_fj < GH + 1)
+    if _in.sum() < 2: continue
+    _q, _fi, _fj = _q[_in], _fi[_in], _fj[_in]; _z = height(_q[:, 0], _q[:, 1])
+    _z = np.minimum.accumulate(_z[::-1])[::-1] if _z[-1] > _z[0] + 5 else np.minimum.accumulate(_z)
+    _r = max(_w / 2, CELL * 0.75)
+    for _di in (-1, 0, 1, 2):
+        for _dj in (-1, 0, 1, 2):
+            _i, _j = np.floor(_fi).astype(int) + _di, np.floor(_fj).astype(int) + _dj
+            _ok = (_i >= 0) & (_i < GW) & (_j >= 0) & (_j < GH) & (np.hypot(_i - _fi, _j - _fj) * CELL < _r)
+            _before = HG[_j[_ok], _i[_ok]].copy(); np.minimum.at(HG, (_j[_ok], _i[_ok]), _z[_ok].astype(HG.dtype)); _carved += int((HG[_j[_ok], _i[_ok]] < _before - 0.5).sum())
+HG = np.round(HG * Q) / Q
+log('river beds cut into the ground at', _carved, 'grid points')
+def river_z(c):
+    z = height(c[:, 0], c[:, 1]); s = np.r_[0, np.cumsum(np.hypot(*np.diff(c, axis=0).T))] + np.arange(len(c)) * 1e-3
+    g = np.abs(np.gradient(z, s)) if len(z) > 2 else np.zeros(len(z))
+    return z + 0.6 + np.minimum(g * 2, 3)          # held further off a steep slope, where the ground between samples bulges
+log('rivers drawn from their lines', len(RIVERS), round(sum(r[0].length for r in RIVERS) / 1000), 'km')
 RAILS = [(g, k, br, tn, n, s) for g, k, br, tn, ly, n, s, u in L['rail'] if not tn]
 rl_tree = STRtree([r[0] for r in RAILS])
 RUN = [(g, k, (float(w) if w.replace('.', '').isdigit() else (45 if k == 'runway' else 22))) for g, k, r, w in L['runway']]
@@ -276,6 +315,8 @@ def ground_tile(tx, ty):
     for q, k in wt:
         lvl = W_ITEMS[k][1]; hf = (lambda x, n, l=lvl: np.full(np.shape(x), l)) if lvl is not None else (lambda x, n: np.maximum(bil(LOWG, x, n) - 0.4, 0.75))
         drape(wa, q.buffer(0), cells, ct, MAT['water'], hf)
+    for k in rv_tree.query(bx.buffer(30), predicate='intersects'):
+        for p in clip_lines(RIVERS[k][0], bx.buffer(0.01)): c = densify(shapely.get_coordinates(p)[:, :2], 8); ribbon(wa, c, RIVERS[k][1], MAT['water'], river_z(c), cap=False)
     seen_land = land if land.area < TILE * TILE - 1 else None
     byc = collections.defaultdict(list)
     for k in ar_tree.query(bx, predicate='intersects'): byc[AREAS[k][1]].append(k)
@@ -337,6 +378,8 @@ def far_tile(tx, ty):
         if q.area < 3000: continue
         lvl = W_ITEMS[k][1]; hf = (lambda x, n, l=lvl: np.full(np.shape(x), l)) if lvl is not None else (lambda x, n: np.maximum(bil(LOWG, x, n) - 0.4, 0.75))
         drape(wa, q.simplify(5).buffer(0), cells, ct, MAT['water'], hf)
+    for k in rv_tree.query(bx, predicate='intersects'):
+        for p in clip_lines(RIVERS[k][0].simplify(4), bx): c = densify(shapely.get_coordinates(p)[:, :2], 60); ribbon(wa, c, max(RIVERS[k][1], 24), MAT['water'], river_z(c) + 1.5, cap=False)
     byc = collections.defaultdict(list)
     for k in ar_tree.query(bx, predicate='intersects'):
         if AREAS[k][0].area > 4000 and AREAS[k][1] not in ('parking', 'pitch', 'track', 'playground', 'pool') or AREAS[k][0].area > 15000: byc[AREAS[k][1]].append(k)
@@ -391,7 +434,7 @@ for g, btype, nm, ht, lv, rs in L.get('osm_building', []):
     OB.append((g, g.representative_point(), btype or '', nm or '', h, fl, rs or ''))
 OTREE = STRtree([x[1] for x in OB]) if OB else None
 
-rows = con.execute(f"select height, num_floors, min_height, roof_shape, subtype, class, has_parts, name, wkb from '{GEO}/overture/building.parquet'").fetchall()
+rows = con.execute(f"select height, num_floors, min_height, roof_shape, subtype, class, has_parts, name, wkb, ds from '{GEO}/overture/building.parquet'").fetchall()
 bg = shapely.from_wkb([bytes(r[8]) for r in rows]) if rows else np.array([], dtype=object)
 if len(bg):
     bg = shapely.transform(bg, lambda c: np.column_stack(fwd(c[:, 0], c[:, 1])))
@@ -400,6 +443,55 @@ bt = np.floor(cent / TILE).astype(int) if len(bg) else np.zeros((0, 2), int)
 BYT = collections.defaultdict(list)
 for k, (a, b) in enumerate(bt): BYT[(int(a), int(b))].append(k)
 BAREA = shapely.area(bg) if len(bg) else np.zeros(0)
+
+# Inside an airfield, Overture's footprints from sources other than OpenStreetMap include the airfield itself: Esri traces its
+# lawns and aprons as buildings (around Bogota, every "building" over 3 ha), and machine-learned ones find parked aircraft.
+# Raised, they cover the runways in grey slabs. OpenStreetMap's own buildings stay; the rest may not stand mostly on a runway,
+# a taxiway, an apron or the airfield's grass.
+AIRSIDE = set()
+_fields = [g for g, c, n, s in L['area'] if c == 'aerodrome']
+if _fields and len(bg):
+    def _wide(w, ae):
+        try: return float(str(w).split()[0])
+        except (ValueError, IndexError): return 45.0 if ae == 'runway' else 23.0
+    _field = shapely.union_all(_fields)
+    _surf = shapely.union_all([g for g, c, n, s in L['area'] if c in ('apron', 'grass') and g.intersects(_field)] +
+                              [g.buffer(_wide(w, ae) / 2, cap_style='flat') for g, ae, ref, w in L['runway'] if g.intersects(_field)])
+    _c = np.array([k for k in STRtree(bg).query(_field, predicate='intersects') if rows[k][9] != 'OpenStreetMap'], int)
+    if len(_c):
+        _in = shapely.area(shapely.intersection(bg[_c], _field)) / BAREA[_c]; _on = shapely.area(shapely.intersection(bg[_c], _surf)) / BAREA[_c]
+        AIRSIDE = set(_c[(_in > 0.5) & (_on > 0.5)].tolist())
+    log('airfields', len(_fields), 'footprints dropped from their runways, aprons and grass', len(AIRSIDE))
+
+# Stadiums stand as terraces round their pitch (stadium.py). What OpenStreetMap marks as being built is not part of today's
+# city: the footprint Overture copied from it is dropped, and future.py draws it with the city to come, from future_osm.pkl.
+from stadium import stands, DEFAULT_TOP
+PITCHES = [g for g, c, n, s in L['area'] if c == 'pitch']; PTREE = STRtree(PITCHES) if PITCHES else None
+def pitches_in(p): return [PITCHES[j] for j in PTREE.query(p, predicate='intersects')] if PTREE is not None else []
+SOON, RISING = set(), []
+_btree = STRtree(bg) if len(bg) else None
+for _g, _kind, _nm, _ht, _lv in L.get('building_construction', []):
+    if _btree is not None:
+        # the same footprint, not whatever stands inside it (a stadium can be rebuilt round the old one)
+        for k in _btree.query(_g, predicate='intersects'):
+            if shapely.area(shapely.intersection(bg[k], _g)) > 0.6 * max(BAREA[k], _g.area): SOON.add(int(k))
+    _st = _kind == 'stadium'; _lvn = parse_num(_lv)
+    _h = parse_num(_ht) or (_lvn * 3.2 + 1.2 if _lvn else None) or (DEFAULT_TOP if _st else 10.0)
+    _parts = []
+    for _p in polys(_g):
+        _c = shapely.get_coordinates(_p); _z0 = float(height(_c[:, 0], _c[:, 1]).min())
+        _parts += [(q, _z0, _z0 + th) for q, th in ((stands(_p, pitches_in(_p), _h) if _st else []) or [(_p, _h)])]
+    if _parts: RISING.append({'n': _nm or ('Stadium' if _st else 'Building under construction'), 'kind': _kind, 'parts': _parts})
+# Aerial cableways (aerial.py): what runs today is built into the building tiles, what is being built joins the city to come
+from aerial import cableways
+AERIAL_T = collections.defaultdict(list)
+for _w in cableways(L, height):
+    log('cableway', _w['name'], _w['kind'], 'being built' if _w['soon'] else '', _w['pylons'], 'pylons, tallest', round(_w['top']), 'm')
+    if _w['soon']: RISING.append({'n': _w['name'], 'kind': 'aerialway', 'parts': [], 'mesh': [(v, i) for v, i, tint, role in _w['items']]}); continue
+    for _v, _i, _tint, _role in _w['items']:
+        _m = _v.mean(0); AERIAL_T[(int(_m[0] // TILE), int(_m[1] // TILE))].append((_v, _i, _tint, _role, _w['name']))
+pickle.dump(RISING, open(f'{GEO}/future_osm.pkl', 'wb'))
+log('under construction in OpenStreetMap', len(RISING), 'for the city to come; footprints dropped from today', len(SOON))
 log('overture buildings', len(rows), 'osm buildings', len(OB), 'areas', len(HOODS))
 
 def hood_at(x, n):
@@ -510,8 +602,8 @@ def building_tile(tx, ty):
 
     ks = BYT.get((tx, ty), [])
     for k in ks:
-        hgt, fl, minh, rs, sub, cls, parts, name, _ = rows[k]; g = bg[k]; x, n = cent[k]
-        if BAREA[k] < 12: continue
+        hgt, fl, minh, rs, sub, cls, parts, name, _, _ = rows[k]; g = bg[k]; x, n = cent[k]
+        if BAREA[k] < 12 or k in AIRSIDE or k in SOON: continue
         bld_geoms.append(g)
         osm_h, osm_fl, osm_nm, osm_ty = None, None, '', ''
         if OTREE is not None:
@@ -529,7 +621,8 @@ def building_tile(tx, ty):
         if h is None and floors: h = float(floors) * 3.2 + 1.2
         hood = hood_at(x, n)
         if h is None:
-            if re.search(r'windmill|lighthouse', nm, re.I): h = 21.0
+            if bcls == 'stadium': h = DEFAULT_TOP
+            elif re.search(r'windmill|lighthouse', nm, re.I): h = 21.0
             elif re.search(r'cathedral|church|abbey', nm + ' ' + bcls, re.I): h = 19.0
             elif re.search(r'castle', nm + ' ' + bcls, re.I): h = 16.0
             elif bcls in ('hospital', 'university', 'college', 'hotel'): h = 14.0
@@ -546,6 +639,11 @@ def building_tile(tx, ty):
             sty = STY[sty_name]; o = obb(p)
             if o is None: continue
             rec(*p.bounds, z0, z0 + h, nm)
+            if bcls == 'stadium' and not lm and (tiers := stands(p, pitches_in(p), h)):
+                for q, th in tiers:
+                    for qq in polys(q):
+                        v, t = extrude(qq, z0, z0 + th); B.add(v, z0, STY['concrete'], r, t, z0 + th, ox, on, tint)
+                emit_mid(p, z0, z0 + h * .7, STY['concrete'], r); continue
             pitched = (sty in (0, 1, 3) and area < 500 and o[3] and area / o[3] > 0.58 and 4.0 < h < 14.5 and o[2] > 3.8 and tint == 0)
             if pitched:
                 rise = min(o[2] * .38, h * .38, 3.6) * (0.65 + r * .35); rise = min(rise, max(1.0, h - 2.6)); hip = 0.0 if r < .65 else min(.28, o[2] / o[1] * .38)
@@ -559,6 +657,12 @@ def building_tile(tx, ty):
                 if ps.geom_type != 'Polygon' or not ps.is_valid: ps = p
                 v, t = extrude(ps, z0, z0 + h); B.add(v, z0, sty, r, t, z0 + h, ox, on, tint)
             emit_mid(p, z0, z0 + (h if sty else h * .9), sty, r, tint)
+    for v, i, tint, role, nm in AERIAL_T.get((tx, ty), ()):
+        z0, top = float(v[:, 2].min()), float(v[:, 2].max()); r = rnd01(*v[0, :2])
+        B.add(v, z0, STY['structure'], r, i, top, ox, on, tint)
+        if role == 'pylon':
+            M.add(v, z0, STY['structure'], r, i, top, ox, on, tint); tall.append((v, z0, STY['structure'], r, i, top, 400.0, tint))
+        if role != 'rope': rec(v[:, 0].min(), v[:, 1].min(), v[:, 0].max(), v[:, 1].max(), z0, top, nm)
 
     out = None
     if B.n:
@@ -577,6 +681,7 @@ def building_tile(tx, ty):
         kill = list(bld_geoms)
         kill += [shapely.intersection(ocean_parts[k], bx) for k in oc_tree.query(bx, predicate='intersects')]
         kill += [wt_geo[k] for k in wt_tree.query(bx, predicate='intersects')]
+        kill += [RIVERS[k][0].buffer(RIVERS[k][1] / 2 + 3) for k in rv_tree.query(bx, predicate='intersects')]
         kill += [ROADS[k][0].buffer(ROADS[k][3] / 2 + 2.5) for k in rd_tree.query(bx, predicate='intersects') if ROADS[k][1] <= 5]
         kill += [RUN[k][0].buffer(RUN[k][2] / 2 + 30) for k in rn_tree.query(bx, predicate='intersects')]
         kill += [RAILS[k][0].buffer(5) for k in rl_tree.query(bx, predicate='intersects')]

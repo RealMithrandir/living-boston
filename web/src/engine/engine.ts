@@ -5,7 +5,7 @@ import { CameraRig } from './camera.ts';
 import { Post } from './post.ts';
 import { depthMaterial } from './buildings.ts';
 import { SETTINGS, TIERS, guessTier, type Tier } from './device.ts';
-import { treeUniforms } from './trees.ts';
+import { lampMaterial, treeDepth, treeMaterial, treeUniforms } from './trees.ts';
 import { MODES, MODE_FADE, type ModeId, type RenderMode } from './modes.ts';
 
 export class SoftwareOnly extends Error {}
@@ -34,7 +34,19 @@ export class Engine {
     this.post = new Post(this.r); U.uNoise.value = makeNoise(); this.rig = new CameraRig(canvas, (ray, o) => this.city.ground(ray, o), (x, z) => (this.city.heightData ? this.city.height(x, z) : 5)); this.scene.add(this.city.group); this.scene.matrixAutoUpdate = false;
     const bg = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: { ...U, ip: { value: new THREE.Matrix4() } }, depthTest: false, depthWrite: false, vertexShader: 'varying vec3 vD; uniform mat4 ip; void main(){ vec4 a=ip*vec4(position.xy,1.,1.); vD=a.xyz/a.w-cameraPosition; gl_Position=vec4(position.xy,1.,1.); }', fragmentShader: `precision highp float; varying vec3 vD; uniform vec3 uHorizon,uZenith,uFogCol,uSunDir,uSunCol,uMoonDir; uniform float uNight,uMoon,uCloud; float h(vec3 p){return fract(sin(dot(p,vec3(12.9,78.2,37.7)))*43758.5);} void main(){ vec3 d=normalize(vD); vec3 c=mix(uFogCol,mix(uHorizon,uZenith,1.-exp(-max(d.y,0.)*4.)),smoothstep(-.02,.10,d.y)); float s=max(dot(d,uSunDir),0.); c+=uSunCol*(pow(s,1800.)*8.+pow(s,24.)*.12)*(1.-uCloud*.8); vec3 q=floor(d*420.); float st=step(.9975,h(q)); c+=st*uNight*(1.-uCloud)*.5*smoothstep(0.,.2,d.y); c+=vec3(.8,.85,1.)*smoothstep(.99985,.9999,dot(d,uMoonDir))*uNight*2.*uMoon; gl_FragColor=vec4(c,1.); }` }));
     bg.frustumCulled = false; bg.renderOrder = -100; bg.onBeforeRender = (_r, _s, cam) => { (bg.material as THREE.ShaderMaterial).uniforms.ip.value.multiplyMatrices(cam.matrixWorld, (cam as THREE.PerspectiveCamera).projectionMatrixInverse); }; this.scene.add(bg);
-    addEventListener('resize', () => this.resize()); new ResizeObserver(() => this.resize()).observe(canvas.parentElement!);
+    addEventListener('resize', () => this.resize()); new ResizeObserver(() => this.resize()).observe(canvas.parentElement!); this.warmCity();
+  }
+  /**
+   * Ask the graphics card to build shaders now, all at once and without waiting. Left to the first frames, each is built while the
+   * page stands still, one after the other, and together that is seconds. The city's own can start before its files have arrived.
+   */
+  private warming: Promise<unknown>[] = [];
+  warm(scene: THREE.Scene = this.scene) { try { this.warming.push(this.r.compileAsync(scene, this.rig.cam).catch(() => {})); } catch { /* then the first frames build them, as before */ } }
+  private warmCity() {
+    // three.js builds a shader again for a shape with other attributes (normals, position), so each stand-in has just what the real shape has
+    const s = new THREE.Scene(), one = (name: string) => new THREE.BufferGeometry().setAttribute(name, new THREE.Float32BufferAttribute(new Float32Array(12), 4)), sheet = new THREE.PlaneGeometry(2, 2), tile = one('pos4'), plant = one('position'), city = this.city.materials();
+    for (const [g, mats] of [[sheet, [...this.post.materials(), ...city.sheet]], [tile, [...city.tiles, depthMaterial]], [plant, [treeMaterial, treeDepth]]] as const) for (const m of mats) s.add(new THREE.Mesh(g, m));
+    s.add(new THREE.Points(plant, lampMaterial)); this.warm(s);
   }
   private setShadow(n: number) { this.sRT?.dispose(); this.sRT = new THREE.WebGLRenderTarget(n, n, { depthBuffer: true }); const d = new THREE.DepthTexture(n, n, THREE.UnsignedIntType); d.compareFunction = THREE.LessEqualCompare; d.minFilter = d.magFilter = THREE.LinearFilter; this.sRT.depthTexture = d; U.uShadowMap.value = d; U.uShadowTexel.value = 1 / n; /* allocate now: at night the shadow pass may never run, and an unallocated depth texture makes every draw invalid */ this.r.setRenderTarget(this.sRT); this.r.clear(); this.r.setRenderTarget(null); }
   setQuality(q: Tier | 'auto') { this.auto = q === 'auto'; const g = q === 'auto' ? guessTier(this.gpu) : q; this.ceiling = 3; this.apply(g === 'software' ? 'mini' : g); }
@@ -83,7 +95,8 @@ export class Engine {
   start() {
     let last = performance.now(), acc = 0, n = 0; const loop = () => {
       requestAnimationFrame(loop); if (document.hidden || this.manual) { last = performance.now(); acc = n = 0; return; } const now = performance.now(), raw = now - last; last = now; const dt = Math.min(0.1, raw / 1000); acc += raw; n++; if (acc > 500) { this.fps = (n * 1000) / acc; this.frameMs = acc / n; acc = 0; n = 0; this.adapt(now); } this.frame(dt, now);
-    }; loop();
+    };
+    void Promise.race([Promise.all(this.warming), new Promise((r) => setTimeout(r, 6000))]).then(() => { last = performance.now(); loop(); });
   }
   /**
    * Every half second. The target is the display's own rhythm: below ~50 fps a frame straddles two refreshes and motion judders,

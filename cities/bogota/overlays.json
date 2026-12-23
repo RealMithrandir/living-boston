@@ -1,0 +1,13 @@
+{
+  "overlays": [
+    {
+      "id": "tm-infra",
+      "name": "TransMilenio stations & depots",
+      "color": "#d71920",
+      "group": "Streets",
+      "note": "The ground TransMilenio's stations, portals and depots stand on (TransMilenio S.A., open data).",
+      "file": "overlays/transmilenio-infraestructura.geojson",
+      "dots": true
+    }
+  ]
+}

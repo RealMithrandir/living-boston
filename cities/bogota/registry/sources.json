@@ -1,0 +1,50 @@
+[
+ {
+  "id": "transit-tmb",
+  "name": "Transmilenio buses and service alerts",
+  "provider": "TransMilenio S.A.",
+  "category": "transit",
+  "docs": "https://gtfs.transmilenio.gov.co/",
+  "endpoint": "https://gtfs.transmilenio.gov.co/positions.pb",
+  "dataType": "GTFS-realtime vehicle positions, trip updates and service alerts",
+  "coverage": "Bogotá",
+  "auth": "none",
+  "pricing": "free",
+  "rateLimit": "not published; polled every 15 s",
+  "updateFrequency": "seconds",
+  "observedLatency": null,
+  "license": "not yet checked: read TransMilenio's open data terms before going public",
+  "class": "live",
+  "status": "integrated",
+  "tested": {
+   "at": "2026-12-23",
+   "result": "HTTP 200: positions 587 kB, trip updates 791 kB (7,000 trips, delays matched to 4,975 of 5,023 vehicles), 21 alerts (20 distinct, all at a known stop)"
+  },
+  "limitations": "Alert periods end when the alert was written, seconds after it starts, while the alert stays in the feed: alerts are shown while published, unless their last period ended over a day ago. A few trip delays are hours off and are dropped.",
+  "adapter": "server/src/adapters/transit/gtfs-rt.ts"
+ },
+ {
+  "id": "metro-bogota",
+  "name": "Metro lines approved and under construction (Line 1 viaduct and stations, Line 2 route and stations)",
+  "provider": "Empresa Metro de Bogotá S.A.",
+  "category": "transit",
+  "docs": "https://www.metrodebogota.gov.co/repositorio-geografico",
+  "endpoint": "https://www.metrodebogota.gov.co/sites/default/files/{Trazado_PLMB,Viaducto_PLMB,Estaciones_PLMB,Trazado_L2MB,Estaciones_L2MB}.zip",
+  "dataType": "Shapefiles in MAGNA-SIRGAS plano cartesiano Bogotá",
+  "coverage": "Bogotá",
+  "auth": "none",
+  "pricing": "free",
+  "rateLimit": "none published; the server answers HTTP 500 now and then",
+  "updateFrequency": "irregular",
+  "observedLatency": null,
+  "license": "Published as open geographic data; the terms of use were not read: check them before going public",
+  "class": "static",
+  "status": "baked",
+  "tested": {
+   "at": "2026-12-23",
+   "result": "5 of the 6 files used: Line 1 centreline 23.9 km, viaduct, 16 named stations; Line 2 centreline 15.4 km, 11 unnamed stations. The intervention limit is not drawn."
+  },
+  "limitations": "Footprints only: heights are approximate (deck top 14 m, stations 8 to 22 m, columns every 40 m), so the forms are schematic. Line 2 is subject to the concessionaire's detailed studies, and is drawn on the surface though planned underground.",
+  "adapter": "cities/bogota/metro.py, tools/bake/future.py"
+ }
+]

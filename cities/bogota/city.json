@@ -1,0 +1,62 @@
+{
+  "v": 1,
+  "id": "bogota",
+  "name": "Bogota",
+  "title": "Living Bogota",
+  "region": "Bogota",
+  "description": "A miniature Bogota that runs on the real city's data.",
+  "tz": "America/Bogota",
+  "center": { "lat": 4.6493, "lon": -74.1167 },
+  "bounds": { "south": 4.2446, "west": -74.5223, "north": 5.054, "east": -73.7111 },
+  "datum": 2100,
+  "seasons": "evergreen",
+  "showFuture": true,
+  "air": { "lat": 4.7, "lon": -74.15, "nm": 40 },
+  "airport": {
+    "icao": "SKBO",
+    "iata": "BOG",
+    "name": "El Dorado",
+    "lat": 4.7016,
+    "lon": -74.1469,
+    "groundM": 2548,
+    "geoidM": 0,
+    "runways": [
+      ["14L", 4.71339, -74.1521, "32R", 4.6927, -74.124702],
+      ["14R", 4.7105, -74.169197, "32L", 4.68979, -74.1418]
+    ]
+  },
+  "transit": [
+    { "id": "tmb", "name": "Transmilenio", "vehicles": "https://gtfs.transmilenio.gov.co/positions.pb", "gtfs": "https://gtfs.transmilenio.gov.co/GTFS.zip",
+      "tripUpdates": "https://gtfs.transmilenio.gov.co/tripupdates.pb", "alerts": "https://gtfs.transmilenio.gov.co/alerts.pb" }
+  ],
+  "view": {
+    "open": { "x": 0, "z": 600, "dist": 5200, "az": 20, "tilt": 30 },
+    "openPhone": { "x": 0, "z": 600, "dist": 6800, "az": 20, "tilt": 32 }
+  },
+  "places": [
+    ["Historic centre", {"x": 4516, "z": 5654, "dist": 2800, "az": 94, "tilt": 12}],
+    ["La Candelaria", {"x": 5214, "z": 5758, "dist": 1100, "az": 290, "tilt": 36}],
+    ["Monserrate, looking west", {"x": 5316, "z": 5091, "dist": 5880, "az": 265, "tilt": 16}],
+    ["Eastern Hills (Cerros Orientales)", {"x": 7956, "z": 2134, "dist": 15000, "az": 88, "tilt": 14}],
+    ["Centro Internacional", {"x": 5071, "z": 4235, "dist": 2000, "az": 55, "tilt": 24}],
+    ["View from La Calera", {"x": 10519, "z": -2693, "dist": 9000, "az": 255, "tilt": 14}],
+    ["Chapinero", {"x": 5759, "z": 62, "dist": 2200, "az": 80, "tilt": 28}],
+    ["Zona T", {"x": 7056, "z": -1946, "dist": 1100, "az": 70, "tilt": 36}],
+    ["Parque de la 93", {"x": 7590, "z": -3038, "dist": 1200, "az": 75, "tilt": 34}],
+    ["Usaquén", {"x": 9513, "z": -5071, "dist": 1300, "az": 80, "tilt": 30}],
+    ["Parque Simón Bolívar", {"x": 2504, "z": -1045, "dist": 3200, "az": 95, "tilt": 28}],
+    ["Jardín Botánico", {"x": 1843, "z": -2057, "dist": 1300, "az": 60, "tilt": 36}],
+    ["Estadio El Campín", {"x": 4337, "z": 370, "dist": 900, "az": 70, "tilt": 36}],
+    ["Universidad Nacional", {"x": 3491, "z": 1168, "dist": 2000, "az": 65, "tilt": 32}],
+    ["El Dorado Airport", {"x": -3351, "z": -5783, "dist": 7000, "az": 315, "tilt": 24}],
+    ["Metro Line 1 (Kennedy)", {"x": -3871, "z": 3539, "dist": 1600, "az": 50, "tilt": 24}],
+    ["Humedal Juan Amarillo", {"x": 549, "z": -8816, "dist": 3000, "az": 70, "tilt": 30}],
+    ["Parque Metropolitano El Tunal & TransMiCable", {"x": -2197, "z": 8778, "dist": 1831, "az": 200, "tilt": 22}],
+    ["Salto del Tequendama", {"x": -19961, "z": 8089, "dist": 2200, "az": 240, "tilt": 24}],
+    ["Laguna de Guatavita", {"x": 29000, "z": -27000, "dist": 22545, "az": 10, "tilt": 40}],
+    ["Whole city", {"x": 0, "z": 0, "dist": 99000, "az": 0, "tilt": 50}]
+  ],
+  "text": {
+    "standing": "An independent experiment. Not affiliated with or endorsed by any data provider. Not for navigation, safety or travel decisions."
+  }
+}

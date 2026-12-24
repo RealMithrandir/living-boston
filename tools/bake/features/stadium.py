@@ -7,6 +7,8 @@ from shapely.geometry import MultiPolygon, Polygon
 
 VENUES = ('stadium', 'arena', 'grandstand')
 INDOOR = re.compile(r'\b(dome|arena|forum|indoor|aquatics|velodrome|velopark)\b', re.I)
+CLEAR_ROOF, METAL = ('glass', 10), ('modern', 11)  # style and tint, drawn by web/src/engine/buildings.ts
+RIM_DEPTH = 7
 NAME_REACH = 90  # metres: the point that carries a stadium's name often marks its grounds
 
 class Index:
@@ -21,12 +23,13 @@ bake = None
 
 def prepare(host):
     """Index what the rules below look up. host is the running bake module, once its buildings are loaded."""
-    global bake, POINTS, PARTS, HEIGHTS, FIELDS, PITCHES, HOSTS
+    global bake, POINTS, PARTS, HEIGHTS, FIELDS, PITCHES, HOSTS, COVERED, RIMS
     bake = host
     POINTS = Index([(shapely.Point(x, y), name) for x, y, _, kind, name, *_ in bake.L.get('poi', []) if kind == 'stadium' and name])
     PARTS = Index(bake.L.get('part', []))
     HEIGHTS = mapped_heights()
     FIELDS = Index([(p, kind, name or '') for g, kind, name, _ in bake.L['area'] if kind in ('pitch', 'campus') for p in bake.polys(g) if p.area > 200])
+    COVERED = covered_stadiums(); RIMS = {rim: k for k, rim in COVERED.items()}
     PITCHES = Index([(hole, j) for j, hole in enumerate(bowl_openings())])
     HOSTS = Index([(bake.bg[k], k) for k in range(len(bake.rows)) if is_venue(k)])
 
@@ -70,7 +73,7 @@ def is_indoor(k, name): return bake.rows[k][5] == 'arena' or bool(INDOOR.search(
 
 def open_bowl(k, g, name):
     """Cut the field out of an outdoor stadium that is mapped as one solid outline."""
-    if not is_venue(k) or bake.rows[k][5] == 'grandstand' or is_indoor(k, name): return g
+    if not is_venue(k) or k in COVERED or bake.rows[k][5] == 'grandstand' or is_indoor(k, name): return g
     return MultiPolygon([cut_field(p, name) for p in bake.polys(g)])
 
 def cut_field(p, name):
@@ -134,10 +137,13 @@ def host_of(k):
 
 def belongs(k):
     """Whether a building is a venue or the roof of one."""
-    return is_venue(k) or host_of(k) is not None
+    return is_venue(k) or k in RIMS or host_of(k) is not None
 
 def seat_roof(k, g, h):
     """Rest a roof that covers a stadium on top of it, clear of the field. Returns shape, underside and top."""
+    if k in RIMS:
+        top = venue_height(RIMS[k], float(bake.rows[RIMS[k]][0] or 0)) + 1.5
+        return g, top - RIM_DEPTH, top
     host = host_of(k)
     if host is None: return g, 0.0, h
     base = venue_height(host, float(bake.rows[host][0] or 0)) or max(0.0, h - 1.6)
@@ -145,8 +151,15 @@ def seat_roof(k, g, h):
     return (g if clear.is_empty else clear), base, max(h, base + 1.6)
 
 def parts(k, g, h):
-    """The mapped parts of a venue, as polygon, name, underside and top. Skips parts that are most of the building."""
+    """The mapped parts of a venue, as polygon, name, underside, top and look (None: like the building). Skips parts that
+    are most of the building."""
     if not is_venue(k): return
+    if k in COVERED:  # everything mapped inside is under the glass; only the outline of the field shows, as a seam in it
+        for p in bake.polys(g):
+            field = field_inside(p, bake.rows[k][7] or venue_name(k))
+            if field is None: continue
+            for seam in bake.polys(field.boundary.buffer(1.6).intersection(p)): yield seam, '', h, h + 0.5, METAL
+        return
     hole = openings(g)
     for part, tags in PARTS.touching(g):
         roof = tags.get('building:part') == 'roof'
@@ -159,4 +172,21 @@ def parts(k, g, h):
         top = bake.parse_num(tags.get('height')) or (levels * 3.2 + 1.2 if levels else 0)
         base = bake.parse_num(tags.get('min_height')) or (h if roof else 0.0)
         if top <= 2: top = h + 6 if roof else h
-        for p in bake.polys(part): yield p, tags.get('name') or '', base, top if top > base else base + 4
+        for p in bake.polys(part): yield p, tags.get('name') or '', base, top if top > base else base + 4, None
+
+# ------------------------------------------------------------------ covered stadiums
+def covered_stadiums():
+    """Stadiums that exactly fill the hole in a mapped roof, by row, with the row of that roof. The roof is then only
+    the rim, and what it surrounds is a clear roof over the field, not an open bowl."""
+    out = {}
+    venues = Index([(bake.bg[k], k) for k in range(len(bake.rows)) if is_venue(k) and bake.BAREA[k] >= 8000])
+    for j, row in enumerate(bake.rows):
+        if row[5] != 'roof': continue
+        for hole in [Polygon(ring) for p in bake.polys(bake.bg[j]) for ring in p.interiors]:
+            for g, k in venues.touching(hole):
+                if g.intersection(hole).area > 0.95 * max(g.area, hole.area): out[k] = j
+    return out
+
+def look(k):
+    """Style and tint for a covered stadium and its rim."""
+    return CLEAR_ROOF if k in COVERED else METAL if k in RIMS else None

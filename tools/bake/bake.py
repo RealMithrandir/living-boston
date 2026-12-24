@@ -545,7 +545,7 @@ def building_tile(tx, ty):
         h = stadium.venue_height(k, h)
         h = float(np.clip(h, 2.6, 120)); r = rnd01(x, n)
         venue = stadium.belongs(k); g = stadium.open_bowl(k, g, nm); g, base, h = stadium.seat_roof(k, g, h)
-        lm = landmark(nm)
+        lm = stadium.look(k) or landmark(nm)
         for p in polys(g):
             c = shapely.get_coordinates(p); z0 = float(height(c[:, 0], c[:, 1]).min()); area = p.area
             sty_name, tint = lm if lm else (style(hood, h, area, bcls, sub or '', r), 0)
@@ -565,8 +565,8 @@ def building_tile(tx, ty):
                 if ps.geom_type != 'Polygon' or not ps.is_valid: ps = p
                 v, t = extrude(ps, z0 + base, z0 + h); B.add(v, z0 + base, sty, r, t, z0 + h, ox, on, tint)
             emit_mid(p, z0 + base, z0 + (h if sty else h * .9), sty, r, tint, venue)
-        for p, part_nm, base, top in stadium.parts(k, g, h):
-            c = shapely.get_coordinates(p); z0 = float(height(c[:, 0], c[:, 1]).min()); sty_name, tint = lm or ('modern', 0); sty = STY[sty_name]
+        for p, part_nm, base, top, own in stadium.parts(k, g, h):
+            c = shapely.get_coordinates(p); z0 = float(height(c[:, 0], c[:, 1]).min()); sty_name, tint = own or lm or ('modern', 0); sty = STY[sty_name]
             rec(*p.bounds, z0 + base, z0 + top, part_nm or nm)
             v, t = extrude(p, z0 + base, z0 + top); B.add(v, z0 + base, sty, r, t, z0 + top, ox, on, tint); emit_mid(p, z0 + base, z0 + top, sty, r, tint, venue)
 

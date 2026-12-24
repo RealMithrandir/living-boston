@@ -29,11 +29,14 @@ void main(){
   else { wall=pick(vec3(.56,.55,.53),vec3(.64,.60,.55),vec3(.40,.38,.37),vec3(.58,.40,.31),r); roof=vec3(.52,.51,.49); fh=3.4; ww=2.1; wf=.6; wfh=.62; glass=.35; }
   if(tint==2){ wall=vec3(.13,.21,.30); fh=3.8; ww=1.5; wf=.97; wfh=.9; glass=1.; }
   if(tint==9){ wall=vec3(.84,.84,.82); roof=vec3(.80,.80,.78); }
+  if(tint==11){ wall=vec3(.78,.79,.80); roof=vec3(.80,.81,.82); wf=0.; }
   wall=mix(vec3(dot(wall,vec3(.333))),wall,.92); wall*=.92+.18*r3;
   float up=N.y, spec=0.; vec3 alb; vec3 emit=vec3(0.); float ao=1.;
   if(up>.32){ alb=roof*(.9+.2*r3); float pitched=1.-smoothstep(.93,.985,up); alb*=.94+.1*noise(vP.xz*.07+r);
     if(pitched>.5&&px<.5) alb*=.93+.09*step(.5,fract(vP.y*3.2));
-    if(pitched<.5&&st!=0&&st!=8){ float g=h21(floor(vP.xz/5.)+r*91.); alb=mix(alb,alb*.72,step(.94,g)*smoothstep(3.,.8,px)); } ao=1.;
+    if(tint==10){ ${'' /* a clear roof: glass panels in a frame, lit from below at night */}
+      vec2 q=vP.xz/vec2(9.,15.), e=abs(fract(q)-.5); float g=h21(floor(q)), line=smoothstep(.5-.025-px/9.,.5,max(e.x,e.y))*smoothstep(6.,1.,px); alb=mix(vec3(.40,.53,.66)*(.88+.24*g),vec3(.74,.77,.80),line*.7); spec=.75*(1.-line); emit+=vec3(1.,.82,.58)*uLamps*.03*(.5+g)*(1.-line); }
+    else if(pitched<.5&&st!=0&&st!=8&&tint!=11){ float g=h21(floor(vP.xz/5.)+r*91.); alb=mix(alb,alb*.72,step(.94,g)*smoothstep(3.,.8,px)); } ao=1.;
   } else {
     ${'' /* the facade tangent comes from a quantized bearing, so windows hold still however noisy the derivative normal is */}
     float th=floor(atan(N.x,-N.z)*162.97466+.5)/162.97466; vec2 tq=vec2(cos(th),sin(th)); float u=dot(vP.xz,tq); float v=vH; alb=wall;

@@ -21,6 +21,7 @@ from rasterio.transform import Affine
 from multiprocessing import Pool
 sys.path.insert(0, __file__.rsplit('/', 1)[0])
 from geo import *
+from features import stadium
 
 GEO, OUT = sys.argv[1], sys.argv[2]
 # what only someone local knows, all optional: {"fresh": [names of dammed or fresh water], "dense": [area names], "landmarks": [[regex, style, tint]]}
@@ -489,6 +490,7 @@ LIGHTS = {k: np.array(v[:1200]) for k, v in LIGHTS.items()}
 # Canopy areas for organic tree synthesis in woods, parks & nature reserves 
 CANOPY_DENSITY = {'wood': 18.0, 'park': 28.0, 'reserve': 34.0, 'golf': 48.0, 'scrub': 42.0, 'cemetery': 38.0}
 
+stadium.prepare(sys.modules[__name__])
 def building_tile(tx, ty):
     x0, n0 = tx * TILE, ty * TILE; ox, on = x0 + 500, n0 + 500; bx = box(x0, n0, x0 + TILE, n0 + TILE)
     B, M = BMesh(), BMesh(); names = {}; info = []; tall = []
@@ -522,7 +524,7 @@ def building_tile(tx, ty):
                 if bt_ and bt_ != 'yes' and not osm_ty: osm_ty = bt_
                 if h_ and (osm_h is None or h_ > osm_h): osm_h = h_
                 if fl_ and (osm_fl is None or fl_ > osm_fl): osm_fl = fl_
-        nm = name or osm_nm or ''
+        nm = name or osm_nm or stadium.venue_name(k)
         bcls = cls or osm_ty or ''
         h = float(hgt) if (hgt and hgt > 2) else osm_h
         floors = fl or osm_fl
@@ -538,6 +540,7 @@ def building_tile(tx, ty):
             elif BAREA[k] < 45: h = 3.4
             elif BAREA[k] < 240: h = 6.8 + rnd01(x, n) * 2.2
             else: h = 8.0
+        h = stadium.venue_height(k, h)
         h = float(np.clip(h, 2.6, 120)); r = rnd01(x, n)
         lm = landmark(nm)
         for p in polys(g):

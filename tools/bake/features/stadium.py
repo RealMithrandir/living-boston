@@ -21,13 +21,14 @@ bake = None
 
 def prepare(host):
     """Index what the rules below look up. host is the running bake module, once its buildings are loaded."""
-    global bake, POINTS, PARTS, HEIGHTS, FIELDS, PITCHES
+    global bake, POINTS, PARTS, HEIGHTS, FIELDS, PITCHES, HOSTS
     bake = host
     POINTS = Index([(shapely.Point(x, y), name) for x, y, _, kind, name, *_ in bake.L.get('poi', []) if kind == 'stadium' and name])
     PARTS = Index(bake.L.get('part', []))
     HEIGHTS = mapped_heights()
     FIELDS = Index([(p, kind, name or '') for g, kind, name, _ in bake.L['area'] if kind in ('pitch', 'campus') for p in bake.polys(g) if p.area > 200])
     PITCHES = Index([(hole, j) for j, hole in enumerate(bowl_openings())])
+    HOSTS = Index([(bake.bg[k], k) for k in range(len(bake.rows)) if is_venue(k)])
 
 def is_venue(k): return bake.rows[k][5] in VENUES
 
@@ -120,3 +121,42 @@ def paint_pitches(mesh, tile, cells, ct, height, land):
         q = shapely.intersection(hole, tile)
         if land is not None: q = shapely.intersection(q, land)
         bake.drape(mesh, q, cells, ct, bake.MAT['pitch'], height, rnd=j % 256)
+
+# ------------------------------------------------------------------ roofs and parts
+def openings(g): return shapely.union_all([Polygon(ring) for p in bake.polys(g) for ring in p.interiors])
+
+def host_of(k):
+    """The stadium that a roof covers, or None."""
+    g = bake.bg[k]
+    if bake.rows[k][5] != 'roof': return None
+    area, host = max([(under.intersection(g).area, j) for under, j in HOSTS.touching(g)], default=(0, None))
+    return None if area < 0.25 * g.area else host
+
+def belongs(k):
+    """Whether a building is a venue or the roof of one."""
+    return is_venue(k) or host_of(k) is not None
+
+def seat_roof(k, g, h):
+    """Rest a roof that covers a stadium on top of it, clear of the field. Returns shape, underside and top."""
+    host = host_of(k)
+    if host is None: return g, 0.0, h
+    base = venue_height(host, float(bake.rows[host][0] or 0)) or max(0.0, h - 1.6)
+    clear = g.difference(openings(bake.bg[host]))
+    return (g if clear.is_empty else clear), base, max(h, base + 1.6)
+
+def parts(k, g, h):
+    """The mapped parts of a venue, as polygon, name, underside and top. Skips parts that are most of the building."""
+    if not is_venue(k): return
+    hole = openings(g)
+    for part, tags in PARTS.touching(g):
+        roof = tags.get('building:part') == 'roof'
+        if part.area > 0.55 * bake.BAREA[k]: continue
+        if not hole.is_empty:
+            if roof: continue  # mapped with straight edges that would cross the field
+            part = part.difference(hole)
+        if g.intersection(part).area < 20: continue
+        levels = bake.parse_num(tags.get('building:levels'))
+        top = bake.parse_num(tags.get('height')) or (levels * 3.2 + 1.2 if levels else 0)
+        base = bake.parse_num(tags.get('min_height')) or (h if roof else 0.0)
+        if top <= 2: top = h + 6 if roof else h
+        for p in bake.polys(part): yield p, tags.get('name') or '', base, top if top > base else base + 4

@@ -544,15 +544,15 @@ def building_tile(tx, ty):
             else: h = 8.0
         h = stadium.venue_height(k, h)
         h = float(np.clip(h, 2.6, 120)); r = rnd01(x, n)
-        venue = stadium.is_venue(k); g = stadium.open_bowl(k, g, nm)
+        venue = stadium.belongs(k); g = stadium.open_bowl(k, g, nm); g, base, h = stadium.seat_roof(k, g, h)
         lm = landmark(nm)
         for p in polys(g):
             c = shapely.get_coordinates(p); z0 = float(height(c[:, 0], c[:, 1]).min()); area = p.area
             sty_name, tint = lm if lm else (style(hood, h, area, bcls, sub or '', r), 0)
             sty = STY[sty_name]; o = obb(p)
             if o is None: continue
-            rec(*p.bounds, z0, z0 + h, nm)
-            pitched = (sty in (0, 1, 3) and area < 500 and o[3] and area / o[3] > 0.58 and 4.0 < h < 14.5 and o[2] > 3.8 and tint == 0)
+            rec(*p.bounds, z0 + base, z0 + h, nm)
+            pitched = (not base and sty in (0, 1, 3) and area < 500 and o[3] and area / o[3] > 0.58 and 4.0 < h < 14.5 and o[2] > 3.8 and tint == 0)
             if pitched:
                 rise = min(o[2] * .38, h * .38, 3.6) * (0.65 + r * .35); rise = min(rise, max(1.0, h - 2.6)); hip = 0.0 if r < .65 else min(.28, o[2] / o[1] * .38)
                 ps = p.simplify(0.6)
@@ -563,8 +563,12 @@ def building_tile(tx, ty):
             else:
                 ps = p.simplify(0.35)
                 if ps.geom_type != 'Polygon' or not ps.is_valid: ps = p
-                v, t = extrude(ps, z0, z0 + h); B.add(v, z0, sty, r, t, z0 + h, ox, on, tint)
-            emit_mid(p, z0, z0 + (h if sty else h * .9), sty, r, tint, venue)
+                v, t = extrude(ps, z0 + base, z0 + h); B.add(v, z0 + base, sty, r, t, z0 + h, ox, on, tint)
+            emit_mid(p, z0 + base, z0 + (h if sty else h * .9), sty, r, tint, venue)
+        for p, part_nm, base, top in stadium.parts(k, g, h):
+            c = shapely.get_coordinates(p); z0 = float(height(c[:, 0], c[:, 1]).min()); sty_name, tint = lm or ('modern', 0); sty = STY[sty_name]
+            rec(*p.bounds, z0 + base, z0 + top, part_nm or nm)
+            v, t = extrude(p, z0 + base, z0 + top); B.add(v, z0 + base, sty, r, t, z0 + top, ox, on, tint); emit_mid(p, z0 + base, z0 + top, sty, r, tint, venue)
 
     out = None
     if B.n:

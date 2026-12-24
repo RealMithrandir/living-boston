@@ -285,6 +285,7 @@ def ground_tile(tx, ty):
             q = shapely.intersection(AREAS[k][0], bx)
             if seen_land is not None and not q.is_empty: q = shapely.intersection(q, seen_land)
             drape(ov_, q, cells, ct, MAT[c], height, rnd=k % 256)
+    stadium.paint_pitches(ov_, bx, cells, ct, height, seen_land)
     rk = [k for k in rd_tree.query(bx.buffer(20), predicate='intersects')]
     surf = sorted([k for k in rk if not ROADS[k][4]], key=lambda k: (-ROADS[k][1], k))
     def pieces(k):
@@ -344,6 +345,7 @@ def far_tile(tx, ty):
     for c in area_order:
         for k in byc.get(c, []):
             g = AREAS[k][0].simplify(8); q = shapely.intersection(g if g.is_valid else g.buffer(0), bx); q = shapely.intersection(q, land); drape(ov_, q, cells, ct, MAT[c], height, rnd=k % 256)
+    stadium.paint_pitches(ov_, bx, cells, ct, height, land)
     for k in sorted(rd_tree.query(bx, predicate='intersects'), key=lambda k: -ROADS[k][1]):
         g, cl, mat, w, br, ly, one, nl, _, link, _ = ROADS[k]
         if cl > 4: continue
@@ -495,15 +497,15 @@ def building_tile(tx, ty):
     x0, n0 = tx * TILE, ty * TILE; ox, on = x0 + 500, n0 + 500; bx = box(x0, n0, x0 + TILE, n0 + TILE)
     B, M = BMesh(), BMesh(); names = {}; info = []; tall = []
     bld_geoms = []
-    def emit_mid(foot, z0, top, sty, r, tint=0):
+    def emit_mid(foot, z0, top, sty, r, tint=0, venue=False):
         o = obb(foot)
         if o is None: return
         c, a, b, ar = o
-        if foot.area / max(ar, 1) > 0.72 or foot.area < 350: v, i = extrude(Polygon(c), z0, top, 3)
+        if not (venue and foot.interiors) and (foot.area / max(ar, 1) > 0.72 or foot.area < 350): v, i = extrude(Polygon(c), z0, top, 3)
         else:
             s = foot.simplify(2.5)
             if not s.is_valid or s.geom_type != 'Polygon': s = Polygon(c)
-            v, i = extrude(Polygon(s.exterior), z0, top, 3)
+            v, i = extrude(s if venue else Polygon(s.exterior), z0, top, 3)
         M.add(v, z0, sty, r, i, top, ox, on, tint); tall.append((v, z0, sty, r, i, top, foot.area, tint))
     def rec(x_0, n_0, x_1, n_1, z0, top, name):
         k = 0
@@ -542,6 +544,7 @@ def building_tile(tx, ty):
             else: h = 8.0
         h = stadium.venue_height(k, h)
         h = float(np.clip(h, 2.6, 120)); r = rnd01(x, n)
+        venue = stadium.is_venue(k); g = stadium.open_bowl(k, g, nm)
         lm = landmark(nm)
         for p in polys(g):
             c = shapely.get_coordinates(p); z0 = float(height(c[:, 0], c[:, 1]).min()); area = p.area
@@ -561,7 +564,7 @@ def building_tile(tx, ty):
                 ps = p.simplify(0.35)
                 if ps.geom_type != 'Polygon' or not ps.is_valid: ps = p
                 v, t = extrude(ps, z0, z0 + h); B.add(v, z0, sty, r, t, z0 + h, ox, on, tint)
-            emit_mid(p, z0, z0 + (h if sty else h * .9), sty, r, tint)
+            emit_mid(p, z0, z0 + (h if sty else h * .9), sty, r, tint, venue)
 
     out = None
     if B.n:

@@ -78,7 +78,9 @@ export class Runner {
       h.state = h.lastSuccess && Date.now() - h.lastSuccess < this.staleAfter ? 'stale' : 'error';
       // start from at most a minute so a slow daily source recovers from a blip long before tomorrow
       const base = Math.min(Math.min(Math.max(a.intervalMs, 5000), 60e3) * 2 ** Math.min(h.failures, 8), Math.max(Math.min(a.intervalMs, 3 * 3600e3), 15 * 60e3));
-      wait = Math.max(base * (0.8 + Math.random() * 0.4), e instanceof HttpError ? (e.retryAfterMs ?? 0) : 0);
+      // a connection that failed once usually works the next time, and after a restart the page has nothing to show until it does. A source that answered with an error gets the full wait.
+      const soon = h.failures === 1 && !(e instanceof HttpError) ? Math.min(base, 15e3) : base;
+      wait = Math.max(soon * (0.8 + Math.random() * 0.4), e instanceof HttpError ? (e.retryAfterMs ?? 0) : 0);
       if (!this.abort.signal.aborted && (h.failures & (h.failures - 1)) === 0) console.warn(`[${a.id}] ${h.error} (failure ${h.failures}, retry in ${Math.round(wait / 1000)}s)`);
     }
     h.latencyMs = Math.round(this.http.lastLatency) || undefined;

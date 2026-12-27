@@ -1,0 +1,33 @@
+{
+  "osm": "https://download.geofabrik.de/europe/iceland/iceland-latest.osm.pbf",
+  "gtfs": [],
+  "fresh": [
+    "Tjörnin",
+    "Elliðavatn",
+    "Rauðavatn",
+    "Hafravatn",
+    "Vífilsstaðavatn"
+  ],
+  "landmarks": [
+    [
+      "Hallgrímskirkja",
+      "stone",
+      0
+    ],
+    [
+      "Harpa",
+      "glass",
+      0
+    ],
+    [
+      "Perlan",
+      "glass",
+      0
+    ],
+    [
+      "Gróttuviti|Grótta lighthouse",
+      "structure",
+      9
+    ]
+  ]
+}

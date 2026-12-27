@@ -25,6 +25,45 @@ first (do not delete it). See [the upstream guide](../../docs/NEW_CITY.md).
 For an offline smoke test of the server without polling providers, use
 `CITY=reykjavik DISABLE_ADAPTERS=. npm run dev`.
 
+## Use the pre-baked Phase 1 archive
+
+The city was successfully baked on 27 December 2026 from the Iceland OSM
+extract, Overture release 2026-12-16.0, and Terrain Tiles. The optional
+archive `living-reykjavik-city-8dad12b5af.tar` can be unpacked rather
+than running the bake. It is a separate artifact (not checked into Git).
+Use a fresh clone or a dedicated tile directory to avoid overwriting the
+tiles of another city:
+
+```sh
+mkdir -p web/public
+# Replace the path with the archive you downloaded.
+tar -xf /path/to/living-reykjavik-city-8dad12b5af.tar -C web/public
+CITY=reykjavik npm test
+CITY=reykjavik npm run dev
+```
+
+The archive contains a `city/` directory, its attribution notice and the
+compressed geometry. SHA-256:
+
+```text
+254b202c4ce1b70f5437f702a79fe0f1329947b9fbbb319854d5cfe5956a6b96
+```
+
+The bake processed 59,888 Overture building records (source inventory,
+not a count of rendered buildings), 51,854 OSM building records before
+deduplication, and a 3,800 × 3,800 terrain raster. It produced 865 near
+ground tiles, 70 far ground tiles, 462 full building tiles, 462 mid-detail
+building tiles, 44 far building tiles, and 560 vegetation/lighting tiles.
+The complete test suite passed all 60 tests after baking, and the
+production build passed. The local server served the correct city title
+and tile metadata with adapters switched off. No public deployment or
+GPU performance validation is implied. Headless software WebGL rendered the
+downtown and Hallgrímskirkja camera views. The Church appears as a coarse
+extrusion: OSM contains detailed building-part heights that the generic
+bake currently ignores. The visual check also reported a resource 404;
+optional overlays and fallback media are not bundled here. For the data terms see
+[DATA_NOTICE.md](DATA_NOTICE.md).
+
 ## Initial extent and fidelity
 
 The origin is 64.1466° N, 21.9426° W. The nominal 36 × 36 km extent
@@ -74,8 +113,7 @@ terms and are not guaranteed to return data in Iceland.
 
 ## Next milestones
 
-1. Complete the real data bake and visually inspect shoreline, buildings,
-   mountain terrain and each saved camera view.
+1. Refine terrain, materials, landmark geometry and camera compositions on a real GPU; inspect each saved view. Prioritize Hallgrímskirkja using its mapped OSM building parts (including the tower dimensions) rather than a generic extrusion.
 2. Investigate LUKR data and higher-fidelity 3D models where reuse is allowed.
 3. Verify local weather, transit, maritime, tide, aurora and seismic feeds.
 4. Add an original cinematic Reykjavík experience and optionally

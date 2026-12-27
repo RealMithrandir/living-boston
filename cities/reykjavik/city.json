@@ -179,8 +179,9 @@
       ", ",
       [
         "Overture Maps Foundation",
-        "https://overturemaps.org/"
+        "https://docs.overturemaps.org/attribution/"
       ],
+      " (including Microsoft Global ML Building Footprints, ODbL)",
       ", and ",
       [
         "Mapzen Terrain Tiles",

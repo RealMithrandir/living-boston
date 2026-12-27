@@ -1,0 +1,237 @@
+{
+  "v": 1,
+  "id": "reykjavik",
+  "name": "Reykjavík",
+  "title": "64° North — Reykjavík Reimagined",
+  "region": "Reykjavík and the Capital Region",
+  "description": "Explore Reykjavík between ocean and mountains: a miniature city shaped by open geographic data, northern light and the changing conditions of the North Atlantic.",
+  "tz": "Atlantic/Reykjavik",
+  "center": {
+    "lat": 64.1466,
+    "lon": -21.9426
+  },
+  "bounds": {
+    "south": 63.9847,
+    "west": -22.3134,
+    "north": 64.3085,
+    "east": -21.5718
+  },
+  "air": {
+    "lat": 64.15,
+    "lon": -21.94,
+    "nm": 40
+  },
+  "airport": {
+    "icao": "BIRK",
+    "iata": "RKV",
+    "name": "Reykjavík Domestic Airport",
+    "lat": 64.128732,
+    "lon": -21.93759,
+    "groundM": 15,
+    "runways": [
+      [
+        "01",
+        64.122002,
+        -21.936199,
+        "19",
+        64.136002,
+        -21.9389
+      ],
+      [
+        "13",
+        64.13249969482422,
+        -21.955400466918945,
+        "31",
+        64.12760162353516,
+        -21.93269920349121
+      ]
+    ]
+  },
+  "view": {
+    "open": {
+      "x": 350,
+      "z": 45,
+      "dist": 7600,
+      "az": 18,
+      "tilt": 38
+    },
+    "openPhone": {
+      "x": 350,
+      "z": 45,
+      "dist": 8500,
+      "az": 18,
+      "tilt": 44
+    }
+  },
+  "places": [
+    [
+      "Downtown Reykjavík",
+      {
+        "x": 350,
+        "z": 45,
+        "dist": 7600,
+        "az": 18,
+        "tilt": 38
+      }
+    ],
+    [
+      "Hallgrímskirkja",
+      {
+        "x": 777,
+        "z": 544,
+        "dist": 1600,
+        "az": 12,
+        "tilt": 30
+      }
+    ],
+    [
+      "Harpa",
+      {
+        "x": 482,
+        "z": -416,
+        "dist": 1300,
+        "az": 165,
+        "tilt": 38
+      }
+    ],
+    [
+      "Tjörnin",
+      {
+        "x": 5,
+        "z": 241,
+        "dist": 2100,
+        "az": 18,
+        "tilt": 53
+      }
+    ],
+    [
+      "Gamla höfnin — Old Harbour",
+      {
+        "x": 24,
+        "z": -565,
+        "dist": 2400,
+        "az": 145,
+        "tilt": 38
+      }
+    ],
+    [
+      "Sólfarið — Sun Voyager waterfront",
+      {
+        "x": 990,
+        "z": -113,
+        "dist": 1500,
+        "az": 205,
+        "tilt": 38
+      }
+    ],
+    [
+      "Perlan",
+      {
+        "x": 1147,
+        "z": 1934,
+        "dist": 2400,
+        "az": 325,
+        "tilt": 38
+      }
+    ],
+    [
+      "Grótta lighthouse",
+      {
+        "x": -3862,
+        "z": -2051,
+        "dist": 2500,
+        "az": 110,
+        "tilt": 32
+      }
+    ],
+    [
+      "Reykjavík Domestic Airport",
+      {
+        "x": 244,
+        "z": 1992,
+        "dist": 7000,
+        "az": 20,
+        "tilt": 65
+      }
+    ],
+    [
+      "Capital Region",
+      {
+        "x": 3047,
+        "z": 2519,
+        "dist": 34000,
+        "az": 0,
+        "tilt": 70
+      }
+    ]
+  ],
+  "text": {
+    "searchHint": "Search Reykjavík, a street, landmark or vehicle",
+    "buildingCore": "Footprints: OpenStreetMap and Overture Maps; heights from source tags where available, otherwise estimated.",
+    "buildingRest": "Footprints: OpenStreetMap and Overture Maps; heights from source tags where available, otherwise estimated.",
+    "form": "Terrain is derived from open elevation data. Building heights may be estimated; roofs, facades, lights, trees and traffic can be stylized or simulated.",
+    "credits": [
+      "City geography: © ",
+      [
+        "OpenStreetMap contributors",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      ", ",
+      [
+        "Overture Maps Foundation",
+        "https://docs.overturemaps.org/attribution/"
+      ],
+      " (including Microsoft Global ML Building Footprints, ODbL)",
+      ", and ",
+      [
+        "Mapzen Terrain Tiles",
+        "https://registry.opendata.aws/terrain-tiles/"
+      ],
+      ". Airport reference: ",
+      [
+        "OurAirports",
+        "https://ourairports.com/data/"
+      ],
+      ". Weather: ",
+      [
+        "Open-Meteo",
+        "https://open-meteo.com/"
+      ],
+      ". Individual live sources have their own terms and data freshness."
+    ],
+    "standing": "An independent, non-commercial creative experiment by Satish Bonthu, built on Living Boston. Not affiliated with the City of Reykjavík or any data provider. Not for navigation, safety or travel decisions.",
+    "more": [
+      "Explore the city from the saved Places views. Icelandic weather, historic maps and cinematic experiences will be developed separately.",
+      "Live coverage depends on availability and permissions. Estimated and simulated features are not observations."
+    ]
+  },
+  "units": "metric",
+  "seasons": "north",
+  "credit": true,
+  "repo": "https://github.com/Satish-Bonthu/living-boston",
+  "by": {
+    "name": "Satish Bonthu"
+  },
+  "labels": {
+    "water": [
+      [
+        "Tjörnin",
+        5,
+        241,
+        5
+      ],
+      [
+        "Gamla höfnin",
+        78,
+        -658,
+        10
+      ],
+      [
+        "Faxaflói",
+        -6688,
+        -9297,
+        50
+      ]
+    ]
+  }
+}
